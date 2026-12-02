@@ -42,7 +42,7 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 #tabbar{position:fixed;bottom:0;left:0;right:0;z-index:45;background:rgba(255,255,255,.96);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
   padding-bottom:var(--safe-b);}
-.tabs{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:60px;}
+.tabs{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:62px;}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--faint);font-size:11px;font-weight:600;}
 .tab .ti{display:grid;place-items:center;width:24px;height:22px;}
 .tab .ti svg{width:22px;height:22px;display:block;}
@@ -199,9 +199,9 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 <main id="app"></main>
 <nav id="tabbar">
   <div class="tabs">
-    <button class="tab" data-tab="daily"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.5 4.3 5 4.6v13.2c3.5-.3 5.5.4 7 1.7 1.5-1.3 3.5-2 7-1.7V4.6c-3.5-.3-5.5.4-7 1.9z"/><path d="M12 6.5v13"/></svg></span>일용할 성구</button>
-    <button class="tab" data-tab="weekly"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/></svg></span>주간 읽기</button>
-    <button class="tab" data-tab="bible"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9a2 2 0 0 1 2 2v13a1.8 1.8 0 0 0-1.8-1.5H4z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H15a2 2 0 0 0-2 2v13a1.8 1.8 0 0 1 1.8-1.5H20z"/><path d="M6.5 8.5h2.5M15 8.5h2.5"/></svg></span>성서 읽기</button>
+    <button class="tab" data-tab="daily" aria-label="일용할 성구"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.5 4.3 5 4.6v13.2c3.5-.3 5.5.4 7 1.7 1.5-1.3 3.5-2 7-1.7V4.6c-3.5-.3-5.5.4-7 1.9z"/><path d="M12 6.5v13"/></svg></span>일용할 성구</button>
+    <button class="tab" data-tab="weekly" aria-label="주간 읽기"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/></svg></span>주간 읽기</button>
+    <button class="tab" data-tab="bible" aria-label="성서 읽기"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9a2 2 0 0 1 2 2v13a1.8 1.8 0 0 0-1.8-1.5H4z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H15a2 2 0 0 0-2 2v13a1.8 1.8 0 0 1 1.8-1.5H20z"/><path d="M6.5 8.5h2.5M15 8.5h2.5"/></svg></span>성서 읽기</button>
   </div>
 </nav>
 <div id="sheetroot"><div class="backdrop"></div><div class="sheet"><div class="sheet-inner" id="sheetinner"></div></div></div>
@@ -233,6 +233,8 @@ function fmtKorean(s){
   return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${wd}요일`;
 }
 const DATA_START = '2026-11-24', DATA_END = '2027-12-31';
+const DATA_VER = '20261202a';   // 자료를 갱신하면 올린다 (CDN·브라우저 캐시 무효화)
+const dv = p => p + '?v=' + DATA_VER;
 const todayISO = () => iso(new Date());
 
 /* ======================= store ======================= */
@@ -259,13 +261,13 @@ const bCache = new Map(), dCache = new Map(), wPromise = {v:null};
 
 async function loadIndex(){
   if(IDX) return IDX;
-  IDX = await (await fetch('./data/index.json', {cache:'no-cache'})).json();
+  IDX = await (await fetch(dv('./data/index.json'))).json();
   return IDX;
 }
 async function loadBook(n){
   if(bCache.has(n)) return bCache.get(n);
   const p = (async () => {
-    const r = await fetch(`./data/books/${pad2(n)}.json`);
+    const r = await fetch(dv(`./data/books/${pad2(n)}.json`));
     if(!r.ok) throw new Error('book ' + n);
     return r.json();
   })();
@@ -275,7 +277,7 @@ async function loadBook(n){
 async function loadDaily(ym){
   if(dCache.has(ym)) return dCache.get(ym);
   const p = (async () => {
-    const r = await fetch(`./data/daily/${ym}.json`);
+    const r = await fetch(dv(`./data/daily/${ym}.json`));
     if(!r.ok) throw new Error('daily');
     return r.json();
   })();
@@ -285,7 +287,7 @@ async function loadDaily(ym){
 async function loadWeekly(){
   if(!wPromise.v){
     wPromise.v = (async () => {
-      const r = await fetch('./data/weekly.json');
+      const r = await fetch(dv('./data/weekly.json'));
       WEEKLY = r.ok ? await r.json() : [];
       return WEEKLY;
     })();
