@@ -21,7 +21,7 @@
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
   -webkit-text-size-adjust:100%;}
 body{overscroll-behavior-y:none;}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;}
@@ -44,7 +44,8 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
   padding-bottom:var(--safe-b);}
 .tabs{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:60px;}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--faint);font-size:11px;font-weight:600;}
-.tab .ti{font-size:19px;line-height:1;}
+.tab .ti{display:grid;place-items:center;width:24px;height:22px;}
+.tab .ti svg{width:22px;height:22px;display:block;}
 .tab.on{color:var(--accent);}
 
 /* ---------- generic ---------- */
@@ -198,9 +199,9 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 <main id="app"></main>
 <nav id="tabbar">
   <div class="tabs">
-    <button class="tab" data-tab="daily"><span class="ti">📖</span>일용할 성구</button>
-    <button class="tab" data-tab="weekly"><span class="ti">📅</span>주간 읽기</button>
-    <button class="tab" data-tab="bible"><span class="ti">📚</span>성서 읽기</button>
+    <button class="tab" data-tab="daily"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.5 4.3 5 4.6v13.2c3.5-.3 5.5.4 7 1.7 1.5-1.3 3.5-2 7-1.7V4.6c-3.5-.3-5.5.4-7 1.9z"/><path d="M12 6.5v13"/></svg></span>일용할 성구</button>
+    <button class="tab" data-tab="weekly"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/></svg></span>주간 읽기</button>
+    <button class="tab" data-tab="bible"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9a2 2 0 0 1 2 2v13a1.8 1.8 0 0 0-1.8-1.5H4z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H15a2 2 0 0 0-2 2v13a1.8 1.8 0 0 1 1.8-1.5H20z"/><path d="M6.5 8.5h2.5M15 8.5h2.5"/></svg></span>성서 읽기</button>
   </div>
 </nav>
 <div id="sheetroot"><div class="backdrop"></div><div class="sheet"><div class="sheet-inner" id="sheetinner"></div></div></div>
@@ -701,6 +702,7 @@ function openSheet(html, cls){
 function closeSheet(){
   sheetroot.classList.remove('show');
   document.body.style.overflow = '';
+  setTimeout(() => { if(!sheetroot.classList.contains('show')) sheetinner.innerHTML = ''; }, 320);
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSheet(); });
 
