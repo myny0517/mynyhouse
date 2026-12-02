@@ -110,6 +110,15 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
   border:1px solid rgba(29,78,216,.18);border-radius:4px;padding:0 3px;line-height:13px;vertical-align:super;
   margin-left:2px;}
 .xmark:active{background:#DCE6FF;}
+.fmark{display:inline-block;font-size:10px;font-weight:800;color:#8A6A17;background:#F6EBCB;
+  border:1px solid rgba(138,106,23,.22);border-radius:4px;padding:0 3.5px;line-height:12.5px;vertical-align:super;
+  margin-left:2px;}
+.fmark:active{background:#EFE0B4;}
+.fmark.term{color:#6B4A9E;background:#EEE6F8;border-color:rgba(107,74,158,.22);}
+.fmark.term:active{background:#E2D6F2;}
+.verses .sup .fmark,.verses .sup .xmark{font-size:8.5px;}
+.fnbody{font-size:14.5px;line-height:1.75;letter-spacing:-.1px;}
+.fnbody .termword{font-weight:800;}
 
 /* ---------- bible grid ---------- */
 .progresscard{padding:16px;}
@@ -530,18 +539,90 @@ async function viewWeekly(startISO, t){
 
 /* ======================= verses renderer ======================= */
 const JAMO = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ';
-// 본문에 박혀 있는 인라인 참조 위치 표시(\uE000). 이 자리에 참조 기호가 온다.
-const XTOK = '\uE000';
-const stripTok = s => String(s == null ? '' : s).split(XTOK).join('');
+// 본문에 박혀 있는 인라인 표시: \uE000 참조 성구 자리, \uE001 각주(*), \uE002 용어(#)
+const TXREF = '\uE000', TXFN = '\uE001', TXTM = '\uE002';
+const TXRE = /[\uE000\uE001\uE002]/g;
+const stripTok = s => String(s == null ? '' : s).replace(TXRE, '');
+
+// 조각 뒤에 오는 표시를 앞 단어와 묶어 줄바꿈으로 떨어지지 않게 붙인다
+function pushWithToken(out, buf, node){
+  if(!buf){ if(node) out.push(node); return; }
+  const m = node ? /(\s*)(\S+)(\s*)$/.exec(buf) : null;
+  if(m && m[2]){
+    if(m.index) out.push(document.createTextNode(buf.slice(0, m.index)));
+    const keep = document.createElement('span');
+    keep.className = 'xkeep';
+    keep.append(document.createTextNode(m[2]), node);
+    out.push(keep);
+    if(m[3]) out.push(document.createTextNode(m[3]));
+  } else {
+    out.push(document.createTextNode(buf));
+    if(node) out.push(node);
+  }
+}
+
+function richNodes(text, ctx){
+  const out = [];
+  const str = String(text == null ? '' : text);
+  const groups = ctx.groups || [];
+  const fns = ctx.fns || [];
+  let gi = 0, fi = 0, buf = '', last = 0, m;
+  TXRE.lastIndex = 0;
+  while((m = TXRE.exec(str))){
+    buf += str.slice(last, m.index);
+    last = m.index + 1;
+    const tok = m[0];
+    let node = null;
+    if(tok === TXREF){
+      const g = groups[gi++];
+      if(g && g[1] && g[1].length) node = mkRefMark(ctx, g);
+    } else {
+      const t = fns[fi];
+      const isTerm = tok === TXTM;
+      fi++;
+      if(t != null && String(t).length) node = mkFnMark(ctx, isTerm, t, fi - 1);
+    }
+    pushWithToken(out, buf, node);
+    buf = '';
+  }
+  buf += str.slice(last);
+  pushWithToken(out, buf, null);
+  return out;
+}
+
+function mkRefMark(ctx, g){
+  const lbl = g[0] || 'ㄱ';
+  const sup = document.createElement('sup');
+  sup.className = 'xsup';
+  const b = document.createElement('button');
+  b.className = 'xmark'; b.textContent = lbl;
+  b.setAttribute('aria-label', `${ctx.v}절 참조 성구 ${lbl}`);
+  b.onclick = ev => { ev.stopPropagation(); openXrefSheet(ctx.bk, ctx.ch.c, ctx.v, lbl, g[1]); };
+  sup.append(b);
+  return sup;
+}
+
+function mkFnMark(ctx, isTerm, text, idx){
+  const sup = document.createElement('sup');
+  sup.className = 'xsup';
+  const b = document.createElement('button');
+  b.className = 'fmark' + (isTerm ? ' term' : '');
+  b.textContent = isTerm ? '#' : '*';
+  b.setAttribute('aria-label', `${ctx.v ? ctx.v + '절 ' : ''}${isTerm ? '용어 설명' : '각주'} ${idx + 1}`);
+  b.onclick = ev => { ev.stopPropagation(); openFnSheet(ctx.bk, ctx.ch.c, ctx.v, isTerm, text, idx); };
+  sup.append(b);
+  return sup;
+}
+
 function versesFragment(bk, ch){
   const frag = document.createDocumentFragment();
   if(ch.sup){
     const s = document.createElement('div');
-    s.className = 'sup'; s.textContent = ch.sup;
+    s.className = 'sup';
+    s.append(...richNodes(ch.sup, {bk, ch, v:null, groups:[], fns:(ch.sfn || [])}));
     frag.append(s);
   }
   const start = ch.b || 1;
-  let jamoIdx = 0;
   ch.v.forEach((txt, i) => {
     const v = start + i;
     if(!txt) return;
@@ -551,40 +632,8 @@ function versesFragment(bk, ch){
     vn.className = 'vn'; vn.textContent = v;
     p.append(vn);
     const groups = (ch.xg && ch.xg[String(v)]) || [];
-    const mkSup = (lbl, refs) => {
-      const sup = document.createElement('sup');
-      sup.className = 'xsup';
-      const b = document.createElement('button');
-      b.className = 'xmark'; b.textContent = lbl;
-      b.setAttribute('aria-label', `${v}절 참조 성구 ${lbl}`);
-      b.onclick = ev => { ev.stopPropagation(); openXrefSheet(bk, ch.c, v, lbl, refs); };
-      sup.append(b);
-      return sup;
-    };
-    const parts = String(txt).split(XTOK);
-    parts.forEach((part, k) => {
-      // k번째 조각 뒤에 오는 참조 기호(groups[k])를 그 조각의 마지막 단어에 붙인다
-      const g = (k < parts.length - 1) ? groups[k] : null;
-      if(g && g[1] && g[1].length){
-        const lbl = JAMO[jamoIdx++ % JAMO.length];
-        // 기호가 앞 단어에서 떨어져 다음 줄로 넘어가지 않도록 마지막 단어와 묶는다
-        const m = part ? /(\s*)(\S+)(\s*)$/.exec(part) : null;
-        if(m && m[2]){
-          const head = part.slice(0, m.index);
-          if(head) p.append(document.createTextNode(head));
-          const keep = document.createElement('span');
-          keep.className = 'xkeep';
-          keep.append(document.createTextNode(m[2]), mkSup(lbl, g[1]));
-          p.append(keep);
-          if(m[3]) p.append(document.createTextNode(m[3]));
-        } else {
-          if(part) p.append(document.createTextNode(part));
-          p.append(mkSup(lbl, g[1]));
-        }
-      } else if(part){
-        p.append(document.createTextNode(part));
-      }
-    });
+    const fns = (ch.fn && ch.fn[String(v)]) || [];
+    p.append(...richNodes(txt, {bk, ch, v, groups, fns}));
     frag.append(p);
   });
   return frag;
@@ -784,6 +833,19 @@ async function openRefSheet(title, refs){
   }
 }
 
+function openFnSheet(bk, c, v, isTerm, text, idx){
+  const where = v ? `${esc(bk.name)} ${c}:${v}` : `${esc(bk.name)} ${c}장`;
+  const kind = isTerm ? '용어 설명' : '각주';
+  openSheet(`<div class="sheet-head">
+      <div class="sheet-title">${where} · <span style="color:var(--blue)">${isTerm ? '#' : '*'}</span> ${kind}
+        <small>신세계역 성경 ${kind}</small></div>
+      <button class="sheet-x">✕</button>
+    </div>
+    <div class="sheet-body"><div class="fnbody"></div></div>`);
+  const body = sheetinner.querySelector('.fnbody');
+  body.textContent = text || '';
+}
+
 async function openXrefSheet(bk, c, v, label, refs){
   refs = refs || [];
   openSheet(`<div class="sheet-head">
@@ -901,7 +963,23 @@ document.addEventListener('gesturestart', e => e.preventDefault(), { passive: fa
 loadStore();
 render();
 if('serviceWorker' in navigator){
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  // 새 버전이 설치되면(구버전 캐시를 물고 있던 사파리 포함) 한 번만 자동 새로고침
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(!hadController || reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
+  window.addEventListener('load', async () => {
+    try{
+      const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => {
+        if(document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    }catch(_){}
+  });
 }
 </script>
 </body>
