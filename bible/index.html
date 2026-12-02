@@ -561,12 +561,10 @@ function versesFragment(bk, ch){
       sup.append(b);
       return sup;
     };
-    String(txt).split(XTOK).forEach((part, k) => {
-      if(k === 0){
-        if(part) p.append(document.createTextNode(part));
-        return;
-      }
-      const g = groups[k - 1];
+    const parts = String(txt).split(XTOK);
+    parts.forEach((part, k) => {
+      // k번째 조각 뒤에 오는 참조 기호(groups[k])를 그 조각의 마지막 단어에 붙인다
+      const g = (k < parts.length - 1) ? groups[k] : null;
       if(g && g[1] && g[1].length){
         const lbl = JAMO[jamoIdx++ % JAMO.length];
         // 기호가 앞 단어에서 떨어져 다음 줄로 넘어가지 않도록 마지막 단어와 묶는다
