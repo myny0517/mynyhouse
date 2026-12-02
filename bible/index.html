@@ -235,7 +235,12 @@ function fmtKorean(s){
 const DATA_START = '2026-11-24', DATA_END = '2027-12-31';
 const DATA_VER = '20261202a';   // 자료를 갱신하면 올린다 (CDN·브라우저 캐시 무효화)
 const dv = p => p + '?v=' + DATA_VER;
-const todayISO = () => iso(new Date());
+// 오늘 날짜는 기기 시간대와 무관하게 Asia/Seoul 기준으로 계산한다
+const todayISO = () => {
+  try{
+    return new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+  }catch(e){ return iso(new Date()); }
+};
 
 /* ======================= store ======================= */
 const LS_KEY = 'hj_bible_v1';
