@@ -1,7 +1,7 @@
 /* hj-bible-v1 — 성경 읽기 앱 서비스 워커
    앱 셸과 일용할 성구/주간 자료는 설치 시 캐시하고,
    66권 본문 JSON은 처음 열 때 캐시해 이후 오프라인에서도 읽힙니다. */
-const CACHE = 'hj-bible-v3';
+const CACHE = 'hj-bible-v4';
 const SHELL = [
   './',
   './index.html',

@@ -233,7 +233,7 @@ function fmtKorean(s){
   return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${wd}요일`;
 }
 const DATA_START = '2026-11-24', DATA_END = '2027-12-31';
-const DATA_VER = '20261202a';   // 자료를 갱신하면 올린다 (CDN·브라우저 캐시 무효화)
+const DATA_VER = '20261202b';   // 자료를 갱신하면 올린다 (CDN·브라우저 캐시 무효화)
 const dv = p => p + '?v=' + DATA_VER;
 // 오늘 날짜는 기기 시간대와 무관하게 Asia/Seoul 기준으로 계산한다
 const todayISO = () => {
@@ -529,6 +529,9 @@ async function viewWeekly(startISO, t){
 
 /* ======================= verses renderer ======================= */
 const JAMO = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ';
+// 본문에 박혀 있는 인라인 참조 위치 표시(\uE000). 이 자리에 참조 기호가 온다.
+const XTOK = '\uE000';
+const stripTok = s => String(s == null ? '' : s).split(XTOK).join('');
 function versesFragment(bk, ch){
   const frag = document.createDocumentFragment();
   if(ch.sup){
@@ -545,21 +548,25 @@ function versesFragment(bk, ch){
     p.className = 'vline';
     const vn = document.createElement('span');
     vn.className = 'vn'; vn.textContent = v;
-    p.append(vn, document.createTextNode(txt));
-    const groups = ch.xg && ch.xg[String(v)];
-    if(groups && groups.length){
-      const sup = document.createElement('sup');
-      sup.className = 'xsup';
-      groups.forEach(g => {
-        const lbl = JAMO[jamoIdx++ % JAMO.length];
-        const b = document.createElement('button');
-        b.className = 'xmark'; b.textContent = lbl;
-        b.setAttribute('aria-label', `${v}절 참조 성구 ${lbl}`);
-        b.onclick = ev => { ev.stopPropagation(); openXrefSheet(bk, ch.c, v, lbl, g[1]); };
-        sup.append(b);
-      });
-      p.append(sup);
-    }
+    p.append(vn);
+    const groups = (ch.xg && ch.xg[String(v)]) || [];
+    String(txt).split(XTOK).forEach((part, k) => {
+      if(k > 0){
+        const g = groups[k - 1];
+        if(g && g[1] && g[1].length){
+          const lbl = JAMO[jamoIdx++ % JAMO.length];
+          const sup = document.createElement('sup');
+          sup.className = 'xsup';
+          const b = document.createElement('button');
+          b.className = 'xmark'; b.textContent = lbl;
+          b.setAttribute('aria-label', `${v}절 참조 성구 ${lbl}`);
+          b.onclick = ev => { ev.stopPropagation(); openXrefSheet(bk, ch.c, v, lbl, g[1]); };
+          sup.append(b);
+          p.append(sup);
+        }
+      }
+      if(part) p.append(document.createTextNode(part));
+    });
     frag.append(p);
   });
   return frag;
@@ -618,7 +625,7 @@ async function viewBook(n, t){
     const li = document.createElement('li');
     li.className = 'chrow';
     const on = isRead(n, ch.c);
-    li.innerHTML = `<button class="chopen"><span class="cn">${ch.c}장</span><span class="cp">${esc((ch.v[0]||'').slice(0,26))}</span></button>
+    li.innerHTML = `<button class="chopen"><span class="cn">${ch.c}장</span><span class="cp">${esc(stripTok(ch.v[0]).slice(0,26))}</span></button>
                     <button class="chk${on?' on':''}" data-c="${ch.c}" aria-label="${ch.c}장 읽음"><span class="box">✓</span></button>`;
     li.querySelector('.chopen').onclick = () => go(`/bible/${n}/${ch.c}`);
     li.querySelector('.chk').onclick = ev => {
@@ -747,7 +754,7 @@ async function openRefSheet(title, refs){
       p.className = 'vline';
       const vn = document.createElement('span');
       vn.className = 'vn'; vn.textContent = v;
-      p.append(vn, document.createTextNode(txt));
+      p.append(vn, document.createTextNode(stripTok(txt)));
       vs.append(p);
     });
     const goBtn = document.createElement('button');
@@ -793,7 +800,7 @@ async function openXrefSheet(bk, c, v, label, refs){
           if(!txt) return;
           const p = document.createElement('div');
           p.innerHTML = `<span class="vn">${vv}</span>`;
-          p.append(document.createTextNode(txt));
+          p.append(document.createTextNode(stripTok(txt)));
           box.append(p);
         });
         const link = document.createElement('button');
