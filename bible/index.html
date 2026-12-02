@@ -693,7 +693,7 @@ async function viewBook(n, t){
     const li = document.createElement('li');
     li.className = 'chrow';
     const on = isRead(n, ch.c);
-    li.innerHTML = `<button class="chopen"><span class="cn">${ch.c}장</span><span class="cp">${esc(stripTok(ch.v[0]).slice(0,26))}</span></button>
+    li.innerHTML = `<button class="chopen"><span class="cn">${ch.c}</span></button>
                     <button class="chk${on?' on':''}" data-c="${ch.c}" aria-label="${ch.c}장 읽음"><span class="box">✓</span></button>`;
     li.querySelector('.chopen').onclick = () => go(`/bible/${n}/${ch.c}`);
     li.querySelector('.chk').onclick = ev => {
