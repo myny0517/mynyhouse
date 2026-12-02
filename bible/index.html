@@ -549,7 +549,8 @@ function pushWithToken(out, buf, node){
   if(!buf){ if(node) out.push(node); return; }
   const m = node ? /(\s*)(\S+)(\s*)$/.exec(buf) : null;
   if(m && m[2]){
-    if(m.index) out.push(document.createTextNode(buf.slice(0, m.index)));
+    const head = buf.slice(0, m.index + m[1].length);
+    if(head) out.push(document.createTextNode(head));
     const keep = document.createElement('span');
     keep.className = 'xkeep';
     keep.append(document.createTextNode(m[2]), node);
