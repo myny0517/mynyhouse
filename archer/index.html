@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v2.2 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v2.2.1 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -311,6 +311,15 @@
     padding: 8px 10px; font-size: 10.5px; font-weight: 900; color: #e4e4e7; cursor: pointer; margin-bottom: 8px;
   }
   .bagtools-btn b { color: #93c5fd; font-weight: 900; }
+  /* --- v2.2.1 가방 카드 5버튼 한 줄 + 강화 결과 알림 --- */
+  .bag-acts { display: flex; gap: 4px; margin-top: 7px; }
+  .bag-acts .btn { flex: 1; min-width: 0; padding: 7px 0; font-size: 10.5px; text-align: center; letter-spacing: -0.3px; }
+  .bag-res {
+    position: fixed; left: 50%; transform: translateX(-50%); top: 84px; width: calc(100% - 28px); max-width: 362px;
+    z-index: 60; display: none; padding: 8px 10px; border-radius: 10px; border: 1px solid #3f3f46;
+    background: #27272a; color: #e4e4e7; font-size: 11.5px; font-weight: 800; line-height: 1.45;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  }
   /* --- 장비 프리셋 1·2·3 --- */
   .preset-bar { display: flex; gap: 4px; margin: 0 0 8px; }
   .preset-chip {
@@ -408,7 +417,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v2.2</span>
+        <span class="ver-badge" id="uiVer">v2.2.1</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -611,7 +620,7 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v2.2';
+  const VER_TEXT = 'v2.2.1';
   // 영구 파밍 3종 한도 (pt)
   const PERM_EXP_MAX = 2000;      // 경험치 +0.1%/pt → 최대 +200%
   const PERM_MOBCAP_MAX = 300;    // 20pt당 +1마리 → 최대 +15마리
@@ -1047,7 +1056,9 @@
     h += cmpDiffHtml(cmpStats(cur), cmpStats(it));
     h += cmpSetChangeHtml(S.equip, it);
     h += '<div class="tiny" style="margin-top:6px">위 표는 장비 자체 수치 + 치명·치피 보석이에요. 루비·사파이어는 전체 공격력·최대HP의 %로 적용돼요. 세트 효과 변화는 바로 위에 표시됩니다.</div>';
-    h += '<button class="btn" style="width:100%;margin-top:6px;background:#9a3412;border-color:#ea580c" onclick="G.cmpUp()">🔨 가방에서 바로 강화</button>';
+    h += '<div class="stat-btns" style="margin-top:6px">' +
+      '<button class="btn" style="background:#9a3412;padding:9px 0" onclick="G.cmpUp()">🔨 바로 강화 (1회)</button>' +
+      '<button class="btn purple" style="padding:9px 0" onclick="G.cmpGem()">💎 보석 박기</button></div>';
     h += '<div class="cmp-btns"><button class="btn green" onclick="G.cmpEquip()">장착하기</button>' +
       '<button class="btn amber" onclick="G.cmpSell()">판매</button>' +
       '<button class="btn gray" onclick="G.cmpSalvage()">분해</button>' +
@@ -1093,6 +1104,7 @@
       permAlloc: { exp: 0, mobCap: 0, regen: 0, cd: 0, arrow: 0, critDmg: 0, bossDmg: 0 },
       expTickets: 0, raidTickets: 0,
       finalResetVer: FINAL_RESET_VER, stoneResetVer: STONE_RESET_VER,
+      migrated_v221_supreme_gem_wipe: true,   // v2.2.1: 기존 세이브의 최상급 보석 1회 초기화 플래그 (신규 세이브는 처음부터 true)
       promo: 0, finalCleared: 0, transKills: 0,
       towerMax: 1, towerProg: {},
       zone: 0, kills: 0, nextBoss: 15, auto: false, autoLootMode: 'none', autoLootRarity: -1,
@@ -1147,6 +1159,7 @@
   }
   function gemCount(type, tier) { return S.gems[gemKey(type, tier)] || 0; }
 
+  let supremeWipeNotice = 0;   // v2.2.1 마이그레이션에서 실제로 지운 최상급 보석 수 (부팅 안내용)
   // 저장 데이터를 기본값에 병합하고 모든 수치를 정규화한다 (localStorage 복원·파일/코드 불러오기 공용)
   function migrateState(p) {
     const d = defaultState();
@@ -1195,6 +1208,27 @@
     if (!Array.isArray(s.bag)) s.bag = [];
     // 부위당 10개 초과분도 삭제하지 않고 그대로 보존한다 (신규 드랍만 막힘)
     s.bag = s.bag.map(normalizeItem).filter(Boolean);
+    // v2.2.1: 구세이브에서 '지금 보유 중인 최상급 보석(tier 4)'만 1회 초기화한다.
+    // 보석 등급·합성·상점 기능은 그대로 두고, 인벤토리와 장착·가방 장비 소켓에서만 제거한다.
+    // 플래그가 저장되므로 이후 새로 얻은 최상급 보석은 지워지지 않는다.
+    const srcSupremeWipe = !!(p && typeof p === 'object' && p.migrated_v221_supreme_gem_wipe);
+    if (!srcSupremeWipe) {
+      let wiped = 0;
+      Object.keys(s.gems).forEach(k => {
+        if (/_4$/.test(k)) { wiped += Math.max(0, Math.floor(+s.gems[k] || 0)); delete s.gems[k]; }
+      });
+      const stripSupremeGems = it => {
+        if (!it || !Array.isArray(it.gems)) return;
+        it.gems = it.gems.filter(g => {
+          if (g && +g.tier === 4) { wiped++; return false; }
+          return true;
+        });
+      };
+      SLOTS.forEach(sl => stripSupremeGems(s.equip[sl]));
+      (s.bag || []).forEach(stripSupremeGems);
+      if (wiped > 0) supremeWipeNotice = wiped;
+    }
+    s.migrated_v221_supreme_gem_wipe = true;
     if (!Array.isArray(s.ais) || s.ais.length !== 10) s.ais = initAis();
     // AI 진행 기록(끝판왕·타워)도 정규화 — 예전 세이브에는 없는 항목이라 기본값으로 채운다
     s.ais.forEach(a => {
@@ -2775,20 +2809,31 @@
     else toast('합성할 보석이 없어요. (같은 보석 3개 필요)');
     save(); renderHUD(); openGemSynth();
   };
+  // 보석 소켓 본문 — 장착 장비·가방 미장착 장비 공용 (addJs·remJs는 onclick 문자열을 만드는 함수)
+  function gemSocketHtml(it, addJs, remJs) {
+    const gems = it.gems || [];
+    const full = gems.length >= it.sockets;
+    let btns = '';
+    if (!full) {
+      Object.keys(GEMS).forEach(k => {
+        for (let t = 1; t <= 4; t++) {
+          const c = gemCount(k, t);
+          if (c > 0) btns += '<button class="btn green" style="margin:3px" onclick="' + addJs(k, t) + '">' + GEMS[k].icon + ' ' + GEM_TIERS[t - 1].name + ' ' + GEMS[k].name + ' (' + gemShortText(k, t) + ' · ' + c + '개)</button>';
+        }
+      });
+    }
+    const cur = gems.map((g, i) => '<button class="btn gray" style="margin:3px" onclick="' + remJs(i) + '">' + GEMS[g.type].icon + ' ' + GEM_TIERS[clamp(g.tier || 1, 1, 4) - 1].name + ' 빼기 (' + gemStatsText(g) + ')</button>').join('');
+    let h = '<div class="card"><div class="sub">' + itemStatsText(it) + ' · 소켓 ' + gems.length + '/' + it.sockets + '구</div>';
+    h += '<div class="sub">' + (full ? '소켓이 가득 찼어요. 보석을 빼고 다른 보석을 넣으세요.' : '보유 보석을 누르면 바로 박힙니다') + '</div>';
+    if (!full) h += '<div style="margin-top:6px">' + (btns || '<span class="tiny">보유한 보석이 없어요. 사냥·상점에서 획득하세요!</span>') + '</div>';
+    h += '</div><div class="card"><strong>💎 박힌 보석 (' + gems.length + '/' + it.sockets + '구)</strong><div style="margin-top:6px">' + (cur || '<span class="tiny">없음</span>') + '</div></div>';
+    return h;
+  }
   G.openGemModal = (sl) => {
     const it = S.equip[sl];
-    if (!it) return toast('미장착 부위에는 보석을 낄 수 없어요. 가방에서 장비를 먼저 장착하세요.');
-    let btns = '';
-    Object.keys(GEMS).forEach(k => {
-      for (let t = 1; t <= 4; t++) {
-        const c = gemCount(k, t);
-        if (c > 0) btns += '<button class="btn green" style="margin:3px" onclick="G.addGemSlot(\'' + sl + '\',\'' + k + '\',' + t + ')">' + GEMS[k].icon + ' ' + GEM_TIERS[t - 1].name + ' ' + GEMS[k].name + ' (' + gemShortText(k, t) + ' · ' + c + '개)</button>';
-      }
-    });
-    let cur = (it.gems || []).map((g, i) => '<button class="btn gray" style="margin:3px" onclick="G.remGem(\'' + sl + '\',' + i + ')">' + GEMS[g.type].icon + GEM_TIERS[g.tier - 1].name + ' 빼기 (' + gemStatsText(g) + ')</button>').join('');
+    if (!it) return toast('미장착 부위예요. 가방에서 장착하거나, 가방 목록의 💎 보석 버튼으로 미장착 장비에 박을 수 있어요.');
     openModal(mHead('💎 ' + SLOT_KR[sl] + ' 소켓 (' + (it.gems || []).length + '/' + it.sockets + '구)') +
-      '<div class="card"><div class="sub">' + itemStatsText(it) + '</div><div class="sub">보유 보석을 누르면 장착됩니다</div><div style="margin-top:6px">' + (btns || '<span class="tiny">보유한 보석이 없어요. 사냥·상점에서 획득하세요!</span>') + '</div></div>' +
-      '<div class="card"><strong>현재 장착 중</strong><div style="margin-top:6px">' + (cur || '<span class="tiny">없음</span>') + '</div></div>' +
+      gemSocketHtml(it, (k, t) => "G.addGemSlot('" + sl + "','" + k + "'," + t + ")", i => "G.remGem('" + sl + "'," + i + ")") +
       '<button class="btn" style="width:100%;margin-top:4px" onclick="G.openEquip(\'equip\')">← 장비창으로</button>');
   };
   G.addGemSlot = (sl, type, tier) => {
@@ -2806,7 +2851,39 @@
     if (removed) addGem(removed.type, removed.tier, 1);
     save(); renderHUD(); openEquip('equip');
   };
-
+  /* --- v2.2.1: 가방(미장착) 장비에도 보석 박기/빼기 --- */
+  G.openBagGem = (idx) => openBagGem(idx);
+  function openBagGem(idx) {
+    const it = S.bag[idx];
+    if (!it) return openBag(true);
+    openModal(mHead('💎 가방 장비 소켓 (' + (it.gems || []).length + '/' + it.sockets + '구)') +
+      '<div class="card">' + itemTag(it) + ' <strong>+' + it.up + '</strong></div>' +
+      gemSocketHtml(it,
+        (k, t) => "G.addBagGem(" + idx + ",'" + k + "'," + t + ")",
+        i => "G.remBagGem(" + idx + "," + i + ")") +
+      '<div class="tiny">가방 장비에 박은 보석은 장착하는 순간부터 캐릭터 스탯에 적용돼요.</div>' +
+      '<div class="stat-btns"><button class="btn green" onclick="G.equipBag(' + idx + ')">장착</button>' +
+      '<button class="btn gray" onclick="G.openBag(true)">← 가방으로</button></div>');
+  }
+  G.addBagGem = (idx, type, tier) => {
+    const it = S.bag[idx];
+    if (!it) return;
+    const gems = it.gems || (it.gems = []);
+    if (gems.length >= it.sockets) return toast('소켓이 가득 찼어요. 보석을 빼고 넣으세요.');
+    if (gemCount(type, tier) <= 0) return toast('보유한 보석이 없어요.');
+    addGem(type, tier, -1);
+    gems.push({ type: type, tier: Number(tier) });
+    save(); renderHUD(); openBagGem(idx);
+    toast('💎 ' + it.name + '에 ' + GEM_TIERS[clamp(+tier, 1, 4) - 1].name + ' ' + GEMS[type].name + '을(를) 박았어요.');
+  };
+  G.remBagGem = (idx, gemIdx) => {
+    const it = S.bag[idx];
+    if (!it || !it.gems) return;
+    const removed = it.gems.splice(gemIdx, 1)[0];
+    if (removed) addGem(removed.type, removed.tier, 1);
+    save(); renderHUD(); openBagGem(idx);
+    if (removed) toast('💎 ' + GEM_TIERS[clamp(removed.tier || 1, 1, 4) - 1].name + ' ' + GEMS[removed.type].name + '을(를) 뺐어요.');
+  };
   /* --- 강화 --- */
   let useProtect = false;
   G.toggleProt = () => { useProtect = !useProtect; openUp(); };
@@ -2816,7 +2893,7 @@
     SLOTS.forEach(sl => {
       const it = S.equip[sl];
       if (!it) {
-        h += '<div class="card dim"><div class="row"><div><strong>' + SLOT_ICON[sl] + ' ' + SLOT_KR[sl] + '</strong> <span class="tiny">미장착</span><div class="sub">가방에서 장착하면 강화할 수 있어요.</div></div></div></div>';
+        h += '<div class="card dim"><div class="row"><div><strong>' + SLOT_ICON[sl] + ' ' + SLOT_KR[sl] + '</strong> <span class="tiny">미장착</span><div class="sub">가방 목록의 🔨 강화 버튼을 누르면 미장착 장비도 바로 강화돼요.</div></div></div></div>';
         return;
       }
       const cost = upCost(it), stn = upStones(it), rate = upRate(it), br = upBreak(it);
@@ -2880,6 +2957,35 @@
       toast('💥 강화 실패! ' + it.name + '이(가) 파괴됐어요. (기본 장비로 초기화)');
     }
     save(); renderHUD(); openBagUp(idx);
+  };
+  // v2.2.1: 가방 목록의 🔨 강화 버튼 — 팝업 없이 즉시 1회 강화한다 (확률·비용·파괴·방지권 로직은 기존 그대로)
+  G.upBagQuick = (idx) => {
+    if (raidBlock()) return;
+    const it = S.bag[idx];
+    if (!it) return openBag(true);
+    const cost = upCost(it), stn = upStones(it);
+    if (it.up >= UP_MAX) {
+      openBag(true);
+      return bagResult('이미 +' + UP_MAX + '강 최대 강화예요.', 'warn');
+    }
+    if (S.gold < cost || S.stones < stn) {
+      openBag(true);
+      return bagResult('재료가 부족해요 · 필요 ' + fmt(cost) + 'G + 💎' + fmt(stn) + '개 (보유 ' + fmt(S.gold) + 'G + 💎' + fmt(S.stones) + '개)', 'warn');
+    }
+    const name = it.name, before = it.up;
+    const res = tryUpgrade(it);
+    let msg = '';
+    if (res === 'success') msg = '✨ ' + name + ' +' + before + ' → +' + it.up + '강 성공! (' + fmt(cost) + 'G · 💎' + stn + ' 소모)';
+    else if (res === 'protected') msg = '🛡️ 파괴 방지권 발동! ' + name + ' +' + before + '강 유지 (남은 방지권 ' + S.protects + '장)';
+    else if (res === 'destroyed') msg = '💥 ' + name + ' 파괴! 같은 부위 기본 장비(+0)로 초기화 · 박힌 보석은 인벤토리로 돌아왔어요';
+    else msg = '😢 강화 실패 — ' + name + ' +' + before + '강 유지 (' + fmt(cost) + 'G · 💎' + stn + ' 소모)';
+    if (res === 'destroyed') {
+      const slot = it.slot;
+      S.bag[idx] = makeItem(slot, 0, 1, it.set, 100);
+    }
+    save(); renderHUD(); openBag(true);
+    bagResult(msg, res === 'success' || res === 'protected' ? 'ok' : (res === 'destroyed' ? 'bad' : 'warn'));
+    return res;
   };
   function openBagUp(idx) {
     const it = S.bag[idx];
@@ -3023,9 +3129,30 @@
     const n = bagSlotCount(sl);
     return '<button class="bagtab' + (on ? ' on' : '') + (n >= BAG_PER_SLOT ? ' full' : '') + '" onclick="G.bagTab(\'' + sl + '\')">' + SLOT_ICON[sl] + SLOT_KR[sl] + '<span class="bn">' + n + '/' + BAG_PER_SLOT + '</span></button>';
   }
+  G.toggleProtBagList = () => {
+    useProtect = !useProtect;
+    openBag(true);
+    bagResult(useProtect ? '🛡️ 파괴 방지권 사용 ON · +16강 이상 실패 시 1회 막아요' : '🛡️ 파괴 방지권 사용 OFF', 'warn');
+  };
+  // 강화 결과 배너 — 모달(z-index 50)보다 위에 떠서 가방 목록 어디를 보고 있어도 바로 보인다
+  let bagResultTimer = 0;
+  function bagResult(msg, kind) {
+    const el = document.getElementById('bagRes');
+    if (!el) { toast(msg); return; }
+    el.textContent = msg;
+    el.style.display = 'block';
+    el.style.borderColor = kind === 'ok' ? '#22c55e' : (kind === 'bad' ? '#ef4444' : '#f59e0b');
+    el.style.background = kind === 'ok' ? '#052e16' : (kind === 'bad' ? '#450a0a' : '#422006');
+    el.style.color = kind === 'ok' ? '#86efac' : (kind === 'bad' ? '#fca5a5' : '#fde047');
+    if (bagResultTimer) clearTimeout(bagResultTimer);
+    bagResultTimer = setTimeout(() => { const e2 = document.getElementById('bagRes'); if (e2) e2.style.display = 'none'; }, 6000);
+  }
   function openBag(keepScroll) {
     const prevTop = (keepScroll && modalBg.classList.contains('open')) ? modalBox.scrollTop : 0;
     let h = mHead('🎒 가방 (' + S.bag.length + '/' + BAG_MAX + ')');
+    h += '<div class="row" style="margin:0 0 7px;gap:6px"><span class="tiny">🪙 <b>' + fmt(S.gold) + '</b> G · 💎 <b>' + fmt(S.stones) + '</b>개 · 🔨 강화는 누르면 바로 1회</span>' +
+      '<button class="mini-btn' + (useProtect ? ' on' : '') + '" style="flex:0 0 auto" onclick="G.toggleProtBagList()">🛡️ 방지권 ' + (useProtect ? 'ON' : 'OFF') + '</button></div>';
+    h += '<div id="bagRes" class="bag-res"></div>';
     h += rarityDotBarHtml();
     h += '<div class="bagtabs">' + bagTabChip('all') + SLOTS.map(bagTabChip).join('') + '</div>';
     h += presetStrip('bag');
@@ -3088,13 +3215,15 @@
       list.forEach(o => {
         const it = o.it, i = o.idx;
         const rc = itemCardCls(it);
-        h += '<div class="' + rc + '" style="cursor:pointer" onclick="G.openCompare(' + i + ')"><div class="row"><div style="flex:1">' + itemTag(it) + ' <strong>+' + it.up + '</strong>';
+        h += '<div class="' + rc + '" style="cursor:pointer" onclick="G.openCompare(' + i + ')">' + itemTag(it) + ' <strong>+' + it.up + '</strong>';
         h += itemStatsHtml(it);
-        h += '<div class="tiny">판매 ' + fmt(sellPrice(it)) + 'G · 분해 💎' + salvageValue(it).stones + '</div></div>';
-        h += '<div style="display:flex;flex-direction:column;gap:4px"><button class="btn" style="background:#9a3412;border-color:#ea580c" onclick="event.stopPropagation();G.openBagUp(' + i + ')">🔨 강화</button>';
-        h += '<button class="btn green" onclick="event.stopPropagation();G.equipBag(' + i + ')">장착</button>';
-        h += '<button class="btn amber" onclick="event.stopPropagation();G.sellItem(' + i + ')">판매</button>';
-        h += '<button class="btn gray" onclick="event.stopPropagation();G.salvageItem(' + i + ')">분해</button></div></div></div>';
+        h += '<div class="tiny">판매 ' + fmt(sellPrice(it)) + 'G · 분해 💎' + salvageValue(it).stones + '</div>';
+        h += '<div class="bag-acts">' +
+          '<button class="btn" style="background:#9a3412" onclick="event.stopPropagation();G.upBagQuick(' + i + ')">🔨 강화</button>' +
+          '<button class="btn purple" onclick="event.stopPropagation();G.openBagGem(' + i + ')">💎 보석</button>' +
+          '<button class="btn green" onclick="event.stopPropagation();G.equipBag(' + i + ')">장착</button>' +
+          '<button class="btn amber" onclick="event.stopPropagation();G.sellItem(' + i + ')">판매</button>' +
+          '<button class="btn gray" onclick="event.stopPropagation();G.salvageItem(' + i + ')">분해</button></div></div>';
       });
     });
     if (emptySlots.length) h += '<div class="tiny" style="margin:8px 2px 0">보유 없음: ' + emptySlots.join(' · ') + '</div>';
@@ -3113,7 +3242,8 @@
   G.cmpEquip = () => { const idx = cmpIdx; hideCompare(); G.equipBag(idx); };
   G.cmpSell = () => { const idx = cmpIdx; hideCompare(); G.sellItem(idx); };
   G.cmpSalvage = () => { const idx = cmpIdx; hideCompare(); G.salvageItem(idx); };
-  G.cmpUp = () => { const idx = cmpIdx; hideCompare(); openBagUp(idx); };
+  G.cmpUp = () => { const idx = cmpIdx; hideCompare(); G.upBagQuick(idx); };
+  G.cmpGem = () => { const idx = cmpIdx; hideCompare(); openBagGem(idx); };
   G.toggleAuto = (kind) => {
     const cur = S.autoLootMode;
     S.autoLootMode = (cur === kind) ? 'none' : kind;
@@ -3147,10 +3277,17 @@
     if (!next) return;
     const pr = S.presets[S.activePreset] || (S.presets[S.activePreset] = S.equip);
     const cur = pr[next.slot] || null;
-    const carried = (cur && cur.gems) ? cur.gems.slice() : [];
-    next.gems = carried.slice(0, next.sockets);
-    carried.slice(next.sockets).forEach(g => addGem(g.type, g.tier, 1));
-    if (cur) cur.gems = [];
+    // v2.2.1: 가방에서 미리 박아 둔 보석은 그대로 두고, 장착 중이던 장비의 보석은 남은 소켓에 옮긴다.
+    // 넘치거나 자리가 없는 보석은 인벤토리로 돌려주어 하나도 잃지 않는다.
+    if (!Array.isArray(next.gems)) next.gems = [];
+    next.gems = next.gems.slice(0, next.sockets);
+    if (cur && Array.isArray(cur.gems)) {
+      cur.gems.forEach(g => {
+        if (next.gems.length < next.sockets) next.gems.push(g);
+        else addGem(g.type, g.tier, 1);
+      });
+      cur.gems = [];
+    }
     pr[next.slot] = next;
     S.equip = pr;
     S.bag.splice(idx, 1);
@@ -3158,12 +3295,21 @@
     save(); renderHUD(); openBag(true);
     if (S.activePreset > 0) toast('🛡️ ' + PRESET_NAMES[S.activePreset] + ' 프리셋에 장착했어요');
   };
+  // v2.2.1: 가방 장비를 판매·분해할 때 박혀 있던 보석은 인벤토리로 돌려준다
+  function returnItemGems(it) {
+    const gems = (it && it.gems) ? it.gems.slice() : [];
+    gems.forEach(g => addGem(g.type, g.tier, 1));
+    if (it) it.gems = [];
+    return gems.length;
+  }
   G.sellItem = (idx) => {
     const it = S.bag[idx];
     if (!it) return;
-    S.gold += sellPrice(it);
+    const price = sellPrice(it);
+    S.gold += price;
+    const back = returnItemGems(it);
     S.bag.splice(idx, 1);
-    toast('💰 판매: +' + fmt(sellPrice(it)) + 'G');
+    toast('💰 판매: +' + fmt(price) + 'G' + (back ? ' · 💎 보석 ' + back + '개 회수' : ''));
     save(); renderHUD(); openBag(true);
   };
   G.salvageItem = (idx) => {
@@ -3171,37 +3317,38 @@
     if (!it) return;
     const v = salvageValue(it);
     S.stones += v.stones; S.gold += v.gold;
+    const back = returnItemGems(it);
     S.bag.splice(idx, 1);
-    toast('🔨 분해: 💎+' + v.stones + ', 🪙+' + fmt(v.gold) + 'G');
+    toast('🔨 분해: 💎+' + v.stones + ', 🪙+' + fmt(v.gold) + 'G' + (back ? ' · 💎 보석 ' + back + '개 회수' : ''));
     save(); renderHUD(); openBag(true);
   };
   G.bulkSell = (maxRar) => {
-    let cnt = 0, gold = 0;
+    let cnt = 0, gold = 0, gback = 0;
     S.bag = S.bag.filter(it => {
       if (it.rarity <= maxRar && it.rarity <= 5) {
-        cnt++; gold += sellPrice(it);
+        cnt++; gold += sellPrice(it); gback += returnItemGems(it);
         return false;
       }
       return true;
     });
     if (!cnt) return toast('판매할 해당 등급 장비가 없어요.');
     S.gold += gold;
-    toast('💰 ' + cnt + '개 판매: +' + fmt(gold) + 'G');
+    toast('💰 ' + cnt + '개 판매: +' + fmt(gold) + 'G' + (gback ? ' · 💎 보석 ' + gback + '개 회수' : ''));
     save(); renderHUD(); openBag(true);
   };
   G.bulkSalvage = (maxRar) => {
-    let cnt = 0, stn = 0, gold = 0;
+    let cnt = 0, stn = 0, gold = 0, gback = 0;
     S.bag = S.bag.filter(it => {
       if (it.rarity <= maxRar && it.rarity <= 5) {
         const v = salvageValue(it);
-        cnt++; stn += v.stones; gold += v.gold;
+        cnt++; stn += v.stones; gold += v.gold; gback += returnItemGems(it);
         return false;
       }
       return true;
     });
     if (!cnt) return toast('분해할 해당 등급 장비가 없어요.');
     S.stones += stn; S.gold += gold;
-    toast('🔨 ' + cnt + '개 분해: 💎+' + stn + ', 🪙+' + fmt(gold) + 'G');
+    toast('🔨 ' + cnt + '개 분해: 💎+' + stn + ', 🪙+' + fmt(gold) + 'G' + (gback ? ' · 💎 보석 ' + gback + '개 회수' : ''));
     save(); renderHUD(); openBag(true);
   };
 
@@ -3954,6 +4101,11 @@
   load();
   tickAI();
   save();   // v2.2 마이그레이션 결과(강화석 1회 초기화 등)를 즉시 확정
+  if (supremeWipeNotice > 0) {
+    const wipedN = supremeWipeNotice;
+    supremeWipeNotice = 0;
+    setTimeout(() => toast('💎 보유 중이던 최상급 보석 ' + fmt(wipedN) + '개를 1회 정리했어요. (v2.2.1 · 새로 얻은 보석은 그대로 유지)'), 1200);
+  }
 
   const offSec = Math.min(43200, Math.max(0, Math.floor((Date.now() - (S.lastSaved || Date.now())) / 1000)));
   if (offSec >= 180) {
