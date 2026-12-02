@@ -143,14 +143,16 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 .bookcard{margin-bottom:16px;padding:16px;}
 .bookcard .t{font-size:20px;font-weight:800;letter-spacing:-.4px;}
 .bookcard .s{font-size:12.5px;color:var(--muted);margin:4px 0 10px;}
-.chlist{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;}
-.chrow{display:flex;align-items:center;border-bottom:1px solid #F1EEE5;min-height:50px;}
-.chrow:last-child{border-bottom:0;}
-.chopen{flex:1;text-align:left;padding:12px 10px 12px 16px;display:flex;align-items:baseline;gap:8px;min-width:0;}
-.chopen:active{background:#F7F5EE;}
-.chopen .cn{font-size:15px;font-weight:700;min-width:40px;}
-.chopen .cp{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;}
-.chk{width:46px;align-self:stretch;display:grid;place-items:center;}
+.chgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;}
+.ccell{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 2px 5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;cursor:pointer;}
+.ccell:active{background:#F3F0E6;}
+.ccell.done{border-color:rgba(31,111,92,.45);background:var(--accent-soft);}
+.ccell .cn{font-size:15px;font-weight:800;letter-spacing:-.3px;line-height:1.1;color:var(--ink);}
+.ccell.done .cn{color:var(--accent);}
+.ccell .cchk{width:22px;height:18px;border-radius:5px;border:1.4px solid #D6D1C4;display:grid;place-items:center;
+  font-size:10px;font-weight:800;color:transparent;background:#fff;padding:0;}
+.ccell.done .cchk{border-color:var(--accent);background:var(--accent);color:#fff;}
 .chk .box{width:23px;height:23px;border-radius:7px;border:1.6px solid #D6D1C4;display:grid;place-items:center;
   font-size:13px;color:transparent;background:#fff;}
 .chk.on .box{background:var(--accent);border-color:var(--accent);color:#fff;}
@@ -687,23 +689,25 @@ async function viewBook(n, t){
       <div class="s">${read} / ${bk.chapters.length}장 · ${pct.toFixed(0)}%</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
     </div>
-    <ul class="chlist" id="chlist"></ul>`;
+    <div class="chgrid" id="chlist"></div>`;
   const list = $('#chlist');
   for(const ch of bk.chapters){
-    const li = document.createElement('li');
-    li.className = 'chrow';
+    const cell = document.createElement('div');
     const on = isRead(n, ch.c);
-    li.innerHTML = `<button class="chopen"><span class="cn">${ch.c}</span></button>
-                    <button class="chk${on?' on':''}" data-c="${ch.c}" aria-label="${ch.c}장 읽음"><span class="box">✓</span></button>`;
-    li.querySelector('.chopen').onclick = () => go(`/bible/${n}/${ch.c}`);
-    li.querySelector('.chk').onclick = ev => {
-      const btn = ev.currentTarget;
-      const val = !btn.classList.contains('on');
+    cell.className = 'ccell' + (on ? ' done' : '');
+    cell.setAttribute('role', 'button');
+    cell.setAttribute('tabindex', '0');
+    cell.innerHTML = `<span class="cn">${ch.c}</span>
+                      <button class="cchk" type="button" data-c="${ch.c}" aria-label="${ch.c}장 읽음">✓</button>`;
+    cell.onclick = () => go(`/bible/${n}/${ch.c}`);
+    cell.querySelector('.cchk').onclick = ev => {
+      ev.stopPropagation();
+      const val = !cell.classList.contains('done');
       setRead(n, ch.c, val);
-      btn.classList.toggle('on', val);
+      cell.classList.toggle('done', val);
       refreshBookHead();
     };
-    list.append(li);
+    list.append(cell);
   }
   function refreshBookHead(){
     const r = Object.keys(ST.read).filter(k => k.split('-')[0] === String(n) && ST.read[k]).length;
