@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#26324c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="도시가스">
+<meta name="application-name" content="도시가스 사용량">
+<meta name="description" content="전주(전북도시가스) 하루하루 도시가스 사용량 기록 · 누적 사용량 · 사용금액 · 예상 한달 요금">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+<title>도시가스 사용량 · 전주</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  background:#eef1f7;color:#1b2336;font-size:13px;
+  -webkit-text-size-adjust:100%;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;
+}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;touch-action:manipulation;padding:0}
+input,textarea{font-family:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+.wrap{max-width:560px;margin:0 auto;padding:6px 5px 26px}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:6px;padding:2px 2px 6px}
+.top h1{font-size:14.5px;margin:0;letter-spacing:-.4px;white-space:nowrap}
+.tsub{font-size:10px;color:#7c869c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:2px}
+.iconbtn{margin-left:auto;border:1px solid #d6dbe8;background:#fff;border-radius:9px;padding:7px 9px;font-size:13px;color:#3b4560;line-height:1}
+
+.mnav{display:flex;align-items:center;gap:6px;background:#26324c;color:#fff;border-radius:12px;padding:6px}
+.mnav .nav{background:rgba(255,255,255,.14);border-radius:8px;padding:7px 11px;font-size:14px;line-height:1}
+.mnav .lbl{flex:1;text-align:center;font-size:15px;font-weight:700;letter-spacing:-.2px}
+.mnav .lbl s{display:block;text-decoration:none;font-size:9px;font-weight:600;color:#a9b6d0;letter-spacing:0;margin-top:1px}
+.mnav .today{background:#fff;color:#26324c;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700}
+
+/* ---------- calendar ---------- */
+.cal{background:#fff;border:1px solid #e2e7f1;border-radius:13px;margin-top:6px;padding:5px 3px 6px}
+.dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:3px}
+.dow div{text-align:center;font-size:10px;font-weight:700;color:#8b95a9;padding:2px 0}
+.dow div:first-child{color:#d9534f}
+.dow div:last-child{color:#3b6fd6}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cell{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:60px;
+  background:#fbfcff;border:1px solid #e6ebf4;border-radius:8px;padding:3px 2px 3px;text-align:left;overflow:hidden;
+  transition:background .12s}
+.cell:active{background:#eef1fb}
+.cell.out{background:transparent;border-color:transparent;pointer-events:none}
+.cell.sun .cnum{color:#d9534f}
+.cell.sat .cnum{color:#3b6fd6}
+.cell.today{border-color:#e2622b;border-width:1.5px;background:#fff8f4;box-shadow:0 0 0 1.5px rgba(226,98,43,.1)}
+.cell.has{background:#fffaf6;border-color:#f0d5c4}
+.cell.has.sun{background:#fffaf6}
+.cnum b{font-weight:800}
+.cell.today .cnum b{background:#e2622b;color:#fff;border-radius:5px;padding:0 3px;font-size:9.5px;letter-spacing:0}
+.cnum{font-size:10px;font-weight:700;color:#5b6580;line-height:1.2;padding:0 1px;display:flex;justify-content:space-between;align-items:center}
+.cell.out .cnum{color:#bcc4d2}
+
+.dotmemo{width:4px;height:4px;border-radius:50%;background:#e2622b;flex:0 0 auto;margin-top:1px}
+.cval{margin-top:auto;font-size:11.5px;font-weight:800;color:#c2410c;letter-spacing:-.3px;line-height:1.1;
+  white-space:nowrap;text-align:center;overflow:hidden}
+.cval em{font-style:normal;font-size:8px;font-weight:700;color:#c58a63;margin-left:.5px}
+.cval.none{color:#d7ddea;font-size:10px;font-weight:700;line-height:1.5}
+.ccost{font-size:8px;font-weight:600;color:#9aa4b8;text-align:center;line-height:1.25;white-space:nowrap;overflow:hidden;letter-spacing:-.2px}
+
+/* ---------- summary ---------- */
+.sumcard{background:#26324c;border-radius:14px;margin-top:7px;padding:10px 10px 9px;color:#fff;box-shadow:0 4px 14px rgba(38,50,76,.16)}
+.sumtop{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.sumti{font-size:10.5px;font-weight:700;color:#a9b6d0;letter-spacing:.2px}
+.flink{margin-left:auto;background:rgba(255,255,255,.13);border-radius:20px;padding:4px 9px;font-size:9.5px;font-weight:700;color:#e6ecf9;line-height:1.2}
+.sumgrid{display:grid;grid-template-columns:1fr 1fr 1.08fr;gap:0}
+.sumgrid>div{min-width:0;padding:0 7px;border-left:1px solid rgba(255,255,255,.1)}
+.sumgrid>div:first-child{border-left:0;padding-left:0}
+.sumgrid>div:last-child{padding-right:0}
+.sumgrid span{display:block;font-size:9.5px;color:#9aa8c4;letter-spacing:-.2px;white-space:nowrap}
+.sumgrid b{display:block;font-size:17px;font-weight:800;letter-spacing:-.6px;line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sumgrid b em{font-style:normal;font-size:9.5px;font-weight:700;color:#b9c5dd;margin-left:1px;letter-spacing:0}
+.sumgrid b.hot{color:#ffb079}
+.sumgrid s{display:block;text-decoration:none;font-size:8.5px;color:#8d9bb8;margin-top:2px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sumfoot{margin-top:9px;border-top:1px solid rgba(255,255,255,.1);padding-top:7px;font-size:9.5px;color:#c3cee3;line-height:1.5;letter-spacing:-.1px}
+.sumfoot b{color:#fff;font-weight:700}
+.footnote{margin-top:7px;text-align:center;font-size:9px;color:#9aa4b8;line-height:1.5}
+.footnote button{text-decoration:underline;color:#7c869c}
+
+/* ---------- 목표(예산) 카드 ---------- */
+.bcard{background:#fff;border:1px solid #f0dfd2;border-radius:14px;margin-top:7px;padding:9px 10px 10px;box-shadow:0 2px 8px rgba(226,98,43,.07)}
+.bhead{display:flex;align-items:center;gap:6px}
+.bhead .bt{font-size:10.5px;font-weight:800;color:#8a6a58;letter-spacing:-.1px;white-space:nowrap}
+.binput{margin-left:auto;display:flex;align-items:center;gap:3px;background:#fff8f4;border:1px solid #f2d9c9;border-radius:9px;padding:2px 7px 2px 4px}
+.binput input{width:86px;border:0;outline:none;background:none;font-size:13px;font-weight:800;color:#c2410c;text-align:right;letter-spacing:-.2px;padding:2px 0}
+.binput input::placeholder{color:#d8b8a5;font-weight:700;font-size:11px}
+.binput s{text-decoration:none;font-size:9.5px;font-weight:700;color:#b98d75}
+.brow{display:flex;align-items:baseline;gap:5px;margin-top:7px;font-size:10.5px;color:#8a6a58;line-height:1.3}
+.brow b{font-size:15px;font-weight:800;color:#1b2336;letter-spacing:-.4px;white-space:nowrap}
+.brow b i{font-style:normal;font-size:9.5px;font-weight:700;color:#9aa4b8;margin-left:1px}
+.brow s{text-decoration:none;margin-left:auto;font-size:9px;color:#b0a49b;white-space:nowrap}
+.bar{height:7px;border-radius:5px;background:#f0edeb;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#f2a35c,#e2622b);transition:width .25s}
+.bar i.over{background:linear-gradient(90deg,#e3685f,#c9302c)}
+.brow2{display:flex;align-items:baseline;gap:4px;margin-top:5px;font-size:11px;color:#5b6580;line-height:1.35}
+.brow2 b{font-weight:800;color:#1b2336;letter-spacing:-.3px}
+.brow2 .rem b{color:#1f8a5b}
+.brow2 .over b{color:#c9302c}
+.brow2 s{text-decoration:none;margin-left:auto;font-weight:700;color:#8b95a9;font-size:10px;white-space:nowrap}
+.bhint{margin-top:4px;font-size:10px;color:#8b95a9;line-height:1.4;letter-spacing:-.1px}
+.bhint b{color:#c2410c;font-weight:800;font-size:11px}
+.bhint.over b{color:#c9302c}
+.bempty{margin-top:6px;font-size:10px;color:#a99e96;line-height:1.5}
+
+/* ---------- sheet ---------- */
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .bg{position:absolute;inset:0;background:rgba(20,26,42,.45)}
+.card{position:relative;width:100%;max-width:560px;max-height:92vh;background:#fff;border-radius:16px 16px 0 0;
+  display:flex;flex-direction:column;transform:translateY(101%);transition:transform .18s ease-out;padding-bottom:env(safe-area-inset-bottom)}
+.sheet.on .card{transform:translateY(0)}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;border-bottom:1px solid #eef1f7;flex:0 0 auto}
+.shead h2{font-size:14px;margin:0;font-weight:700;letter-spacing:-.3px}
+.shead h2 span{font-weight:500;color:#8b95a9;font-size:11px;margin-left:5px}
+.xbtn{font-size:16px;color:#8b95a9;padding:2px 6px;line-height:1}
+.sbody{padding:11px 14px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+.fld{margin-bottom:11px}
+.fld>label{display:block;font-size:11px;font-weight:700;color:#6b7590;margin-bottom:5px}
+.fld>label i{font-style:normal;font-weight:500;color:#a3acbd;font-size:9.5px;margin-left:3px}
+.field{width:100%;border:1.5px solid #dfe4f0;border-radius:10px;padding:10px 11px;font-size:16px;color:#1b2336;background:#fff;outline:none}
+.field:focus{border-color:#e2622b;box-shadow:0 0 0 3px rgba(226,98,43,.1)}
+.field::placeholder{color:#b3bccc;font-size:13px}
+.bigfield{display:flex;align-items:center;gap:6px;border:1.5px solid #dfe4f0;border-radius:12px;padding:2px 12px 2px 4px;background:#fff}
+.bigfield:focus-within{border-color:#e2622b;box-shadow:0 0 0 3px rgba(226,98,43,.1)}
+.bigfield input{flex:1 1 auto;min-width:0;border:0;outline:none;background:none;padding:10px 8px;font-size:26px;font-weight:800;letter-spacing:-.6px;color:#1b2336;text-align:right}
+.bigfield input::placeholder{color:#c9d0dd;font-weight:700}
+.bigfield span{flex:0 0 auto;font-size:14px;font-weight:700;color:#8b95a9}
+.chips{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.chips button{border:1px solid #e1e6f2;background:#f7f9ff;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;color:#42506e;line-height:1.1}
+.chips button:active{background:#eef2ff}
+.chips button.clr{color:#c93a3a;background:#fff5f5;border-color:#f0c9c9}
+.preview{background:#fff8f4;border:1px solid #f6e0d2;border-radius:11px;padding:9px 11px;margin:2px 0 12px;font-size:11px;color:#8a6a58;line-height:1.55}
+.preview b{color:#c2410c;font-size:12.5px;letter-spacing:-.3px}
+.preview .k{color:#5b6580}
+.actions{display:grid;gap:7px}
+.btn{display:block;width:100%;border-radius:11px;padding:13px 10px;font-size:14px;font-weight:700;text-align:center;border:1.5px solid transparent;line-height:1.25}
+.btn.primary{background:#e2622b;color:#fff}
+.btn.primary:active{background:#c9521f}
+.btn.ghost{background:#fff;border-color:#dfe4f0;color:#4a5570}
+.btn.danger{background:#fff;border-color:#f0c9c9;color:#c93a3a}
+.btn.danger.armed{background:#c93a3a;border-color:#c93a3a;color:#fff}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
+.btn.mini{padding:11px 8px;font-size:12.5px;background:#fff;border:1.5px solid #dfe4f0;color:#42506e}
+.note{font-size:10px;color:#9aa4b8;line-height:1.55;margin:9px 0 0}
+.note b{color:#6b7590}
+
+.fbox{background:#f5f7fd;border:1px solid #e5eaf6;border-radius:11px;padding:10px 11px;margin-bottom:12px}
+.fbox b{display:block;font-size:10px;font-weight:800;color:#4a5570;letter-spacing:.2px;margin-bottom:5px}
+.fbox p{margin:0 0 4px;font-size:10.5px;color:#5b6580;line-height:1.55;letter-spacing:-.1px}
+.fbox p:last-child{margin-bottom:0}
+.fbox code{font-family:inherit;font-weight:700;color:#c2410c}
+.exline{background:#fff;border:1px solid #eef1f7;border-radius:10px;padding:8px 10px;font-size:10.5px;color:#7c869c;line-height:1.6;margin-bottom:12px}
+.exline b{color:#1b2336;font-size:12px}
+.rline{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:#5b6580;padding:4px 0;border-bottom:1px dashed #eef1f7}
+.rline:last-child{border-bottom:0}
+.rline .n{flex:1 1 auto;min-width:0}
+.rline .n i{font-style:normal;color:#a3acbd;font-size:9.5px}
+.rline .v{flex:0 0 auto;font-weight:700;color:#1b2336;letter-spacing:-.2px}
+.rline.last .v{color:#c2410c;font-size:14px}
+.rline.sum .v{font-size:13px;color:#c2410c}
+.secttl{ font-size:10px;font-weight:800;color:#8b95a9;letter-spacing:.3px;margin:14px 0 2px}
+
+/* 작은 화면(iPhone SE 375×667)에서도 한 화면에 들어오게 */
+@media (max-height:700px){
+  .cell{min-height:47px}
+  .cval{font-size:11px}
+  .ccost{font-size:7.5px}
+  .wrap{padding-top:4px}
+  .cal{margin-top:5px}
+  .sumcard,.bcard{margin-top:6px}
+}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);background:#1f2740;color:#fff;font-size:12.5px;
+  padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:.18s;z-index:99;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<!-- PWA: GitHub Pages(/mynyhouse/gas/)에서 홈 화면에 추가·오프라인 사용 -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<!-- /PWA -->
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🔥 도시가스 사용량</h1>
+    <div class="tsub">전북도시가스 · 전주</div>
+    <button class="iconbtn" id="setBtn" aria-label="설정" title="설정">⚙</button>
+  </div>
+
+  <div class="mnav">
+    <button class="nav" id="prevM" aria-label="이전 달">◀</button>
+    <div class="lbl" id="monthLabel">2026년 12월</div>
+    <button class="nav" id="nextM" aria-label="다음 달">▶</button>
+    <button class="today" id="todayBtn">오늘</button>
+  </div>
+
+  <div class="cal">
+    <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="sumcard">
+    <div class="sumtop">
+      <div class="sumti" id="sumTitle">12월 요약</div>
+      <button class="flink" id="formulaBtn">계산 내역 ⓘ</button>
+    </div>
+    <div class="sumgrid" id="sumgrid"></div>
+    <div class="sumfoot" id="sumfoot"></div>
+  </div>
+
+  <div class="bcard">
+    <div class="bhead">
+      <span class="bt" id="bTitle">🎯 한 달 목표 가스비</span>
+      <div class="binput"><input id="budgetIn" type="text" inputmode="numeric" autocomplete="off"
+        placeholder="금액 입력" aria-label="한 달 목표 가스비(원)"><s>원</s></div>
+    </div>
+    <div id="bBody"></div>
+  </div>
+
+  <div class="footnote" id="footNote"></div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="bg" id="sheetBg"></div>
+  <div class="card">
+    <div class="shead"><h2 id="sheetTitle"></h2><button class="xbtn" id="sheetX" aria-label="닫기">✕</button></div>
+    <div class="sbody" id="sheetBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= util ================= */
+var KEY = "hj_gaslog_v1";
+var DEF = { corr: 0.9945, heat: 42.6, rate: 23.2075, base: 900 };
+var DOW = ["일","월","화","수","목","금","토"];
+var DOWL = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
+var $ = function(s,r){ return (r||document).querySelector(s); };
+var pad = function(n){ return (n<10?"0":"")+n; };
+var ymd = function(y,m,d){ return y+"-"+pad(m)+"-"+pad(d); };
+var ym = function(y,m){ return y+"-"+pad(m); };
+var money = function(n){ return Number(n||0).toLocaleString("ko-KR"); };
+var esc = function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); };
+var now = new Date();
+var TODAY = { y: now.getFullYear(), m: now.getMonth()+1, d: now.getDate() };
+var TODAY_KEY = ymd(TODAY.y, TODAY.m, TODAY.d);
+
+/* 목표·요약용 1자리 표시 */
+function fmt1(v){
+  var n = Math.round((Number(v)||0)*10)/10;
+  var s = n.toFixed(1);
+  return s.replace(/\.0$/,"");
+}
+/* 사용량 표시: 3.2 / 45.60 → 소수점 아래 불필요한 0 제거 */
+function fmtM3(v){
+  var n = Number(v)||0;
+  var s = (Math.round(n*1000)/1000).toFixed(3);
+  s = s.replace(/0+$/,"").replace(/\.$/,"");
+  return s==="" ? "0" : s;
+}
+
+/* ================= state ================= */
+var S = loadState();
+var cur = { y: TODAY.y, m: TODAY.m };
+
+function blankState(){ return { ver:1, budget:0, settings:{ corr:DEF.corr, heat:DEF.heat, rate:DEF.rate, base:DEF.base }, days:{} }; }
+
+function num(v, dflt){
+  var n = Number(v);
+  return isFinite(n) && n >= 0 ? n : dflt;
+}
+function readState(o){
+  var s = blankState();
+  if (!o || typeof o !== "object") return s;
+  var st = o.settings || o;
+  if (st && typeof st === "object"){
+    s.settings.corr = num(st.corr, DEF.corr) || DEF.corr;
+    s.settings.heat = num(st.heat, DEF.heat) || DEF.heat;
+    s.settings.rate = num(st.rate, DEF.rate) || DEF.rate;
+    s.settings.base = num(st.base, DEF.base);
+  }
+  s.budget = Math.max(0, Math.round(num(o.budget, 0)));
+  var days = o.days;
+  if (days && typeof days === "object" && !Array.isArray(days)){
+    Object.keys(days).forEach(function(k){
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      var r = days[k];
+      if (r == null) return;
+      var v = typeof r === "object" ? r.v : r;
+      var m = typeof r === "object" ? r.memo : "";
+      var nv = Number(v);
+      if (!isFinite(nv) || nv < 0) return;
+      s.days[k] = { v: Math.min(nv, 99999), memo: String(m||"").slice(0,60) };
+    });
+  }
+  return s;
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return blankState();
+    return readState(JSON.parse(raw));
+  }catch(e){ return blankState(); }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast("저장 공간이 부족해 저장하지 못했어요"); }
+}
+
+/* ================= 계산 (전북도시가스 공식) ================= */
+/* 사용열량(MJ) = 사용량(㎥) × 온압보정계수 × 평균열량(MJ/㎥)
+   사용요금 = 사용열량 × 단가(원/MJ)
+   청구금액 = (사용요금 + 월 기본요금) × 1.1  → 10원 미만 절사 */
+function mjOf(m3){ return (Number(m3)||0) * S.settings.corr * S.settings.heat; }
+function billOf(m3){
+  var m = mjOf(m3);
+  var fee = Math.floor(m * S.settings.rate + 1e-6);
+  var base = Math.round(S.settings.base);
+  var sub = fee + base;
+  var vat = Math.floor(sub * 0.1 + 1e-6);
+  var total = Math.floor((sub + vat) / 10 + 1e-6) * 10;
+  return { m3:Number(m3)||0, mj:m, fee:fee, base:base, sub:sub, vat:vat, total:total };
+}
+function dayCostOf(m3){
+  var fee = Math.floor(mjOf(m3) * S.settings.rate + 1e-6);
+  var vat = Math.floor(fee * 0.1 + 1e-6);
+  return Math.floor((fee + vat) / 10 + 1e-6) * 10;
+}
+/* 목표(예산) 역산 — 부가세 포함 목표액에서 사용량을 거꾸로 계산
+   세전 = 목표/1.1 → 사용요금 = 세전 − 기본요금 → 열량 = 사용요금/단가 → ㎥ = 열량/(보정×열량) */
+function planOf(y, m, override){
+  var B = Math.max(0, Number(override != null ? override : S.budget)||0);
+  var pre = B / 1.1;
+  var fee = Math.max(0, pre - Math.round(S.settings.base));
+  var mj = S.settings.rate > 0 ? fee / S.settings.rate : 0;
+  var perM3 = S.settings.corr * S.settings.heat;   /* 1㎥당 열량(MJ) */
+  var m3 = perM3 > 0 ? mj / perM3 : 0;
+  return { budget:B, preVat:pre, fee:fee, mj:mj, m3:m3 };
+}
+/* 이번 달 남은 일수 (오늘 포함). 지난 달 = 0, 다음 달 = 그 달 전체 */
+function daysLeftOf(y, m){
+  var dim = new Date(y, m, 0).getDate();
+  if (y === TODAY.y && m === TODAY.m) return Math.max(0, dim - TODAY.d + 1);
+  if (y > TODAY.y || (y === TODAY.y && m > TODAY.m)) return dim;
+  return 0;
+}
+function monthStats(y,m){
+  var dim = new Date(y, m, 0).getDate();
+  var pre = ym(y,m) + "-", keys = Object.keys(S.days), recs = [], total = 0;
+  for (var i=0;i<keys.length;i++){
+    var k = keys[i];
+    if (k.slice(0,7) !== ym(y,m)) continue;
+    var r = S.days[k];
+    if (!r) continue;
+    recs.push({ k:k, v:r.v, memo:r.memo||"" });
+    total += r.v;
+  }
+  recs.sort(function(a,b){ return a.k < b.k ? -1 : 1; });
+  var n = recs.length;
+  var avg = n ? total / n : 0;
+  var projM3 = avg * dim;
+  return {
+    dim:dim, recs:recs, n:n, total:total, avg:avg, projM3:projM3,
+    bill: billOf(total), projBill: billOf(projM3)
+  };
+}
+
+/* ================= render ================= */
+function renderNav(){
+  $("#monthLabel").innerHTML = cur.y + "년 " + cur.m + "월" +
+    (cur.y===TODAY.y && cur.m===TODAY.m ? "<s>이번 달</s>" : "<s>&nbsp;</s>");
+}
+function renderCal(){
+  var y = cur.y, m = cur.m;
+  var dim = new Date(y, m, 0).getDate();
+  var startDow = new Date(y, m-1, 1).getDay();
+  var html = "", i, d;
+  for (i=0;i<startDow;i++) html += '<div class="cell out"></div>';
+  for (d=1; d<=dim; d++){
+    var k = ymd(y,m,d), dow = (startDow+d-1)%7, r = S.days[k];
+    var cls = "cell";
+    if (dow===0) cls += " sun";
+    if (dow===6) cls += " sat";
+    if (k===TODAY_KEY) cls += " today";
+    if (r) cls += " has";
+    var memoDot = (r && r.memo) ? '<span class="dotmemo"></span>' : "";
+    var body;
+    if (r){
+      body = '<span class="cval">' + fmtM3(r.v) + '<em>㎥</em></span>' +
+             '<span class="ccost">' + money(dayCostOf(r.v)) + "원</span>";
+    } else {
+      body = '<span class="cval none">＋</span><span class="ccost">&nbsp;</span>';
+    }
+    html += '<button class="' + cls + '" data-d="' + k + '" aria-label="' + m + '월 ' + d + '일 사용량 입력">' +
+            '<span class="cnum"><b>' + d + '</b>' + memoDot + '</span>' + body + '</button>';
+  }
+  $("#grid").innerHTML = html;
+}
+function renderSummary(){
+  var st = monthStats(cur.y, cur.m);
+  var isNow = (cur.y===TODAY.y && cur.m===TODAY.m);
+  $("#sumTitle").textContent = (isNow ? "이번 달 요약" : cur.y + "년 " + cur.m + "월 요약");
+
+  var usage = st.n ? fmtM3(st.total) : "0";
+  var amount = st.n ? money(st.bill.total) : "0";
+  var proj = st.n ? money(st.projBill.total) : "0";
+
+  $("#sumgrid").innerHTML =
+    '<div><span>누적 사용량</span><b>' + usage + '<em>㎥</em></b>' +
+      '<s>' + (st.n ? "기록 " + st.n + "일" : "기록 없음") + '</s></div>' +
+    '<div><span>누적 사용금액</span><b>' + amount + '<em>원</em></b>' +
+      '<s>' + (st.n ? "기본료 포함·부가세" : "기록 후 계산") + '</s></div>' +
+    '<div><span>예상 한달 요금</span><b class="hot">' + proj + '<em>원</em></b>' +
+      '<s>' + (st.n ? "월 " + fmtM3(st.projM3) + "㎥ 기준" : "기록 후 계산") + '</s></div>';
+
+  if (st.n){
+    $("#sumfoot").innerHTML =
+      '기록 <b>' + st.n + '일</b> · 일평균 <b>' + fmtM3(st.avg) + '㎥</b> → ' +
+      st.dim + '일 환산 <b>' + fmtM3(st.projM3) + '㎥</b> / 약 <b>' + money(st.projBill.total) + '원</b>' +
+      ' <span style="color:#8d9bb8">(부가세 포함)</span>';
+  } else {
+    $("#sumfoot").innerHTML = '날짜를 눌러 사용량(㎥)을 입력하면 누적 사용량·금액·예상 한달 요금이 바로 여기에 나와요.';
+  }
+
+  $("#footNote").innerHTML = '전북도시가스 주택용(취사·난방) · 보정계수 ' + S.settings.corr +
+    ' · 열량 ' + S.settings.heat + 'MJ/㎥ · ' + S.settings.rate + '원/MJ · 기본료 ' + money(S.settings.base) + '원';
+}
+function renderBudget(){
+  var st = monthStats(cur.y, cur.m);
+  var p = planOf(cur.y, cur.m);
+  var left = daysLeftOf(cur.y, cur.m);
+  var body = $("#bBody");
+  var isNow = (cur.y===TODAY.y && cur.m===TODAY.m);
+  $("#bTitle").textContent = isNow ? "🎯 이번 달 목표 가스비" : "🎯 " + cur.m + "월 목표 가스비";
+
+  if (!p.budget){
+    body.innerHTML = '<div class="bempty">목표 금액을 입력하면 <b style="color:#8a6a58">목표 사용량 · 남은 양 · 하루 권장 사용량</b>을 바로 계산해 드려요.<br>' +
+      '예: 100,000원 → 약 ' + fmt1(planOf(cur.y, cur.m, 100000).m3) + '㎥</div>';
+    return;
+  }
+
+  var used = st.total;
+  var remain = p.m3 - used;
+  var pct = p.m3 > 0 ? Math.min(100, used / p.m3 * 100) : (used > 0 ? 100 : 0);
+  var over = remain < -0.0005;
+
+  var html = '<div class="brow"><span>목표 총 사용량</span><b>약 ' + fmt1(p.m3) + '<i>㎥</i></b>' +
+    '<s>목표 ' + money(p.budget) + '원 · 부가세 포함</s></div>' +
+    '<div class="bar"><i class="' + (over ? "over" : "") + '" style="width:' + (pct < 1 && pct > 0 ? 1 : pct).toFixed(1) + '%"></i></div>' +
+    '<div class="brow2"><span>현재 <b>' + fmtM3(used) + ' ㎥</b>' +
+      (over ? ' · <span class="over">' + fmt1(-remain) + ' ㎥ 초과</span>'
+            : ' · <span class="rem">' + fmt1(remain) + ' ㎥ 남음</span>') +
+    '</span><s>' + Math.round(pct) + '%</s></div>';
+
+  if (left > 0){
+    var perDay = Math.max(0, remain) / left;
+    html += over
+      ? '<div class="bhint over">남은 ' + left + '일(오늘 포함) · 목표를 ' + fmt1(-remain) + '㎥ 넘었어요</div>'
+      : '<div class="bhint">남은 ' + left + '일(오늘 포함) 기준 하루 약 <b>' + perDay.toFixed(2) + ' ㎥</b></div>';
+  } else {
+    html += '<div class="bhint">' + (over
+      ? '이 달은 목표를 ' + fmt1(-remain) + '㎥ 넘겼어요'
+      : '이 달은 목표보다 ' + fmt1(remain) + '㎥ 적게 썼어요') + '</div>';
+  }
+  body.innerHTML = html;
+}
+function renderAll(){ renderNav(); renderCal(); renderSummary(); renderBudget(); }
+
+/* ================= sheet ================= */
+var sheetOpenState = false;
+function openSheet(title, html, after){
+  var sheet = $("#sheet");
+  $("#sheetTitle").innerHTML = title;
+  $("#sheetBody").innerHTML = html;
+  sheet.hidden = false;
+  sheetOpenState = true;
+  requestAnimationFrame(function(){ sheet.classList.add("on"); });
+  if (after) after();
+}
+function closeSheet(){
+  var sheet = $("#sheet");
+  sheet.classList.remove("on");
+  sheetOpenState = false;
+  setTimeout(function(){ if (!sheetOpenState) sheet.hidden = true; }, 200);
+  if (window.__paintBudget) window.__paintBudget();
+  renderAll();
+}
+$("#sheetBg").addEventListener("click", closeSheet);
+$("#sheetX").addEventListener("click", closeSheet);
+
+/* ================= 일별 입력 ================= */
+function openDay(k){
+  var y = +k.slice(0,4), m = +k.slice(5,7), d = +k.slice(8,10);
+  var row = S.days[k];
+  var v = row ? fmtM3(row.v) : "";
+  var memo = row ? row.memo : "";
+  var dowL = DOWL[new Date(y, m-1, d).getDay()];
+
+  var html =
+    '<div class="fld">' +
+      '<label>사용량 <i>계량기 눈금 차이 (㎥)</i></label>' +
+      '<div class="bigfield"><input id="dVal" type="text" inputmode="decimal" autocomplete="off" ' +
+        'placeholder="0.0" value="' + esc(v) + '" aria-label="사용량 ㎥"><span>㎥</span></div>' +
+      '<div class="chips" id="dChips">' +
+        '<button type="button" data-add="0.5">+0.5</button>' +
+        '<button type="button" data-add="1">+1</button>' +
+        '<button type="button" data-add="2">+2</button>' +
+        '<button type="button" data-add="5">+5</button>' +
+        '<button type="button" class="clr" data-clear="1">지우기</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="fld">' +
+      '<label>메모 <i>선택</i></label>' +
+      '<input id="dMemo" class="field" type="text" maxlength="40" autocomplete="off" ' +
+        'placeholder="예: 난방 22도, 3일 외출" value="' + esc(memo) + '">' +
+    '</div>' +
+    '<div class="preview" id="dPrev"></div>' +
+    '<div class="actions">' +
+      '<button class="btn primary" id="dSave">저장</button>' +
+      (row ? '<button class="btn danger" id="dDel">이 날 기록 삭제</button>' : '') +
+    '</div>';
+
+  openSheet("<span style='color:#8b95a9;font-weight:600;font-size:11px'>" + esc(todayLabel(k)) + "</span> " +
+            m + "월 " + d + "일 <span>" + dowL + "</span>", html, function(){
+    var inp = $("#dVal");
+    inp.focus({ preventScroll:true });
+    try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){}
+    updateDayPreview();
+  });
+
+  function updateDayPreview(){
+    var raw = $("#dVal").value, n = parseFloat(raw);
+    var has = isFinite(n) && n > 0;
+    var st = monthStats(y, m);
+    var before = row ? row.v : 0;
+    var nowTotal = st.total - before + (has ? n : 0);
+    var nNow = st.n - (row ? 1 : 0) + (has ? 1 : 0);
+    var txt;
+    if (!has){
+      txt = '<span class="k">사용량을 입력하면 이 날 요금과 이번 달 누적이 계산돼요.</span>';
+    } else {
+      var b = billOf(n);
+      txt = '이 날 사용분 <b>' + money(dayCostOf(n)) + '원</b> ' +
+            '<span class="k">(사용열량 ' + (Math.round(b.mj*10)/10).toLocaleString("ko-KR") + 'MJ · 부가세 포함, 기본료 제외)</span>' +
+            '<br><span class="k">이번 달 누적이 ' + fmtM3(nowTotal) + '㎥ · 약 <b>' + money(billOf(nowTotal).total) + '원</b>이 돼요</span>' +
+            (nNow ? ' <span class="k">(' + nNow + '일 기록 기준)</span>' : '');
+    }
+    $("#dPrev").innerHTML = txt;
+  }
+
+  $("#dVal").addEventListener("input", function(){
+    var cleaned = cleanNum(this.value);
+    if (cleaned !== this.value) this.value = cleaned;
+    updateDayPreview();
+  });
+  $("#dChips").addEventListener("click", function(e){
+    var b = e.target.closest("button");
+    if (!b) return;
+    var inp = $("#dVal");
+    if (b.dataset.clear){
+      inp.value = "";
+      updateDayPreview();
+      return;
+    }
+    var add = parseFloat(b.dataset.add);
+    var n = parseFloat(inp.value);
+    if (!isFinite(n)) n = 0;
+    inp.value = fmtM3(Math.round((n + add)*1000)/1000);
+    updateDayPreview();
+  });
+  $("#dSave").addEventListener("click", function(){
+    var n = parseFloat($("#dVal").value);
+    var memoV = ($("#dMemo").value || "").trim().slice(0,40);
+    if (!isFinite(n) || n < 0){
+      toast("사용량을 숫자로 입력해 주세요");
+      return;
+    }
+    if (n === 0 && !memoV){
+      delete S.days[k];
+    } else {
+      S.days[k] = { v: Math.min(Math.round(n*1000)/1000, 99999), memo: memoV };
+    }
+    save();
+    closeSheet();
+    toast(isFinite(n) && (n > 0 || memoV) ? "저장했어요" : "기록을 지웠어요");
+  });
+  (function(){
+    var del = $("#dDel");
+    if (!del) return;
+    del.addEventListener("click", function(){
+      if (del.dataset.armed === "1"){
+        delete S.days[k];
+        save();
+        closeSheet();
+        toast("기록을 삭제했어요");
+      } else {
+        del.dataset.armed = "1";
+        del.textContent = "한 번 더 누르면 삭제";
+        del.classList.add("armed");
+        setTimeout(function(){
+          if (del.dataset.armed === "1"){
+            del.dataset.armed = "";
+            del.textContent = "이 날 기록 삭제";
+            del.classList.remove("armed");
+          }
+        }, 3000);
+      }
+    });
+  })();
+}
+function todayLabel(k){
+  var y = +k.slice(0,4), m = +k.slice(5,7), d = +k.slice(8,10);
+  return y + "년";
+}
+$("#grid").addEventListener("click", function(e){
+  var c = e.target.closest(".cell");
+  if (!c || !c.dataset.d) return;
+  openDay(c.dataset.d);
+});
+
+/* ================= 설정 ================= */
+function openSettings(){
+  var html =
+    '<div class="fbox">' +
+      '<b>전북도시가스 · 전주 주택용(취사·난방) 계산식</b>' +
+      '<p>사용열량(MJ) = 사용량(㎥) × <code>온압보정계수</code> × <code>평균열량</code></p>' +
+      '<p>청구금액 = (사용열량 × <code>단가(원/MJ)</code> + <code>월 기본요금</code>) × 1.1</p>' +
+      '<p>→ 부가세 10%, 10원 미만 절사</p>' +
+    '</div>' +
+    '<div class="fld"><label>온압보정계수 <i>전주·완주 0.9945</i></label>' +
+      '<input id="sCorr" class="field" type="text" inputmode="decimal" value="' + S.settings.corr + '"></div>' +
+    '<div class="fld"><label>평균열량 <i>MJ/㎥ · 매달 고시값</i></label>' +
+      '<input id="sHeat" class="field" type="text" inputmode="decimal" value="' + S.settings.heat + '"></div>' +
+    '<div class="fld"><label>주택용 단가 <i>원/MJ · 부가세 별도</i></label>' +
+      '<input id="sRate" class="field" type="text" inputmode="decimal" value="' + S.settings.rate + '"></div>' +
+    '<div class="fld"><label>월 기본요금 <i>원 · 부가세 별도</i></label>' +
+      '<input id="sBase" class="field" type="text" inputmode="decimal" value="' + S.settings.base + '"></div>' +
+    '<div class="exline" id="sEx"></div>' +
+    '<div class="btnrow">' +
+      '<button class="btn mini" id="sReset">기본값으로</button>' +
+      '<button class="btn mini" id="sExport">JSON 내보내기</button>' +
+    '</div>' +
+    '<div class="btnrow">' +
+      '<button class="btn mini" id="sImport">JSON 불러오기</button>' +
+      '<button class="btn mini" id="sMonthClear">이번 달 비우기</button>' +
+    '</div>' +
+    '<button class="btn danger" id="sAllClear" style="margin-top:7px">전체 기록 비우기</button>' +
+    '<p class="note">기본값은 전주(전북도시가스) 주택용 기준이에요. <b>평균열량은 매달 고시값이 바뀌니</b> 고지서의 단위열량을 넣으면 더 정확해요. 온압보정계수 0.9945는 전주시·완주군 고시값(전북도 고시 제2018-30호)이에요.</p>';
+
+  openSheet("⚙ 설정", html, function(){ updateEx(); });
+
+  function updateEx(){
+    var c = parseFloat($("#sCorr").value), h = parseFloat($("#sHeat").value),
+        r = parseFloat($("#sRate").value), b = parseFloat($("#sBase").value);
+    if (![c,h,r,b].every(function(x){ return isFinite(x) && x >= 0; })){
+      $("#sEx").innerHTML = '<span style="color:#c93a3a">숫자만 입력해 주세요</span>';
+      return;
+    }
+    var mj = 10 * c * h, fee = Math.floor(mj * r + 1e-6);
+    var sub = fee + Math.round(b), vat = Math.floor(sub*0.1 + 1e-6);
+    var total = Math.floor((sub+vat)/10 + 1e-6)*10;
+    $("#sEx").innerHTML = '예시 · 10㎥ → 사용열량 <b>' + (Math.round(mj*10)/10).toLocaleString("ko-KR") +
+      'MJ</b> · 사용요금 ' + money(fee) + '원 + 기본료 ' + money(Math.round(b)) +
+      '원 + 부가세 ' + money(vat) + '원<br>청구금액 <b>' + money(total) + '원</b>';
+  }
+  function apply(){
+    var c = parseFloat($("#sCorr").value), h = parseFloat($("#sHeat").value),
+        r = parseFloat($("#sRate").value), b = parseFloat($("#sBase").value);
+    if (isFinite(c) && c > 0) S.settings.corr = c;
+    if (isFinite(h) && h > 0) S.settings.heat = h;
+    if (isFinite(r) && r > 0) S.settings.rate = r;
+    if (isFinite(b) && b >= 0) S.settings.base = b;
+    save();
+    renderSummary();
+    renderBudget();
+    updateEx();
+  }
+  ["sCorr","sHeat","sRate","sBase"].forEach(function(id){
+    var el = $("#"+id);
+    el.addEventListener("input", function(){
+      this.value = cleanNum(this.value);
+      apply();
+    });
+  });
+  $("#sReset").addEventListener("click", function(){
+    S.settings = { corr:DEF.corr, heat:DEF.heat, rate:DEF.rate, base:DEF.base };
+    save();
+    $("#sCorr").value = DEF.corr; $("#sHeat").value = DEF.heat;
+    $("#sRate").value = DEF.rate; $("#sBase").value = DEF.base;
+    updateEx(); renderSummary(); renderBudget(); renderCal();
+    toast("기본값으로 되돌렸어요");
+  });
+  $("#sExport").addEventListener("click", exportJson);
+  $("#sImport").addEventListener("click", function(){ $("#fileIn").click(); });
+  $("#sMonthClear").addEventListener("click", function(){
+    var btn = this, k = ym(cur.y, cur.m);
+    if (btn.dataset.armed === "1"){
+      Object.keys(S.days).forEach(function(d){ if (d.slice(0,7) === k) delete S.days[d]; });
+      save(); closeSheet(); toast(cur.m + "월 기록을 비웠어요");
+    } else {
+      btn.dataset.armed = "1"; btn.textContent = cur.m + "월 기록 정말 비울까요? 한 번 더";
+      btn.classList.add("armed");
+      setTimeout(function(){ btn.dataset.armed=""; btn.textContent="이번 달 비우기"; btn.classList.remove("armed"); }, 3500);
+    }
+  });
+  $("#sAllClear").addEventListener("click", function(){
+    var btn = this;
+    if (btn.dataset.armed === "1"){
+      S.days = {}; save(); closeSheet(); toast("모든 기록을 비웠어요");
+    } else {
+      btn.dataset.armed = "1"; btn.textContent = "전체 " + Object.keys(S.days).length + "일 기록, 정말 지울까요? 한 번 더";
+      btn.classList.add("armed");
+      setTimeout(function(){ btn.dataset.armed=""; btn.textContent="전체 기록 비우기"; btn.classList.remove("armed"); }, 3500);
+    }
+  });
+}
+
+/* ================= 계산 내역 ================= */
+function openFormula(){
+  var st = monthStats(cur.y, cur.m);
+  var b = st.bill, p = st.projBill;
+  var html =
+    '<div class="fbox">' +
+      '<b>계산식</b>' +
+      '<p>사용열량(MJ) = 사용량(㎥) × 온압보정계수 × 평균열량</p>' +
+      '<p>청구금액 = (사용열량 × 단가 + 기본요금) × 1.1 → 10원 미만 절사</p>' +
+    '</div>' +
+    '<div class="secttl">이번 달 현재까지</div>';
+  if (st.n){
+    html +=
+      '<div class="rline"><span class="n">입력 사용량 <i>' + st.n + '일</i></span><span class="v">' + fmtM3(st.total) + ' ㎥</span></div>' +
+      '<div class="rline"><span class="n">× 보정계수 <i>' + S.settings.corr + '</i></span><span class="v">' + (Math.round(st.total*S.settings.corr*1000)/1000) + ' ㎥</span></div>' +
+      '<div class="rline"><span class="n">× 평균열량 <i>' + S.settings.heat + ' MJ/㎥</i></span><span class="v">' + (Math.round(b.mj*10)/10).toLocaleString("ko-KR") + ' MJ</span></div>' +
+      '<div class="rline"><span class="n">× 단가 <i>' + S.settings.rate + ' 원/MJ</i></span><span class="v">' + money(b.fee) + ' 원</span></div>' +
+      '<div class="rline"><span class="n">+ 월 기본요금</span><span class="v">' + money(b.base) + ' 원</span></div>' +
+      '<div class="rline"><span class="n">+ 부가세 10% <i>10원 미만 절사</i></span><span class="v">' + money(b.vat) + ' 원</span></div>' +
+      '<div class="rline last"><span class="n">청구 예상액</span><span class="v">' + money(b.total) + ' 원</span></div>';
+  } else {
+    html += '<div class="rline"><span class="n">아직 기록이 없어요</span><span class="v">0 원</span></div>';
+  }
+  var pl = planOf(cur.y, cur.m);
+  if (pl.budget){
+    html += '<div class="secttl">목표 역산 (' + money(pl.budget) + '원)</div>' +
+      '<div class="rline"><span class="n">세전 목표액 <i>÷ 1.1</i></span><span class="v">' + money(Math.round(pl.preVat)) + ' 원</span></div>' +
+      '<div class="rline"><span class="n">− 월 기본요금</span><span class="v">' + money(Math.round(S.settings.base)) + ' 원</span></div>' +
+      '<div class="rline"><span class="n">목표 사용요금 <i>÷ 단가</i></span><span class="v">' + (Math.round(pl.mj*10)/10).toLocaleString("ko-KR") + ' MJ</span></div>' +
+      '<div class="rline sum"><span class="n">목표 총 사용량 <i>÷ (보정×열량)</i></span><span class="v">약 ' + fmt1(pl.m3) + ' ㎥</span></div>';
+  }
+  if (st.n){
+    html +=
+      '<div class="secttl">한 달 예상 (' + st.dim + '일 환산)</div>' +
+      '<div class="rline"><span class="n">일평균 <i>' + st.n + '일 기록</i></span><span class="v">' + fmtM3(st.avg) + ' ㎥</span></div>' +
+      '<div class="rline"><span class="n">× ' + st.dim + '일</span><span class="v">' + fmtM3(st.projM3) + ' ㎥</span></div>' +
+      '<div class="rline"><span class="n">예상 사용열량</span><span class="v">' + (Math.round(p.mj*10)/10).toLocaleString("ko-KR") + ' MJ</span></div>' +
+      '<div class="rline sum"><span class="n">예상 한달 요금 <i>부가세 포함</i></span><span class="v">약 ' + money(p.total) + ' 원</span></div>';
+  }
+  html += '<p class="note">일별 금액은 그날 사용분만 계산한 값이라 기본요금이 빠져 있어요. 월 합계에는 기본요금이 한 번 들어갑니다. 평균열량은 그달 고시값으로 바꾸면 고지서와 거의 같아져요.</p>';
+  openSheet((cur.y===TODAY.y&&cur.m===TODAY.m?"이번 달":cur.y+"년 "+cur.m+"월") + " 계산 내역", html);
+}
+
+/* ================= JSON ================= */
+function exportJson(){
+  var name = "gaslog-" + TODAY_KEY + ".json";
+  var blob = new Blob([JSON.stringify(S, null, 2)], { type:"application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  toast("JSON 파일로 내보냈어요");
+}
+$("#fileIn").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var o;
+    try{ o = JSON.parse(String(rd.result)); }
+    catch(err){ toast("JSON 파일을 읽을 수 없어요"); e.target.value=""; return; }
+    if (!o || typeof o !== "object" || !o.days || typeof o.days !== "object"){
+      toast("이 앱에서 내보낸 JSON이 아니에요"); e.target.value=""; return;
+    }
+    var inc = readState(o);
+    var added = 0, upd = 0;
+    Object.keys(inc.days).forEach(function(k){
+      if (S.days[k]) upd++; else added++;
+      S.days[k] = inc.days[k];
+    });
+    S.settings = inc.settings;
+    S.budget = inc.budget;
+    save();
+    e.target.value = "";
+    closeSheet();
+    renderAll();
+    toast("불러왔어요 · 새 기록 " + added + "일, 덮어씀 " + upd + "일");
+  };
+  rd.onerror = function(){ toast("파일을 읽지 못했어요"); e.target.value=""; };
+  rd.readAsText(f, "utf-8");
+});
+
+/* ================= 공용 ================= */
+function cleanNum(s){
+  s = String(s == null ? "" : s).replace(/[^\d.]/g, "");
+  var i = s.indexOf(".");
+  if (i >= 0){ s = s.slice(0, i+1) + s.slice(i+1).replace(/\./g, ""); }
+  var parts = s.split(".");
+  parts[0] = parts[0].slice(0, 5);
+  if (parts[1] != null) parts[1] = parts[1].slice(0, 3);
+  return parts[0] + (parts[1] != null ? "." + parts[1] : "");
+}
+
+var toastTimer = null;
+function toast(msg){
+  var t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 1900);
+}
+
+/* ================= 이벤트 ================= */
+$("#prevM").addEventListener("click", function(){
+  cur.m--; if (cur.m < 1){ cur.m = 12; cur.y--; } renderAll();
+});
+$("#nextM").addEventListener("click", function(){
+  cur.m++; if (cur.m > 12){ cur.m = 1; cur.y++; } renderAll();
+});
+$("#todayBtn").addEventListener("click", function(){
+  cur.y = TODAY.y; cur.m = TODAY.m; renderAll();
+  var cell = $('.cell.today');
+  if (cell) cell.scrollIntoView({ block:"center" });
+});
+(function(){
+  var bi = $("#budgetIn");
+  function paint(){ bi.value = S.budget ? Number(S.budget).toLocaleString("ko-KR") : ""; }
+  bi.addEventListener("input", function(){
+    var raw = bi.value, caret = bi.selectionStart;
+    var before = raw.slice(0, caret).replace(/[^\d]/g, "").length;
+    var d = raw.replace(/[^\d]/g, "").slice(0, 9);
+    var out = d ? Number(d).toLocaleString("ko-KR") : "";
+    bi.value = out;
+    var pos = 0, seen = 0;
+    while (pos < out.length && seen < before){ if (/\d/.test(out.charAt(pos))) seen++; pos++; }
+    try{ bi.setSelectionRange(pos, pos); }catch(err){}
+    S.budget = d ? parseInt(d, 10) : 0;
+    save(); renderBudget();
+  });
+  window.__paintBudget = paint;
+  paint();
+})();
+
+$("#setBtn").addEventListener("click", openSettings);
+$("#formulaBtn").addEventListener("click", openFormula);
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && sheetOpenState) closeSheet();
+});
+
+/* 디버그·검증용 (읽기 전용 계산 함수) */
+window.gaslog = {
+  calc: function(m3){ return billOf(m3); },
+  dayCost: function(m3){ return dayCostOf(m3); },
+  stats: function(y,m){ return monthStats(y, m); },
+  state: function(){ return S; },
+  defaults: DEF
+};
+
+renderAll();
+})();
+</script>
+<!-- PWA 서비스 워커 등록 (상대경로 ./sw.js) -->
+<script>
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
