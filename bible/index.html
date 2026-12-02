@@ -208,6 +208,9 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 
 <script>
 'use strict';
+window.__errs = [];
+window.addEventListener('error', e => window.__errs.push((e.message||'') + ' @' + (e.filename||'') + ':' + (e.lineno||'')));
+window.addEventListener('unhandledrejection', e => window.__errs.push('promise:' + ((e.reason && e.reason.message) || e.reason)));
 /* ======================= helpers ======================= */
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
