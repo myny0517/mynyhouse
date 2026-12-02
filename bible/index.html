@@ -528,6 +528,7 @@ async function viewWeekly(startISO, t){
 }
 
 /* ======================= verses renderer ======================= */
+const JAMO = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ';
 function versesFragment(bk, ch){
   const frag = document.createDocumentFragment();
   if(ch.sup){
@@ -536,6 +537,7 @@ function versesFragment(bk, ch){
     frag.append(s);
   }
   const start = ch.b || 1;
+  let jamoIdx = 0;
   ch.v.forEach((txt, i) => {
     const v = start + i;
     if(!txt) return;
@@ -549,10 +551,11 @@ function versesFragment(bk, ch){
       const sup = document.createElement('sup');
       sup.className = 'xsup';
       groups.forEach(g => {
+        const lbl = JAMO[jamoIdx++ % JAMO.length];
         const b = document.createElement('button');
-        b.className = 'xmark'; b.textContent = g[0];
-        b.setAttribute('aria-label', `${v}절 참조 성구 ${g[0]}`);
-        b.onclick = ev => { ev.stopPropagation(); openXrefSheet(bk, ch.c, v, g[0], groups); };
+        b.className = 'xmark'; b.textContent = lbl;
+        b.setAttribute('aria-label', `${v}절 참조 성구 ${lbl}`);
+        b.onclick = ev => { ev.stopPropagation(); openXrefSheet(bk, ch.c, v, lbl, g[1]); };
         sup.append(b);
       });
       p.append(sup);
@@ -756,9 +759,8 @@ async function openRefSheet(title, refs){
   }
 }
 
-async function openXrefSheet(bk, c, v, label, groups){
-  const g = groups.find(x => x[0] === label);
-  const refs = g ? g[1] : [];
+async function openXrefSheet(bk, c, v, label, refs){
+  refs = refs || [];
   openSheet(`<div class="sheet-head">
       <div class="sheet-title">${esc(bk.name)} ${c}:${v} · 참조 성구 <span style="color:var(--blue)">${esc(label)}</span>
         <small>${refs.length}개 성구 · 눌러서 본문 보기</small></div>
