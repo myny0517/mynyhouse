@@ -360,6 +360,7 @@ function currentRoute(){
 let renderToken = 0;
 async function render(){
   const t = ++renderToken;
+  if(sheetroot.classList.contains('show')) closeSheet();
   await loadIndex();
   if(!IDX.length) return;
   BOOKMETA = {}; for(const b of IDX) BOOKMETA[b.n] = b;
