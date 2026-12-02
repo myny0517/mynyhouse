@@ -2972,12 +2972,12 @@
       openBag(true);
       return bagResult('재료가 부족해요 · 필요 ' + fmt(cost) + 'G + 💎' + fmt(stn) + '개 (보유 ' + fmt(S.gold) + 'G + 💎' + fmt(S.stones) + '개)', 'warn');
     }
-    const name = it.name, before = it.up;
+    const name = it.name, before = it.up, gemN = (it.gems || []).length;
     const res = tryUpgrade(it);
     let msg = '';
     if (res === 'success') msg = '✨ ' + name + ' +' + before + ' → +' + it.up + '강 성공! (' + fmt(cost) + 'G · 💎' + stn + ' 소모)';
     else if (res === 'protected') msg = '🛡️ 파괴 방지권 발동! ' + name + ' +' + before + '강 유지 (남은 방지권 ' + S.protects + '장)';
-    else if (res === 'destroyed') msg = '💥 ' + name + ' 파괴! 같은 부위 기본 장비(+0)로 초기화 · 박힌 보석은 인벤토리로 돌아왔어요';
+    else if (res === 'destroyed') msg = '💥 ' + name + ' 파괴! 같은 부위 기본 장비(+0)로 초기화' + (gemN ? ' · 박힌 보석 ' + gemN + '개는 인벤토리로 돌아왔어요' : '');
     else msg = '😢 강화 실패 — ' + name + ' +' + before + '강 유지 (' + fmt(cost) + 'G · 💎' + stn + ' 소모)';
     if (res === 'destroyed') {
       const slot = it.slot;
