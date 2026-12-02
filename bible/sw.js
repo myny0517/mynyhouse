@@ -49,24 +49,6 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if(url.origin !== location.origin) return;
 
-  const isBook = /\/data\/books\/\d{2}\.json$/.test(url.pathname);
-  if(isBook){
-    // cache-first: 본문은 자주 바뀌지 않음
-    e.respondWith((async () => {
-      const c = await caches.open(CACHE);
-      const hit = await c.match(req);
-      if(hit) return hit;
-      try{
-        const res = await fetch(req);
-        if(res && res.ok) c.put(req, res.clone());
-        return res;
-      }catch(err){
-        return new Response('{}', {headers:{'Content-Type':'application/json'}});
-      }
-    })());
-    return;
-  }
-
   // stale-while-revalidate for the shell and other data
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
