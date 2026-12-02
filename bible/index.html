@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>성경 읽기 · 신세계역</title>
+<meta name="theme-color" content="#1F6F5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="성경읽기">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="./icons/icon-192.png">
+<style>
+:root{
+  --bg:#F6F4EE; --card:#FFFFFF; --ink:#1B1B1B; --muted:#6B7280; --faint:#9CA3AF;
+  --accent:#1F6F5C; --accent-soft:#E6F0EC; --blue:#1D4ED8; --blue-soft:#EEF3FF;
+  --line:#E7E2D6; --gold:#B5842B;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  -webkit-text-size-adjust:100%;}
+body{overscroll-behavior-y:none;}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;}
+#topbar{position:fixed;top:0;left:0;right:0;z-index:40;background:rgba(246,244,238,.94);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);
+  padding-top:var(--safe-t);border-bottom:1px solid transparent;transition:border-color .2s;}
+#topbar.scrolled{border-bottom-color:var(--line);}
+.tb-inner{max-width:520px;margin:0 auto;height:54px;display:flex;align-items:center;gap:8px;padding:0 14px;}
+.tb-title{font-size:17px;font-weight:700;letter-spacing:-.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-btn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:15px;color:var(--muted);}
+.tb-btn:active{background:#EAE6DA;}
+.tb-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--accent);
+  padding:6px 10px 6px 6px;border-radius:10px;max-width:56%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.tb-back:active{background:var(--accent-soft);}
+main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(var(--safe-b) + 82px);}
+
+/* ---------- tab bar ---------- */
+#tabbar{position:fixed;bottom:0;left:0;right:0;z-index:45;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding-bottom:var(--safe-b);}
+.tabs{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:60px;}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--faint);font-size:11px;font-weight:600;}
+.tab .ti{font-size:19px;line-height:1;}
+.tab.on{color:var(--accent);}
+
+/* ---------- generic ---------- */
+.card{background:var(--card);border-radius:16px;border:1px solid var(--line);padding:16px;}
+.muted{color:var(--muted);}
+.bar{height:8px;border-radius:99px;background:#E9E4D8;overflow:hidden;}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .35s ease;}
+.chip{display:inline;background:var(--blue-soft);color:var(--blue);border-radius:6px;padding:1px 5px;
+  font-size:.94em;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(29,78,216,.25);white-space:nowrap;}
+.chip:active{background:#DCE6FF;}
+.row{display:flex;align-items:center;gap:10px;}
+.spacer{flex:1;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;
+  background:#fff;border:1px solid var(--line);padding:10px 14px;font-size:14px;font-weight:600;}
+.btn:active{background:#F0EDE4;}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn.acc:active{background:#185A4A;}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted);}
+.empty{padding:42px 16px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6;}
+
+/* ---------- daily ---------- */
+.daynav{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.daynav .lbl{flex:1;text-align:center;font-size:14px;font-weight:700;}
+.daynav .nb{width:38px;height:38px;border-radius:12px;background:#fff;border:1px solid var(--line);
+  display:grid;place-items:center;font-size:16px;color:var(--muted);}
+.daynav .nb:active{background:#F0EDE4;}
+.daynav .nb:disabled{opacity:.35;}
+.todaybtn{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:6px 10px;}
+.themecard{background:linear-gradient(180deg,#FFFFFF 0%,#FCFBF6 100%);padding:20px 18px;}
+.themekicker{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--gold);margin-bottom:10px;}
+.themequote{font-size:17.5px;line-height:1.72;font-weight:600;letter-spacing:-.2px;}
+.themequote .chip{font-size:13px;font-weight:700;}
+.themerefrow{margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.bodywrap{margin-top:18px;}
+.bodywrap p{font-size:15.5px;line-height:1.82;margin:0 0 14px;letter-spacing:-.1px;}
+.bodywrap p:last-child{margin-bottom:0;}
+.srcnote{margin-top:8px;font-size:12px;color:var(--faint);}
+.bottomnav{display:flex;gap:10px;margin-top:22px;}
+.bottomnav .btn{flex:1;}
+.datelist{margin-top:18px;}
+
+/* ---------- weekly ---------- */
+.weekcard{padding:18px;}
+.weeklabel{font-size:13px;font-weight:700;color:var(--muted);}
+.weekread{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-top:4px;}
+.weekmeta{font-size:12px;color:var(--faint);margin-top:6px;}
+.chapblock{margin-top:22px;}
+.chapblock h2{font-size:16px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px;}
+.chapblock h2 .num{width:24px;height:24px;border-radius:8px;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;font-size:12px;}
+
+/* ---------- verses ---------- */
+.verses{font-size:15.5px;line-height:1.8;letter-spacing:-.1px;}
+.verses .vline{margin:0 0 7px;text-indent:0;}
+.verses .vn{font-size:10.5px;font-weight:800;color:var(--accent);vertical-align:super;
+  margin-right:4px;letter-spacing:.02em;}
+.verses .sup{display:block;font-size:13px;color:var(--muted);margin:0 0 8px;}
+.xsup{display:inline;margin-left:2px;}
+.xmark{display:inline-block;font-size:9.5px;font-weight:800;color:var(--blue);background:var(--blue-soft);
+  border:1px solid rgba(29,78,216,.18);border-radius:4px;padding:0 3px;line-height:13px;vertical-align:super;
+  margin-left:2px;}
+.xmark:active{background:#DCE6FF;}
+
+/* ---------- bible grid ---------- */
+.progresscard{padding:16px;}
+.pc-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px;}
+.pc-top .k{font-size:12.5px;font-weight:700;color:var(--muted);}
+.pc-top .v{font-size:19px;font-weight:800;color:var(--accent);letter-spacing:-.4px;}
+.pc-sub{margin-top:8px;font-size:11.5px;color:var(--faint);display:flex;justify-content:space-between;}
+.sectionlab{margin:20px 2px 8px;font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--faint);display:flex;justify-content:space-between;}
+.grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;}
+.bcell{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 2px 5px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;}
+.bcell:active{background:#F3F0E6;}
+.bcell.done{border-color:rgba(31,111,92,.45);background:var(--accent-soft);}
+.bc-abbr{font-size:12px;font-weight:800;letter-spacing:-.3px;line-height:1.15;}
+.bc-pct{font-size:9px;font-weight:700;color:var(--faint);line-height:1.1;}
+.bcell.done .bc-pct{color:var(--accent);}
+.bc-bar{width:84%;height:3px;border-radius:99px;background:#EDE9DE;overflow:hidden;margin-top:1px;}
+.bc-bar>i{display:block;height:100%;background:var(--accent);}
+.bc-bar>i.zero{background:transparent;}
+
+/* ---------- chapter list ---------- */
+.bookcard{margin-bottom:16px;padding:16px;}
+.bookcard .t{font-size:20px;font-weight:800;letter-spacing:-.4px;}
+.bookcard .s{font-size:12.5px;color:var(--muted);margin:4px 0 10px;}
+.chlist{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;}
+.chrow{display:flex;align-items:center;border-bottom:1px solid #F1EEE5;min-height:50px;}
+.chrow:last-child{border-bottom:0;}
+.chopen{flex:1;text-align:left;padding:12px 10px 12px 16px;display:flex;align-items:baseline;gap:8px;min-width:0;}
+.chopen:active{background:#F7F5EE;}
+.chopen .cn{font-size:15px;font-weight:700;min-width:40px;}
+.chopen .cp{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;}
+.chk{width:46px;align-self:stretch;display:grid;place-items:center;}
+.chk .box{width:23px;height:23px;border-radius:7px;border:1.6px solid #D6D1C4;display:grid;place-items:center;
+  font-size:13px;color:transparent;background:#fff;}
+.chk.on .box{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* ---------- reading ---------- */
+.readbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.readbar .nb{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:600;color:var(--muted);}
+.readbar .nb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.readbar .nb:disabled{opacity:.38;}
+.readbar .nb:active{background:#F3F0E6;}
+.chtitle{font-size:23px;font-weight:800;letter-spacing:-.6px;margin:6px 2px 16px;}
+.chtitle small{display:block;font-size:12px;font-weight:600;color:var(--faint);letter-spacing:0;margin-top:3px;}
+.readfoot{display:flex;gap:8px;margin-top:24px;}
+.readfoot .btn{flex:1;padding:12px 8px;font-size:13.5px;}
+
+/* ---------- sheet ---------- */
+#sheetroot{position:fixed;inset:0;z-index:80;pointer-events:none;}
+#sheetroot.show{pointer-events:auto;}
+.backdrop{position:absolute;inset:0;background:rgba(20,18,12,.42);opacity:0;transition:opacity .22s;}
+#sheetroot.show .backdrop{opacity:1;}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:82vh;background:var(--bg);border-radius:20px 20px 0 0;
+  transform:translateY(102%);transition:transform .26s cubic-bezier(.22,.9,.3,1);display:flex;flex-direction:column;
+  box-shadow:0 -8px 40px rgba(0,0,0,.16);padding-bottom:var(--safe-b);}
+#sheetroot.show .sheet{transform:translateY(0);}
+.sheet-inner{max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;min-height:0;max-height:82vh;}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:16px 16px 10px;border-bottom:1px solid var(--line);}
+.sheet-title{flex:1;font-size:15px;font-weight:800;letter-spacing:-.2px;min-width:0;}
+.sheet-title small{display:block;font-size:11.5px;font-weight:600;color:var(--faint);margin-top:2px;}
+.sheet-x{width:32px;height:32px;border-radius:10px;background:#EBE7DB;display:grid;place-items:center;color:var(--muted);font-size:14px;}
+.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 24px;}
+.refblock{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
+.refblock .rh{font-size:13px;font-weight:800;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.refblock .verses{font-size:14.5px;line-height:1.72;}
+.refblock .go{font-size:12px;font-weight:700;color:var(--blue);margin-top:10px;display:inline-block;}
+.xrow{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:11px 13px;margin-bottom:8px;}
+.xrow .xr-t{font-size:14px;font-weight:700;}
+.xrow.on{border-color:var(--accent);}
+.xr-body{display:none;margin:8px 0 2px;font-size:14.5px;line-height:1.72;color:#333;}
+.xrow.on + .xr-body{display:block;}
+.loading{padding:20px;text-align:center;color:var(--faint);font-size:13px;}
+.setting-row{display:flex;align-items:center;gap:10px;padding:14px 4px;border-bottom:1px solid var(--line);}
+.setting-row:last-child{border-bottom:0;}
+.setting-row .k{font-size:14px;font-weight:600;}
+.setting-row .d{font-size:11.5px;color:var(--faint);margin-top:2px;}
+.danger{color:#B42318;}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 84px);transform:translateX(-50%) translateY(10px);
+  background:rgba(25,25,25,.9);color:#fff;font-size:13px;padding:9px 16px;border-radius:99px;opacity:0;
+  transition:opacity .2s,transform .2s;z-index:120;pointer-events:none;max-width:80vw;text-align:center;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<header id="topbar"><div class="tb-inner" id="tbinner"></div></header>
+<main id="app"></main>
+<nav id="tabbar">
+  <div class="tabs">
+    <button class="tab" data-tab="daily"><span class="ti">📖</span>일용할 성구</button>
+    <button class="tab" data-tab="weekly"><span class="ti">📅</span>주간 읽기</button>
+    <button class="tab" data-tab="bible"><span class="ti">📚</span>성서 읽기</button>
+  </div>
+</nav>
+<div id="sheetroot"><div class="backdrop"></div><div class="sheet"><div class="sheet-inner" id="sheetinner"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ======================= helpers ======================= */
+const $ = (s, r = document) => r.querySelector(s);
+const app = $('#app');
+const topbar = $('#topbar');
+const tbinner = $('#tbinner');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 1800);
+}
+const pad2 = n => String(n).padStart(2, '0');
+function iso(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function parseISO(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function addDays(s, n){ const d = parseISO(s); d.setDate(d.getDate()+n); return iso(d); }
+function fmtKorean(s){
+  const d = parseISO(s);
+  const wd = ['일','월','화','수','목','금','토'][d.getDay()];
+  return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${wd}요일`;
+}
+const DATA_START = '2026-11-24', DATA_END = '2027-12-31';
+const todayISO = () => iso(new Date());
+
+/* ======================= store ======================= */
+const LS_KEY = 'hj_bible_v1';
+let ST = { read: {} };
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ const o = JSON.parse(raw); if(o && typeof o === 'object'){ ST = { read: (o.read && typeof o.read === 'object') ? o.read : {} }; } }
+  }catch(e){}
+}
+function saveStore(){ try{ localStorage.setItem(LS_KEY, JSON.stringify({v:1, read:ST.read})); }catch(e){} }
+const keyOf = (b,c) => b + '-' + c;
+const isRead = (b,c) => !!ST.read[keyOf(b,c)];
+function setRead(b,c,val){
+  if(val) ST.read[keyOf(b,c)] = 1; else delete ST.read[keyOf(b,c)];
+  saveStore();
+}
+function readTotal(){ return Object.keys(ST.read).length; }
+
+/* ======================= data ======================= */
+let IDX = null, WEEKLY = null;
+const bCache = new Map(), dCache = new Map(), wPromise = {v:null};
+
+async function loadIndex(){
+  if(IDX) return IDX;
+  IDX = await (await fetch('./data/index.json', {cache:'no-cache'})).json();
+  return IDX;
+}
+async function loadBook(n){
+  if(bCache.has(n)) return bCache.get(n);
+  const p = (async () => {
+    const r = await fetch(`./data/books/${pad2(n)}.json`);
+    if(!r.ok) throw new Error('book ' + n);
+    return r.json();
+  })();
+  bCache.set(n, p);
+  try{ return await p; }catch(e){ bCache.delete(n); throw e; }
+}
+async function loadDaily(ym){
+  if(dCache.has(ym)) return dCache.get(ym);
+  const p = (async () => {
+    const r = await fetch(`./data/daily/${ym}.json`);
+    if(!r.ok) throw new Error('daily');
+    return r.json();
+  })();
+  dCache.set(ym, p);
+  try{ return await p; }catch(e){ dCache.delete(ym); return {}; }
+}
+async function loadWeekly(){
+  if(!wPromise.v){
+    wPromise.v = (async () => {
+      const r = await fetch('./data/weekly.json');
+      WEEKLY = r.ok ? await r.json() : [];
+      return WEEKLY;
+    })();
+  }
+  return wPromise.v;
+}
+
+/* ======================= refs ======================= */
+// [[b,c,v], ...] -> [{b,c,vs:[v..]}]
+function groupRefs(refs){
+  const out = [];
+  for(const [b,c,v] of refs){
+    let g = out[out.length-1];
+    if(g && g.b === b && g.c === c && g.vs[g.vs.length-1] === v-1){ g.vs.push(v); }
+    else if(g && g.b === b && g.c === c && g.vs.includes(v)){ /* skip dup */ }
+    else { out.push({b, c, vs:[v]}); }
+  }
+  return out;
+}
+let BOOKMETA = {}; // n -> {short, name, abbr}
+function refLabel(g){
+  const m = BOOKMETA[g.b];
+  const nm = m ? m.abbr : ('책' + g.b);
+  const vs = g.vs;
+  const one = vs.length === 1;
+  return `${nm} ${g.c}:${one ? vs[0] : (vs[vs.length-1]-vs[0] === vs.length-1 ? vs[0]+'-'+vs[vs.length-1] : vs.join(', '))}`;
+}
+function refsToText(list){
+  const groups = groupRefs(list);
+  return groups.map(refLabel).join('; ');
+}
+
+/* ======================= topbar / tabs ======================= */
+function setTopbar({title, back, backHash, right}){
+  const parts = [];
+  if(back){ parts.push(`<button class="tb-back" id="tbBack">‹ ${esc(back)}</button>`); }
+  parts.push(`<div class="tb-title">${esc(title)}</div>`);
+  if(right) parts.push(right);
+  tbinner.innerHTML = parts.join('');
+  if(back){ $('#tbBack').onclick = () => { if(backHash) go(backHash); else history.back(); }; }
+}
+function setTab(tab){
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+}
+document.querySelectorAll('.tab').forEach(b => {
+  b.onclick = () => {
+    const t = b.dataset.tab;
+    if(t === 'daily') go('/daily/' + clampDate(todayISO()));
+    else if(t === 'weekly') go('/weekly');
+    else go('/bible');
+  };
+});
+function clampDate(s){ return s < DATA_START ? DATA_START : (s > DATA_END ? DATA_END : s); }
+
+/* ======================= router ======================= */
+function go(path){ if(location.hash === '#' + path) render(); else location.hash = path; }
+window.addEventListener('hashchange', () => { window.scrollTo(0,0); render(); });
+window.addEventListener('scroll', () => topbar.classList.toggle('scrolled', window.scrollY > 4), {passive:true});
+
+function currentRoute(){
+  const raw = location.hash.replace(/^#/, '') || '/daily';
+  const seg = raw.split('/').filter(Boolean);
+  return seg;
+}
+let renderToken = 0;
+async function render(){
+  const t = ++renderToken;
+  await loadIndex();
+  if(!IDX.length) return;
+  BOOKMETA = {}; for(const b of IDX) BOOKMETA[b.n] = b;
+  const seg = currentRoute();
+  try{
+    if(seg[0] === 'weekly'){ setTab('weekly'); await viewWeekly(seg[1], t); }
+    else if(seg[0] === 'bible'){
+      setTab('bible');
+      if(seg.length === 1){ await viewGrid(t); }
+      else if(seg.length === 2){ await viewBook(+seg[1], t); }
+      else { await viewChapter(+seg[1], +seg[2], t); }
+    } else {
+      setTab('daily');
+      await viewDaily(seg[1] || clampDate(todayISO()), t);
+    }
+  }catch(err){
+    console.error(err);
+    app.innerHTML = `<div class="empty">자료를 불러오지 못했습니다.<br>연결을 확인한 뒤 다시 열어 주세요.</div>`;
+  }
+}
+
+/* ======================= view: daily ======================= */
+function segsNode(segs, asInline){
+  const frag = document.createDocumentFragment();
+  for(const s of segs){
+    if(s.t !== undefined){
+      const txt = s.t.replace(/^\.\s*$/, '');
+      if(!txt.trim()) continue;
+      frag.append(document.createTextNode(txt));
+    } else if(s.src !== undefined){
+      const sp = document.createElement('span');
+      sp.className = 'srcnote'; sp.textContent = ' ' + s.src;
+      frag.append(sp);
+    } else if(s.r){
+      const b = document.createElement('button');
+      b.className = 'chip'; b.textContent = s.r;
+      b.onclick = () => openRefSheet(s.r, s.v);
+      frag.append(b);
+    }
+  }
+  return frag;
+}
+function splitSource(segs){
+  const last = segs[segs.length-1];
+  if(last && last.t){
+    const m = last.t.match(/^(.*?)\s*((?:「파|파)\s?\d{2}\.\d{2}.*)$/);
+    if(m && m[1].trim()){
+      return segs.slice(0,-1).concat([{t:m[1]}, {src:m[2]}]);
+    }
+  }
+  return segs;
+}
+async function viewDaily(dateStr, t){
+  dateStr = clampDate(dateStr);
+  setTopbar({title:'일용할 성구'});
+  app.innerHTML = `<div class="empty">불러오는 중…</div>`;
+  const ym = dateStr.slice(0,7);
+  const month = await loadDaily(ym);
+  if(t !== renderToken) return;
+  const day = month[dateStr];
+  const prev = addDays(dateStr, -1), next = addDays(dateStr, 1);
+  const canPrev = dateStr > DATA_START, canNext = dateStr < DATA_END;
+  const isToday = dateStr === todayISO();
+
+  app.innerHTML = `
+    <div class="daynav">
+      <button class="nb" id="prevDay" ${canPrev?'':'disabled'}>‹</button>
+      <div class="lbl">${fmtKorean(dateStr)}</div>
+      <button class="nb" id="nextDay" ${canNext?'':'disabled'}>›</button>
+    </div>
+    ${isToday ? '' : `<div style="text-align:center;margin:-4px 0 12px"><button class="todaybtn" id="goToday">오늘로</button></div>`}
+    <div id="dailyBody"></div>`;
+
+  $('#prevDay').onclick = () => { if(canPrev) go('/daily/' + prev); };
+  $('#nextDay').onclick = () => { if(canNext) go('/daily/' + next); };
+  const gt = $('#goToday'); if(gt) gt.onclick = () => go('/daily/' + clampDate(todayISO()));
+
+  const box = $('#dailyBody');
+  if(!day){
+    box.innerHTML = `<div class="card"><div class="empty">이 날짜의 일용할 성구가 아직 없습니다.<br>다른 날짜를 선택해 주세요.</div></div>`;
+    return;
+  }
+  const themeSegs = (day.segments || []).filter(s => !(s.t !== undefined && /^[\s.·]*$/.test(s.t)));
+  const themeWrap = document.createElement('div');
+  themeWrap.className = 'card themecard';
+  const kick = document.createElement('div');
+  kick.className = 'themekicker'; kick.textContent = '오늘의 주제 성구';
+  const q = document.createElement('div');
+  q.className = 'themequote';
+  q.append(segsNode(themeSegs));
+  themeWrap.append(kick, q);
+
+  const bodyWrap = document.createElement('div');
+  bodyWrap.className = 'bodywrap card';
+  const paras = day.body || [];
+  const paras2 = paras.slice();
+  if(paras2.length) paras2[paras2.length-1] = splitSource(paras2[paras2.length-1]);
+  paras2.forEach((segs) => {
+    const p = document.createElement('p');
+    p.append(segsNode(segs));
+    bodyWrap.append(p);
+  });
+  bodyWrap.style.marginTop = '14px';
+  box.append(themeWrap, bodyWrap);
+
+  const foot = document.createElement('div');
+  foot.className = 'bottomnav';
+  foot.innerHTML = `<button class="btn" id="bPrev" ${canPrev?'':'disabled'}>‹ 이전 날</button>
+                    <button class="btn" id="bNext" ${canNext?'':'disabled'}>다음 날 ›</button>`;
+  box.append(foot);
+  $('#bPrev').onclick = () => { if(canPrev) go('/daily/' + prev); };
+  $('#bNext').onclick = () => { if(canNext) go('/daily/' + next); };
+}
+
+/* ======================= view: weekly ======================= */
+function weekForDate(dateStr){
+  const weeks = WEEKLY || [];
+  if(!weeks.length) return null;
+  for(const w of weeks){ if(dateStr >= w.start && dateStr <= w.end) return w; }
+  return dateStr < weeks[0].start ? weeks[0] : weeks[weeks.length-1];
+}
+async function viewWeekly(startISO, t){
+  setTopbar({title:'주간 성서 읽기'});
+  app.innerHTML = `<div class="empty">불러오는 중…</div>`;
+  await loadWeekly();
+  if(t !== renderToken) return;
+  const weeks = WEEKLY || [];
+  if(!weeks.length){ app.innerHTML = `<div class="empty">주간 성서 읽기 자료가 없습니다.</div>`; return; }
+  const w = startISO ? (weeks.find(x => x.start === startISO) || weekForDate(startISO)) : weekForDate(todayISO());
+  const idx = weeks.indexOf(w);
+  const prevW = weeks[idx-1], nextW = weeks[idx+1];
+
+  const label = w.label.replace(/-/g, '–');
+  app.innerHTML = `
+    <div class="card weekcard">
+      <div class="weeklabel">${esc(label)}</div>
+      <div class="weekread">${esc(w.reading)}</div>
+      <div class="weekmeta">생활과 봉사 집회 교재 · ${w.chapters.length}개 장</div>
+    </div>
+    <div id="wkBody"></div>
+    <div class="bottomnav">
+      <button class="btn" id="wPrev" ${prevW?'':'disabled'}>‹ 이전 주</button>
+      <button class="btn" id="wNext" ${nextW?'':'disabled'}>다음 주 ›</button>
+    </div>`;
+  $('#wPrev').onclick = () => prevW && go('/weekly/' + prevW.start);
+  $('#wNext').onclick = () => nextW && go('/weekly/' + nextW.start);
+
+  const body = $('#wkBody');
+  if(!w.book){ body.innerHTML = `<div class="card empty">본문 범위를 해석하지 못했습니다: ${esc(w.reading)}</div>`; return; }
+  const bk = await loadBook(w.book);
+  if(t !== renderToken) return;
+  body.innerHTML = '';
+  for(const cn of w.chapters){
+    const ch = bk.chapters.find(c => c.c === cn);
+    if(!ch) continue;
+    const block = document.createElement('section');
+    block.className = 'chapblock';
+    block.innerHTML = `<h2><span class="num">${cn}</span>${esc(bk.name)} ${cn}장</h2>`;
+    const verses = document.createElement('div');
+    verses.className = 'card verses';
+    verses.append(versesFragment(bk, ch));
+    block.append(verses);
+    body.append(block);
+  }
+}
+
+/* ======================= verses renderer ======================= */
+function versesFragment(bk, ch){
+  const frag = document.createDocumentFragment();
+  if(ch.sup){
+    const s = document.createElement('div');
+    s.className = 'sup'; s.textContent = ch.sup;
+    frag.append(s);
+  }
+  const start = ch.b || 1;
+  ch.v.forEach((txt, i) => {
+    const v = start + i;
+    if(!txt) return;
+    const p = document.createElement('p');
+    p.className = 'vline';
+    const vn = document.createElement('span');
+    vn.className = 'vn'; vn.textContent = v;
+    p.append(vn, document.createTextNode(txt));
+    const groups = ch.xg && ch.xg[String(v)];
+    if(groups && groups.length){
+      const sup = document.createElement('sup');
+      sup.className = 'xsup';
+      groups.forEach(g => {
+        const b = document.createElement('button');
+        b.className = 'xmark'; b.textContent = g[0];
+        b.setAttribute('aria-label', `${v}절 참조 성구 ${g[0]}`);
+        b.onclick = ev => { ev.stopPropagation(); openXrefSheet(bk, ch.c, v, g[0], groups); };
+        sup.append(b);
+      });
+      p.append(sup);
+    }
+    frag.append(p);
+  });
+  return frag;
+}
+
+/* ======================= view: bible grid ======================= */
+async function viewGrid(t){
+  setTopbar({title:'성서 읽기', right:`<button class="tb-btn" id="cfgBtn" aria-label="설정">⚙</button>`});
+  const total = IDX.reduce((a,b) => a + b.ch, 0);
+  const read = Math.min(readTotal(), total);
+  const pct = total ? (read / total * 100) : 0;
+  const ot = IDX.filter(b => b.n <= 39), nt = IDX.filter(b => b.n >= 40);
+  const cell = b => {
+    const r = Object.keys(ST.read).filter(k => k.split('-')[0] === String(b.n)).length;
+    const p = b.ch ? Math.round(r / b.ch * 100) : 0;
+    return `<button class="bcell${r === b.ch && b.ch ? ' done' : ''}" data-b="${b.n}">
+      <span class="bc-abbr">${esc(b.abbr)}</span>
+      <span class="bc-pct">${p}%</span>
+      <span class="bc-bar"><i class="${p ? '' : 'zero'}" style="width:${p}%"></i></span>
+    </button>`;
+  };
+  app.innerHTML = `
+    <div class="card progresscard">
+      <div class="pc-top"><span class="k">전체 통독률</span><span class="v">${pct.toFixed(1)}%</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="pc-sub"><span>${read.toLocaleString()} / ${total.toLocaleString()}장</span><span>남은 ${(total-read).toLocaleString()}장</span></div>
+    </div>
+    <div class="sectionlab"><span>구약 39권</span><span>창세기 – 말라기</span></div>
+    <div class="grid6">${ot.map(cell).join('')}</div>
+    <div class="sectionlab"><span>신약 27권</span><span>마태복음 – 계시록</span></div>
+    <div class="grid6">${nt.map(cell).join('')}</div>
+    <div style="height:8px"></div>`;
+  app.querySelectorAll('.bcell').forEach(b => b.onclick = () => go('/bible/' + b.dataset.b));
+  $('#cfgBtn').onclick = openSettings;
+}
+
+/* ======================= view: book (chapter list) ======================= */
+async function viewBook(n, t){
+  const meta = BOOKMETA[n];
+  if(!meta){ app.innerHTML = `<div class="empty">책을 찾을 수 없습니다.</div>`; return; }
+  setTopbar({title:meta.name, back:'66권', backHash:'/bible'});
+  app.innerHTML = `<div class="empty">불러오는 중…</div>`;
+  const bk = await loadBook(n);
+  if(t !== renderToken) return;
+  const read = Object.keys(ST.read).filter(k => k.split('-')[0] === String(n) && ST.read[k]).length;
+  const pct = bk.chapters.length ? read / bk.chapters.length * 100 : 0;
+  app.innerHTML = `
+    <div class="card bookcard">
+      <div class="t">${esc(bk.name)}</div>
+      <div class="s">${read} / ${bk.chapters.length}장 · ${pct.toFixed(0)}%</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </div>
+    <ul class="chlist" id="chlist"></ul>`;
+  const list = $('#chlist');
+  for(const ch of bk.chapters){
+    const li = document.createElement('li');
+    li.className = 'chrow';
+    const on = isRead(n, ch.c);
+    li.innerHTML = `<button class="chopen"><span class="cn">${ch.c}장</span><span class="cp">${esc((ch.v[0]||'').slice(0,26))}</span></button>
+                    <button class="chk${on?' on':''}" data-c="${ch.c}" aria-label="${ch.c}장 읽음"><span class="box">✓</span></button>`;
+    li.querySelector('.chopen').onclick = () => go(`/bible/${n}/${ch.c}`);
+    li.querySelector('.chk').onclick = ev => {
+      const btn = ev.currentTarget;
+      const val = !btn.classList.contains('on');
+      setRead(n, ch.c, val);
+      btn.classList.toggle('on', val);
+      refreshBookHead();
+    };
+    list.append(li);
+  }
+  function refreshBookHead(){
+    const r = Object.keys(ST.read).filter(k => k.split('-')[0] === String(n) && ST.read[k]).length;
+    const p = bk.chapters.length ? r / bk.chapters.length * 100 : 0;
+    $('.bookcard .s').textContent = `${r} / ${bk.chapters.length}장 · ${p.toFixed(0)}%`;
+    $('.bookcard .bar>i').style.width = p + '%';
+  }
+}
+
+/* ======================= view: chapter reading ======================= */
+function neighbourChapter(n, c, dir){
+  const meta = BOOKMETA[n];
+  if(dir > 0){
+    if(c < meta.ch) return [n, c+1];
+    if(n < 66) return [n+1, 1];
+    return null;
+  } else {
+    if(c > 1) return [n, c-1];
+    if(n > 1) return [n-1, BOOKMETA[n-1].ch];
+    return null;
+  }
+}
+async function viewChapter(n, c, t){
+  const meta = BOOKMETA[n];
+  if(!meta){ app.innerHTML = `<div class="empty">책을 찾을 수 없습니다.</div>`; return; }
+  setTopbar({title:`${meta.name} ${c}장`, back:meta.name, backHash:'/bible/' + n});
+  app.innerHTML = `<div class="empty">불러오는 중…</div>`;
+  const bk = await loadBook(n);
+  if(t !== renderToken) return;
+  const ch = bk.chapters.find(x => x.c === c);
+  if(!ch){ app.innerHTML = `<div class="empty">${esc(meta.name)} ${c}장을 찾을 수 없습니다.</div>`; return; }
+  const prev = neighbourChapter(n, c, -1), next = neighbourChapter(n, c, 1);
+  const pLabel = prev ? `${BOOKMETA[prev[0]].short} ${prev[1]}장` : '';
+  const nLabel = next ? `${BOOKMETA[next[0]].short} ${next[1]}장` : '';
+  const read = isRead(n, c);
+
+  app.innerHTML = `
+    <div class="readbar">
+      <button class="nb" id="prevCh" ${prev?'':'disabled'}>‹ <span>${esc(pLabel || '처음')}</span></button>
+      <button class="nb" id="nextCh" ${next?'':'disabled'}><span>${esc(nLabel || '끝')}</span> ›</button>
+    </div>
+    <div class="chtitle">${esc(meta.name)} ${c}장<small>신세계역 성경 · ${ch.v.length}절</small></div>
+    <div class="card verses" id="vbox"></div>
+    <div class="readfoot">
+      <button class="btn" id="fPrev" ${prev?'':'disabled'}>‹ 이전 장</button>
+      <button class="btn ${read?'acc':''}" id="fRead">${read?'✓ 읽음':'이 장 읽음 체크'}</button>
+      <button class="btn" id="fNext" ${next?'':'disabled'}>다음 장 ›</button>
+    </div>
+    <div style="height:6px"></div>`;
+  $('#vbox').append(versesFragment(bk, ch));
+  if(c === 8 && n === 43){
+    const note = document.createElement('div');
+    note.className = 'srcnote';
+    note.style.padding = '0 16px 14px';
+    note.textContent = '요한 8:1-11은 신세계역 성경에서 각주로 처리되어 본문이 12절부터 시작합니다.';
+    $('#vbox').append(note);
+  }
+  const nav = (a) => { if(a) go(`/bible/${a[0]}/${a[1]}`); };
+  $('#prevCh').onclick = () => nav(prev);
+  $('#nextCh').onclick = () => nav(next);
+  $('#fPrev').onclick = () => nav(prev);
+  $('#fNext').onclick = () => nav(next);
+  $('#fRead').onclick = () => {
+    const val = !isRead(n, c);
+    setRead(n, c, val);
+    const b = $('#fRead');
+    b.classList.toggle('acc', val);
+    b.textContent = val ? '✓ 읽음' : '이 장 읽음 체크';
+    toast(val ? `${meta.name} ${c}장 읽음 표시` : '읽음 표시를 해제했습니다');
+  };
+}
+
+/* ======================= sheets ======================= */
+const sheetroot = $('#sheetroot'), sheetinner = $('#sheetinner');
+sheetroot.querySelector('.backdrop').onclick = closeSheet;
+function openSheet(html, cls){
+  sheetinner.innerHTML = html;
+  sheetroot.classList.add('show');
+  const x = sheetinner.querySelector('.sheet-x'); if(x) x.onclick = closeSheet;
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet(){
+  sheetroot.classList.remove('show');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSheet(); });
+
+async function openRefSheet(title, refs){
+  openSheet(`<div class="sheet-head">
+      <div class="sheet-title">${esc(title)}<small>신세계역 성경 본문</small></div>
+      <button class="sheet-x">✕</button>
+    </div>
+    <div class="sheet-body"><div class="loading">본문을 불러오는 중…</div></div>`);
+  const body = sheetinner.querySelector('.sheet-body');
+  const groups = groupRefs(refs || []);
+  if(!groups.length){ body.innerHTML = `<div class="empty">이 성구의 본문을 찾지 못했습니다.</div>`; return; }
+  body.innerHTML = '';
+  for(const g of groups){
+    let bk;
+    try{ bk = await loadBook(g.b); }catch(e){ continue; }
+    const ch = bk.chapters.find(x => x.c === g.c);
+    if(!ch) continue;
+    const block = document.createElement('div');
+    block.className = 'refblock';
+    const head = document.createElement('div');
+    head.className = 'rh';
+    head.textContent = `${bk.name} ${g.c}장`;
+    const vs = document.createElement('div');
+    vs.className = 'verses';
+    const start = ch.b || 1;
+    g.vs.forEach(v => {
+      const txt = ch.v[v - start];
+      if(!txt) return;
+      const p = document.createElement('p');
+      p.className = 'vline';
+      const vn = document.createElement('span');
+      vn.className = 'vn'; vn.textContent = v;
+      p.append(vn, document.createTextNode(txt));
+      vs.append(p);
+    });
+    const goBtn = document.createElement('button');
+    goBtn.className = 'go';
+    goBtn.textContent = '이 장 전체 보기 ›';
+    goBtn.onclick = () => { closeSheet(); go(`/bible/${g.b}/${g.c}`); };
+    block.append(head, vs, goBtn);
+    body.append(block);
+  }
+}
+
+async function openXrefSheet(bk, c, v, label, groups){
+  const g = groups.find(x => x[0] === label);
+  const refs = g ? g[1] : [];
+  openSheet(`<div class="sheet-head">
+      <div class="sheet-title">${esc(bk.name)} ${c}:${v} · 참조 성구 <span style="color:var(--blue)">${esc(label)}</span>
+        <small>${refs.length}개 성구 · 눌러서 본문 보기</small></div>
+      <button class="sheet-x">✕</button>
+    </div>
+    <div class="sheet-body" id="xbody"></div>`);
+  const body = $('#xbody');
+  const grouped = groupRefs(refs);
+  if(!grouped.length){ body.innerHTML = `<div class="empty">참조 성구가 없습니다.</div>`; return; }
+  grouped.forEach(gr => {
+    const row = document.createElement('button');
+    row.className = 'xrow';
+    row.innerHTML = `<div class="xr-t">${esc(refLabel(gr)).replace(/\s(\d+:)/, ' $1')}</div>`;
+    const box = document.createElement('div');
+    box.className = 'xr-body';
+    let loaded = false;
+    row.onclick = async () => {
+      row.classList.toggle('on');
+      if(!row.classList.contains('on')) return;
+      if(loaded) return;
+      loaded = true;
+      box.innerHTML = '<div class="loading">…</div>';
+      try{
+        const b2 = await loadBook(gr.b);
+        const ch2 = b2.chapters.find(x => x.c === gr.c);
+        const start2 = ch2.b || 1;
+        box.innerHTML = '';
+        gr.vs.forEach(vv => {
+          const txt = ch2.v[vv - start2];
+          if(!txt) return;
+          const p = document.createElement('div');
+          p.innerHTML = `<span class="vn">${vv}</span>`;
+          p.append(document.createTextNode(txt));
+          box.append(p);
+        });
+        const link = document.createElement('button');
+        link.className = 'go'; link.textContent = `${b2.name} ${gr.c}장 전체 보기 ›`;
+        link.onclick = ev => { ev.stopPropagation(); closeSheet(); go(`/bible/${gr.b}/${gr.c}`); };
+        box.append(link);
+      }catch(e){
+        box.innerHTML = '<div class="loading">불러오지 못했습니다.</div>';
+      }
+    };
+    body.append(row, box);
+  });
+}
+
+/* ======================= settings ======================= */
+function openSettings(){
+  const total = IDX.reduce((a,b) => a + b.ch, 0);
+  openSheet(`<div class="sheet-head">
+      <div class="sheet-title">설정<small>통독 기록 · ${readTotal()} / ${total}장</small></div>
+      <button class="sheet-x">✕</button>
+    </div>
+    <div class="sheet-body">
+      <button class="setting-row" id="expBtn" style="width:100%;text-align:left">
+        <div><div class="k">JSON으로 내보내기</div><div class="d">읽음 표시를 파일로 백업합니다</div></div>
+        <div class="spacer"></div><span class="muted">›</span>
+      </button>
+      <button class="setting-row" id="impBtn" style="width:100%;text-align:left">
+        <div><div class="k">JSON 불러오기</div><div class="d">백업 파일의 읽음 표시를 복원합니다</div></div>
+        <div class="spacer"></div><span class="muted">›</span>
+      </button>
+      <button class="setting-row" id="resetBtn" style="width:100%;text-align:left">
+        <div><div class="k danger">읽음 표시 모두 지우기</div><div class="d">이 기기의 기록만 삭제됩니다</div></div>
+        <div class="spacer"></div><span class="muted">›</span>
+      </button>
+      <input type="file" id="impFile" accept="application/json,.json" style="display:none">
+      <div class="srcnote" style="margin-top:18px">본문: 신세계역 성경 (2014년 개정판) · 참조 성구: 연구용 성경</div>
+    </div>`);
+  $('#expBtn').onclick = () => {
+    const data = {app:'hj-bible', v:1, exportedAt:new Date().toISOString(), total, read:Object.keys(ST.read)};
+    const blob = new Blob([JSON.stringify(data, null, 1)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `성경읽기-백업-${todayISO()}.json`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('백업 파일을 내보냈습니다');
+  };
+  $('#impBtn').onclick = () => $('#impFile').click();
+  $('#impFile').onchange = ev => {
+    const f = ev.target.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try{
+        const o = JSON.parse(rd.result);
+        const list = Array.isArray(o.read) ? o.read : Object.keys(o.read || {});
+        let n = 0;
+        for(const k of list){
+          if(/^\d{1,2}-\d{1,3}$/.test(k)){ ST.read[k] = 1; n++; }
+        }
+        saveStore(); closeSheet(); toast(`${n}개 장의 읽음 표시를 불러왔습니다`);
+        render();
+      }catch(e){ toast('파일을 읽을 수 없습니다'); }
+    };
+    rd.readAsText(f);
+  };
+  $('#resetBtn').onclick = () => {
+    if(!confirm('읽음 표시를 모두 지울까요? 이 기기에서만 삭제됩니다.')) return;
+    ST.read = {}; saveStore(); closeSheet(); toast('기록을 지웠습니다'); render();
+  };
+}
+
+/* ======================= boot ======================= */
+loadStore();
+render();
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
