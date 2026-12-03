@@ -2667,11 +2667,10 @@
     h += row('agi', '💨 민첩', '1pt = 공속 +0.32%, 회피 +0.14%');
     h += row('crt', '💥 치명', '1pt = 치명율 +0.16%, 치명피해 +0.6%');
     h += row('vit', '❤️ 체력', '1pt = 최대HP +0.2% (장비 포함 전체)');
-    h += '<div class="card" style="background:#3b076433;border-color:#a855f7"><div class="row"><strong>♾️ 영구 파밍 (3종)</strong><span class="r4">남은 ' + S.permPts + ' pt</span></div><div class="tiny">환생마다 +20pt 고정 · 환생해도 누적 유지 · v2.1에서 4대 영구 스탯을 3종 파밍으로 교체(기존 투자 포인트 전액 환불)</div></div>';
+    h += '<div class="card" style="background:#3b076433;border-color:#a855f7"><div class="row"><strong>♾️ 환생 영구 스탯 (7종)</strong><span class="r4">남은 ' + S.permPts + ' pt</span></div><div class="tiny">환생마다 +20pt 고정 · 환생해도 누적 유지</div></div>';
     h += permRow('exp', '✨ 경험치 배율', '1pt = 경험치 +0.1% · 최대 +200%', S.permAlloc.exp || 0, PERM_EXP_MAX, '경험치 +' + permExpPct() + '%');
     h += permRow('mobCap', '👥 사냥터 유지수', '20pt = 최대 유지 +1마리 · 기본 5마리 → 최대 20마리', S.permAlloc.mobCap || 0, PERM_MOBCAP_MAX, '최대 ' + huntMobCap() + '마리 (+' + permMobBonus() + ')');
     h += permRow('regen', '💨 리젠 속도', '1pt = 리젠 +0.5% · 최대 +200%', S.permAlloc.regen || 0, PERM_REGEN_MAX, '리젠 +' + permRegenPct() + '% (' + huntRegenFrames() + '프레임)');
-    h += '<div class="card" style="background:#450a0a33;border-color:#f87171"><div class="row"><strong>⚔️ 영구 전투 (4종 · v2.2)</strong><span class="r4">남은 ' + S.permPts + ' pt</span></div><div class="tiny">환생 포인트로 영구 강화 · 환생해도 누적 유지</div></div>';
     h += permRow('cd', '⏱️ 스킬 쿨타임', '1pt = 스킬 쿨타임 -0.1% · 최대 -40%', S.permAlloc.cd || 0, PERM_CD_MAX, '쿨타임 -' + permCdPct() + '%');
     h += permRow('arrow', '🏹 추가 화살', '1pt = 추가 화살 확률 +0.1% · 최대 +100%', S.permAlloc.arrow || 0, PERM_ARROW_MAX, '추가 화살 +' + permArrowPct() + '%');
     h += permRow('critDmg', '💥 치명타 피해', '1pt = 치명타 피해 +0.1% · 최대 +200%', S.permAlloc.critDmg || 0, PERM_CRITDMG_MAX, '치피 +' + permCritDmgPct() + '%');
