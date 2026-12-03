@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v2.3.3 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v2.3.4 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -420,7 +420,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v2.3.3</span>
+        <span class="ver-badge" id="uiVer">v2.3.4</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -624,7 +624,7 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v2.3.3';
+  const VER_TEXT = 'v2.3.4';
   // 영구 파밍 3종 한도 (pt)
   const PERM_EXP_MAX = 2000;      // 경험치 +0.1%/pt → 최대 +200%
   const PERM_MOBCAP_MAX = 300;    // 20pt당 +1마리 → 최대 +15마리
@@ -639,7 +639,7 @@
   // v2.2 상점 가격
   const EGG_PRICE = { normal: 500000, high: 5000000 };
   const GEMBOX_PRICE = 10000000;
-  // v2.3.3 물약: 최대 20개 보유 · 5개 묶음 판매 · 가격은 현재 레벨로 열린 가장 높은 사냥터의 골드에 비례
+  // v2.3.4 물약: 최대 20개 보유 · 5개 묶음 판매 · 가격은 현재 레벨로 열린 가장 높은 사냥터의 골드에 비례
   const POT_MAX = 20;
   const POT_PACK = 5;
   // v2.2 보석 합성 성공 확률(%) — 하급→중급 70 · 중급→상급 50 · 상급→최상급 30
@@ -649,8 +649,8 @@
     ticketChance: 0.0005,  // 사냥터 몹·보스 처치 시 입장권 0.05%
     sec: 60, killCap: 500, mobHp: 3000000, mobAtk: 6500, mobExp: 600000,
     maxAlive: 30, spawnEvery: 6,   // 최대 30마리 유지 · 6프레임(약 0.1초)마다 1마리
-    // v2.3.3: 500마리를 50마리씩 10단계로 나누고, 단계마다 HP·공격력 +10% 복리 (경험치는 600,000 고정)
-    stageKills: 50, stageCount: 10, stageGrowth: 0.10,
+    // v2.3.4: 500마리를 50마리씩 10단계로 나누고, 단계마다 HP·공격력 +15% 복리 (경험치는 600,000 고정)
+    stageKills: 50, stageCount: 10, stageGrowth: 0.15,
   };
   function dungeonStage(kills) {
     return clamp(Math.floor((Number(kills) || 0) / EXP_DUNGEON.stageKills) + 1, 1, EXP_DUNGEON.stageCount);
@@ -5687,7 +5687,7 @@
     ctx.restore();
   }
 
-  const player = { x: 180, y: 260, hp: 120, cdAtk: 0, cdMulti: 0, cdRain: 0, cdStorm: 0, cdHeal: 0, cdPet: 0, flash: 0, face: 1 };
+  const player = { x: 180, y: 260, hp: 120, cdAtk: 0, cdMulti: 0, cdRain: 0, cdStorm: 0, cdHeal: 0, cdPet: 0, flash: 0, face: 1, autoA: null, autoSpin: null };
   const joy = { dx: 0, dy: 0, active: false, ox: 0, oy: 0 };
   let monsters = [], arrows = [], fx = [];
   let bossPending = false;
@@ -6252,6 +6252,98 @@
     save(); renderHUD();
   }
 
+  /* ================= 🤖 AUTO 카이팅 (v2.3.4) =================
+     기존 방식은 적이 좌우에서 동시에 오면 밀어내는 힘이 서로 상쇄돼 제자리에 멈췄다.
+     이제는 16방향 후보 지점을 각각 점수화해(최소 거리·반발력·벽/코너 여유·장판 회피·진행 방향 유지)
+     가장 안전한 한 방향으로만 이동하므로 반대편 적에게 파묻히지 않는다. */
+  const AUTO_KITE = {
+    dirs: 16, step: 28,
+    bowNear: 96,     // 이보다 가까우면 무조건 거리 벌리기
+    bowFar: 168,     // 이보다 멀면 사거리 안으로 접근
+    wallPad: 58,     // 벽·코너에서 이만큼 안쪽으로 붙으면 불이익
+    markPad: 30,     // 레이드 경고 장판 여유
+  };
+
+  function autoArenaBox() {
+    if (raid.on) return { x0: 32, x1: W - 32, y0: H * 0.44, y1: H - 116, step: 24 };
+    return { x0: 26, x1: W - 26, y0: 40, y1: H - 168, step: AUTO_KITE.step };
+  }
+
+  function autoKiteStep() {
+    const box = autoArenaBox();
+    const px = player.x, py = player.y;
+    const threats = [];
+    for (const m of monsters) if (!m.dead) threats.push({ x: m.x, y: m.y, r: m.r || 14 });
+    if (raid.on && raid.boss) threats.push({ x: raid.boss.x, y: raid.boss.y, r: (raid.boss.r || 40) + 12 });
+
+    let nearest = 1e9, anchor = null;
+    for (const t of threats) {
+      const d = Math.hypot(t.x - px, t.y - py) - t.r;
+      if (d < nearest) { nearest = d; anchor = t; }
+    }
+    const flee = threats.length > 0 && nearest < AUTO_KITE.bowNear;      // 너무 가깝다 → 벌리기
+    const approach = threats.length > 0 && nearest > AUTO_KITE.bowFar;  // 너무 멀다 → 붙기
+    const prevA = (typeof player.autoA === 'number') ? player.autoA : null;
+    // 벽에 몰렸을 때 한쪽으로 계속 돌아 빠져나가기 위한 회전 방향 (열린 쪽 우선)
+    if (player.autoSpin == null) player.autoSpin = (px < W / 2) ? 1 : -1;
+    const edgeGap = Math.min(px - box.x0, box.x1 - px, py - box.y0, box.y1 - py);
+    const boxed = edgeGap < AUTO_KITE.wallPad + 22;   // 벽·코너에 몰린 상태
+
+    let bestA = null, bestScore = -Infinity, bestPt = null;
+    for (let i = 0; i < AUTO_KITE.dirs; i++) {
+      const a = i * Math.PI * 2 / AUTO_KITE.dirs;
+      const cx = clamp(px + Math.cos(a) * box.step, box.x0, box.x1);
+      const cy = clamp(py + Math.sin(a) * box.step, box.y0, box.y1);
+      let score = 0, minD = 1e9;
+      for (const t of threats) {
+        const d = Math.hypot(t.x - cx, t.y - cy) - t.r;
+        if (d < minD) minD = d;
+        // 반발력은 '거리'로 합산 — 좌우 적이 있어도 서로 상쇄되지 않는다 (가까울수록 큰 감점)
+        score += d <= 0 ? -(2500 + (-d) * 60) : -Math.max(0, 260 - d) * 1.1;
+      }
+      if (threats.length) {
+        if (flee) score += Math.min(minD, 380) * 3.0;
+        else if (approach) score += (380 - Math.min(minD, 380)) * 2.0;
+        else score += Math.min(minD, 380) * 0.9;
+      }
+      // 벽·코너: 막다른 쪽 대신 열린 공간(중앙)으로 돌게 한다
+      const gapX = Math.min(cx - box.x0, box.x1 - cx);
+      const gapY = Math.min(cy - box.y0, box.y1 - cy);
+      score += Math.min(gapX, 150) * 1.6 + Math.min(gapY, 150) * 1.2;
+      if (gapX < AUTO_KITE.wallPad) score -= (AUTO_KITE.wallPad - gapX) * 11;
+      if (gapY < AUTO_KITE.wallPad) score -= (AUTO_KITE.wallPad - gapY) * 8;
+      if (gapX <= 0.5 || gapY <= 0.5) score -= 5000;
+      // 레이드 경고 장판: 안쪽·근처면 강한 감점
+      for (const mk of raid.marks) {
+        const md = Math.hypot(cx - mk.x, cy - mk.y);
+        if (md < mk.r + AUTO_KITE.markPad) score -= 8000 + (mk.r + AUTO_KITE.markPad - md) * 60;
+      }
+      // 진행 방향 유지 — 좌우로 떨지 않고 부드럽게 돈다
+      if (prevA !== null) {
+        const diff = Math.abs(Math.atan2(Math.sin(a - prevA), Math.cos(a - prevA)));
+        score += (1 - diff / Math.PI) * 26;
+      }
+      // 벽·코너에 몰렸을 때만: 가장 가까운 적을 중심으로 같은 방향으로 돈다
+      if (boxed && anchor) {
+        const rx = px - anchor.x, ry = py - anchor.y;
+        const rl = Math.hypot(rx, ry);
+        if (rl > 1 && rl < 175) {
+          const tx = -ry / rl * player.autoSpin, ty = rx / rl * player.autoSpin;
+          const ux = cx - px, uy = cy - py;
+          const ul = Math.hypot(ux, uy) || 1;
+          score += ((ux / ul) * tx + (uy / ul) * ty) * 55;
+        }
+      }
+      if (score > bestScore) { bestScore = score; bestA = a; bestPt = { x: cx, y: cy }; }
+    }
+    if (!bestPt) return null;
+    player.autoA = bestA;
+    const dx = bestPt.x - px, dy = bestPt.y - py;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.6) return null;
+    return { dx: dx / len, dy: dy / len };
+  }
+
   function targetNearest() {
     if (!monsters.length) return { m: null, d: 1e9 };
     let best = monsters[0], bestD = 1e9;
@@ -6331,12 +6423,11 @@
       player.x = clamp(player.x + joy.dx * st.moveSpd, 20, W - 20);
       player.y = clamp(player.y + joy.dy * st.moveSpd, 30, H - 150);
     } else if (S.auto && monsters.length) {
-      const t = targetNearest();
-      if (!t.m) { /* none */ }
-      else if (t.d > 145) { player.x += (t.m.x - player.x) / t.d * st.moveSpd * 0.75; player.y += (t.m.y - player.y) / t.d * st.moveSpd * 0.75; }
-      else if (t.d < 70) { player.x -= (t.m.x - player.x) / t.d * st.moveSpd * 0.6; }
-      player.x = clamp(player.x, 20, W - 20);
-      player.y = clamp(player.y, 30, H - 150);
+      const mv = autoKiteStep();
+      if (mv) {
+        player.x = clamp(player.x + mv.dx * st.moveSpd, 20, W - 20);
+        player.y = clamp(player.y + mv.dy * st.moveSpd, 30, H - 150);
+      }
       doBasicAtk();
       if (player.cdMulti === 0 && monsters.length >= 2) doMulti();
       if (player.cdRain === 0 && monsters.length >= 2) doRain();
@@ -7252,10 +7343,10 @@
   }
 
   /* --- 상점 --- */
-  function potPrice() {   // 물약 5개 묶음 기준 가격
+  function potPrice() {   // 물약 5개 묶음 기준 가격 (v2.3.4 가중치 2배)
     let z = ZONES[0];
     for (let i = 0; i < ZONES.length; i++) if (S.lv >= ZONES[i].reqLv) z = ZONES[i];
-    return Math.max(50, Math.round(z.gold * 5 * (1 + S.lv * 0.1)));
+    return Math.max(100, Math.round(z.gold * 10 * (1 + S.lv * 0.1)));
   }
   function openShop(keepScroll) {
     const potFull = S.potions >= POT_MAX;
@@ -7904,7 +7995,7 @@
     let h = mHead('🎟️ 경험치 던전');
     h += '<div class="card"><div class="row"><strong>보유 입장권</strong><span class="r4">' + S.expTickets + '장</span></div>' +
       '<div class="sub">입장 시 1장을 사용합니다.</div></div>';
-    h += '<div class="card"><strong>규칙</strong><div class="sub">· 제한 시간 60초 · 최대 처치 500마리<br>· 50마리마다 몬스터 HP·공격력 +10% 상승 (1~10단계)<br>· 1단계 HP 3,000,000 · 공격력 6,500 → 10단계 HP 7,073,843 · 공격력 15,327<br>· 경험치는 전 단계 600,000 EXP 고정<br>· 경험치 버프·탐욕 세트·영구 경험치 배율이 일반 사냥터와 똑같이 적용<br>· 최대 30마리 유지 · 약 0.1초마다 리젠</div></div>';
+    h += '<div class="card"><strong>규칙</strong><div class="sub">· 제한 시간 60초 · 최대 처치 500마리<br>· 50마리마다 몬스터 HP·공격력 +15% 상승 (1~10단계)<br>· 1단계 HP 3,000,000 · 공격력 6,500 → 10단계 HP 10,553,629 · 공격력 22,866<br>· 경험치는 전 단계 600,000 EXP 고정<br>· 경험치 버프·탐욕 세트·영구 경험치 배율이 일반 사냥터와 똑같이 적용<br>· 최대 30마리 유지 · 약 0.1초마다 리젠</div></div>';
     h += '<button class="btn purple" style="width:100%;padding:12px;font-size:13px" onclick="G.startDungeonNow()">🎟️ 입장 (1장 사용)</button>';
     h += '<button class="btn gray" style="width:100%;margin-top:6px" onclick="G.close()">닫기</button>';
     openModal(h);
@@ -8222,6 +8313,13 @@
     if (joy.active) {
       player.x = clamp(player.x + joy.dx * st.moveSpd, 20, W - 20);
       player.y = clamp(player.y + joy.dy * st.moveSpd * 0.7, H * 0.42, H - 100);
+    } else if (S.auto) {
+      // AUTO 중에는 보스와 거리를 두고 장판을 피해 스스로 움직인다
+      const mv = autoKiteStep();
+      if (mv) {
+        player.x = clamp(player.x + mv.dx * st.moveSpd, 20, W - 20);
+        player.y = clamp(player.y + mv.dy * st.moveSpd * 0.8, H * 0.42, H - 100);
+      }
     }
     if (player.flash > 0) player.flash--;
     if (player.cdAtk > 0) player.cdAtk--;
