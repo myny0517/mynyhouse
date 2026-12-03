@@ -105,7 +105,7 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 /* ---------- verses ---------- */
 .verses{font-size:var(--fs);line-height:1.8;letter-spacing:-.1px;}
 .verses .vline{margin:0 0 7px;text-indent:0;}
-.verses .vn{font-size:10.5px;font-weight:800;color:var(--accent);vertical-align:super;
+.verses .vn,.xr-body .vn{font-size:11px;font-weight:800;color:var(--accent);vertical-align:super;
   margin-right:4px;letter-spacing:.02em;}
 .verses .sup{display:block;font-size:13px;color:var(--muted);margin:0 0 8px;}
 .xsup{display:inline;margin-left:2px;}
@@ -198,7 +198,8 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
   padding:11px 13px;margin-bottom:8px;}
 .xrow .xr-t{font-size:14px;font-weight:700;}
 .xrow.on{border-color:var(--accent);}
-.xr-body{display:none;margin:8px 0 2px;font-size:14.5px;line-height:1.72;color:#333;}
+.xr-body{display:none;margin:0 0 12px;padding:0 4px;font-size:calc(var(--fs) - 1px);line-height:1.72;color:#333;}
+.xr-body>div{margin-bottom:5px;}
 .xrow.on + .xr-body{display:block;}
 .loading{padding:20px;text-align:center;color:var(--faint);font-size:13px;}
 .setting-row{display:flex;align-items:center;gap:10px;padding:14px 4px;border-bottom:1px solid var(--line);}
