@@ -15,7 +15,7 @@
 :root{
   --bg:#F6F4EE; --card:#FFFFFF; --ink:#1B1B1B; --muted:#6B7280; --faint:#9CA3AF;
   --accent:#1F6F5C; --accent-soft:#E6F0EC; --blue:#1D4ED8; --blue-soft:#EEF3FF;
-  --line:#E7E2D6; --gold:#B5842B;
+  --line:#E7E2D6; --gold:#B5842B; --fs:15.5px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
@@ -33,6 +33,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tb-title{font-size:17px;font-weight:700;letter-spacing:-.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tb-btn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:15px;color:var(--muted);}
 .tb-btn:active{background:#EAE6DA;}
+.tb-fs{display:inline-flex;align-items:center;gap:2px;background:#EFECE3;border-radius:10px;padding:2px;}
+.tb-fs button{height:28px;padding:0 8px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--ink);}
+.tb-fs button:active{background:#fff;}
+.tb-fs button:disabled{opacity:.35;}
 .tb-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--accent);
   padding:6px 10px 6px 6px;border-radius:10px;max-width:56%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 .tb-back:active{background:var(--accent-soft);}
@@ -81,7 +85,7 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 .themequote .chip{font-size:13px;font-weight:700;}
 .themerefrow{margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .bodywrap{margin-top:18px;}
-.bodywrap p{font-size:15.5px;line-height:1.82;margin:0 0 14px;letter-spacing:-.1px;}
+.bodywrap p{font-size:var(--fs);line-height:1.82;margin:0 0 14px;letter-spacing:-.1px;}
 .bodywrap p:last-child{margin-bottom:0;}
 .srcnote{margin-top:8px;font-size:12px;color:var(--faint);}
 .bottomnav{display:flex;gap:10px;margin-top:22px;}
@@ -99,7 +103,7 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
   display:grid;place-items:center;font-size:12px;}
 
 /* ---------- verses ---------- */
-.verses{font-size:15.5px;line-height:1.8;letter-spacing:-.1px;}
+.verses{font-size:var(--fs);line-height:1.8;letter-spacing:-.1px;}
 .verses .vline{margin:0 0 7px;text-indent:0;}
 .verses .vn{font-size:10.5px;font-weight:800;color:var(--accent);vertical-align:super;
   margin-right:4px;letter-spacing:.02em;}
@@ -186,7 +190,7 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 .sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 24px;}
 .refblock{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
 .refblock .rh{font-size:13px;font-weight:800;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
-.refblock .verses{font-size:14.5px;line-height:1.72;}
+.refblock .verses{font-size:calc(var(--fs) - 1px);line-height:1.72;}
 .refblock .go{font-size:12px;font-weight:700;color:var(--blue);margin-top:10px;display:inline-block;}
 .xrow{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;
   padding:11px 13px;margin-bottom:8px;}
@@ -338,6 +342,32 @@ function refsToText(list){
 }
 
 /* ======================= topbar / tabs ======================= */
+const FS_KEY = 'hj_bible_fs_v1';
+const FS_STEPS = [13.5, 14.5, 15.5, 17, 18.5, 20.5, 23];
+let curFs = (() => {
+  try{ const v = parseFloat(localStorage.getItem(FS_KEY)); if(FS_STEPS.includes(v)) return v; }catch(e){}
+  return 15.5;
+})();
+function applyFs(v){
+  curFs = v;
+  document.documentElement.style.setProperty('--fs', v + 'px');
+  try{ localStorage.setItem(FS_KEY, String(v)); }catch(e){}
+  const d = $('#fsDec'), i = $('#fsInc');
+  if(d) d.disabled = curFs <= FS_STEPS[0];
+  if(i) i.disabled = curFs >= FS_STEPS[FS_STEPS.length - 1];
+}
+function stepFs(delta){
+  const idx = FS_STEPS.indexOf(curFs);
+  const next = FS_STEPS[Math.max(0, Math.min(FS_STEPS.length - 1, (idx < 0 ? 2 : idx) + delta))];
+  if(next === curFs) return;
+  applyFs(next);
+  toast(`글자 크기 ${next}px`);
+}
+function fsButtons(){
+  return `<div class="tb-fs"><button type="button" id="fsDec" aria-label="글자 작게">가-</button><button type="button" id="fsInc" aria-label="글자 크게">가+</button></div>`;
+}
+applyFs(curFs);
+
 function setTopbar({title, back, backHash, right}){
   const parts = [];
   if(back){ parts.push(`<button class="tb-back" id="tbBack">‹ ${esc(back)}</button>`); }
@@ -345,6 +375,14 @@ function setTopbar({title, back, backHash, right}){
   if(right) parts.push(right);
   tbinner.innerHTML = parts.join('');
   if(back){ $('#tbBack').onclick = () => { if(backHash) go(backHash); else history.back(); }; }
+  if($('#fsDec')){
+    $('#fsDec').disabled = curFs <= FS_STEPS[0];
+    $('#fsDec').onclick = () => stepFs(-1);
+  }
+  if($('#fsInc')){
+    $('#fsInc').disabled = curFs >= FS_STEPS[FS_STEPS.length - 1];
+    $('#fsInc').onclick = () => stepFs(1);
+  }
 }
 function setTab(tab){
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -427,7 +465,7 @@ function splitSource(segs){
 }
 async function viewDaily(dateStr, t){
   dateStr = clampDate(dateStr);
-  setTopbar({title:'일용할 성구'});
+  setTopbar({title:'일용할 성구', right:fsButtons()});
   app.innerHTML = `<div class="empty">불러오는 중…</div>`;
   const ym = dateStr.slice(0,7);
   const month = await loadDaily(ym);
@@ -495,7 +533,7 @@ function weekForDate(dateStr){
   return dateStr < weeks[0].start ? weeks[0] : weeks[weeks.length-1];
 }
 async function viewWeekly(startISO, t){
-  setTopbar({title:'주간 성서 읽기'});
+  setTopbar({title:'주간 성서 읽기', right:fsButtons()});
   app.innerHTML = `<div class="empty">불러오는 중…</div>`;
   await loadWeekly();
   if(t !== renderToken) return;
@@ -733,7 +771,7 @@ function neighbourChapter(n, c, dir){
 async function viewChapter(n, c, t){
   const meta = BOOKMETA[n];
   if(!meta){ app.innerHTML = `<div class="empty">책을 찾을 수 없습니다.</div>`; return; }
-  setTopbar({title:`${meta.name} ${c}장`, back:meta.name, backHash:'/bible/' + n});
+  setTopbar({title:`${meta.name} ${c}장`, back:meta.name, backHash:'/bible/' + n, right:fsButtons()});
   app.innerHTML = `<div class="empty">불러오는 중…</div>`;
   const bk = await loadBook(n);
   if(t !== renderToken) return;
