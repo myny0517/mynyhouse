@@ -897,7 +897,7 @@ async function openXrefSheet(bk, c, v, label, refs){
   refs = refs || [];
   openSheet(`<div class="sheet-head">
       <div class="sheet-title">${esc(bk.name)} ${c}:${v} · 참조 성구 <span style="color:var(--blue)">${esc(label)}</span>
-        <small>${refs.length}개 성구 · 눌러서 본문 보기</small></div>
+        <small>${refs.length}개 성구</small></div>
       <button class="sheet-x">✕</button>
     </div>
     <div class="sheet-body" id="xbody"></div>`);
@@ -906,17 +906,15 @@ async function openXrefSheet(bk, c, v, label, refs){
   if(!grouped.length){ body.innerHTML = `<div class="empty">참조 성구가 없습니다.</div>`; return; }
   grouped.forEach(gr => {
     const row = document.createElement('button');
-    row.className = 'xrow';
+    row.className = 'xrow on';
     row.innerHTML = `<div class="xr-t">${esc(refLabel(gr)).replace(/\s(\d+:)/, ' $1')}</div>`;
     const box = document.createElement('div');
     box.className = 'xr-body';
+    box.innerHTML = '<div class="loading">…</div>';
     let loaded = false;
-    row.onclick = async () => {
-      row.classList.toggle('on');
-      if(!row.classList.contains('on')) return;
+    async function loadXrefContent(){
       if(loaded) return;
       loaded = true;
-      box.innerHTML = '<div class="loading">…</div>';
       try{
         const b2 = await loadBook(gr.b);
         const ch2 = b2.chapters.find(x => x.c === gr.c);
@@ -937,8 +935,13 @@ async function openXrefSheet(bk, c, v, label, refs){
       }catch(e){
         box.innerHTML = '<div class="loading">불러오지 못했습니다.</div>';
       }
+    }
+    row.onclick = () => {
+      row.classList.toggle('on');
+      if(row.classList.contains('on')) loadXrefContent();
     };
     body.append(row, box);
+    loadXrefContent();
   });
 }
 
