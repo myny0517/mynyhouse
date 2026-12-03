@@ -114,17 +114,21 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 body.has-audio main{padding-bottom:calc(var(--safe-b) + 168px);}
 #audioBar{position:fixed;left:10px;right:10px;bottom:calc(var(--safe-b) + 68px);z-index:46;
   max-width:500px;margin:0 auto;background:rgba(28,33,31,.96);color:#fff;border-radius:16px;
-  padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+  padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+#audioBar *{touch-action:manipulation;}
 #audioBar[hidden]{display:none;}
-.ab-top{display:flex;align-items:center;gap:8px;}
+.ab-top{display:flex;align-items:center;gap:6px;}
 .ab-info{flex:1;min-width:0;}
 .ab-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ab-sub{font-size:11px;color:#b7c2be;margin-top:1px;}
-.ab-ctrls{display:flex;align-items:center;gap:4px;}
-.ab-btn{width:32px;height:32px;border-radius:999px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;}
+.ab-ctrls{display:flex;align-items:center;gap:3px;flex-shrink:0;}
+.ab-btn{width:30px;height:30px;border-radius:999px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;}
 .ab-btn:active{background:rgba(255,255,255,.15);}
-.ab-play{width:36px;height:36px;background:var(--accent);font-size:14px;}
-.ab-spd{width:auto;padding:0 8px;height:26px;font-size:11px;border-radius:999px;background:rgba(255,255,255,.12);}
+.ab-play{width:34px;height:34px;background:var(--accent);font-size:14px;}
+.ab-spd,.ab-loop{width:auto;padding:0 7px;height:26px;font-size:11px;border-radius:999px;background:rgba(255,255,255,.12);}
+.ab-loop.off{opacity:.6;}
+.ab-loop.on{background:var(--accent);color:#fff;}
 .ab-prog{display:flex;align-items:center;gap:8px;margin-top:6px;}
 .ab-time{font-size:10.5px;color:#cbd5d1;font-variant-numeric:tabular-nums;min-width:34px;}
 .ab-time.r{text-align:right;}
@@ -656,6 +660,7 @@ const AP = {
   idx: 0,
   speed: 1,
   speeds: [1, 1.2, 1.5, 2],
+  loop: 'off', // 'off' | 'all' | 'one'
   map: null,
   loading: false
 };
@@ -681,6 +686,8 @@ function renderAudioBar(){
   const cur = AP.el.currentTime || 0;
   const pct = dur > 0 ? Math.min(100, Math.round(cur / dur * 1000) / 10) : 0;
   const paused = AP.el.paused;
+  const loopLabel = AP.loop === 'one' ? '🔂1장' : (AP.loop === 'all' ? '🔁전체' : '🔁');
+  const loopCls = AP.loop === 'off' ? 'off' : 'on';
   bar.innerHTML = `
     <div class="ab-top">
       <div class="ab-info">
@@ -688,6 +695,7 @@ function renderAudioBar(){
         <div class="ab-sub">${AP.loading ? '오디오 불러오는 중…' : (paused ? '일시정지' : '재생 중 · jw.org 공식 음성')}</div>
       </div>
       <div class="ab-ctrls">
+        <button class="ab-btn ab-loop ${loopCls}" id="abLoop" type="button" title="반복 재생">${loopLabel}</button>
         <button class="ab-btn ab-spd" id="abSpd" type="button">${AP.speed}×</button>
         <button class="ab-btn" id="abPrev" type="button" ${AP.idx <= 0 ? 'disabled' : ''}>⏮</button>
         <button class="ab-btn ab-play" id="abPlay" type="button">${paused ? '▶' : '⏸'}</button>
@@ -700,6 +708,11 @@ function renderAudioBar(){
       <input class="ab-range" id="abRange" type="range" min="0" max="100" step="0.1" value="${pct}">
       <span class="ab-time r">${fmtTime(dur)}</span>
     </div>`;
+  $('#abLoop').onclick = () => {
+    const order = ['off', 'all', 'one'];
+    AP.loop = order[(order.indexOf(AP.loop) + 1) % order.length];
+    renderAudioBar();
+  };
   $('#abPlay').onclick = () => {
     if(AP.el.paused) AP.el.play().catch(() => {});
     else AP.el.pause();
@@ -779,8 +792,16 @@ AP.el.addEventListener('play', renderAudioBar);
 AP.el.addEventListener('pause', renderAudioBar);
 AP.el.addEventListener('loadedmetadata', renderAudioBar);
 AP.el.addEventListener('ended', () => {
-  if(AP.idx < AP.chapters.length - 1) loadAndPlayTrack(AP.idx + 1);
-  else renderAudioBar();
+  if(AP.loop === 'one'){
+    AP.el.currentTime = 0;
+    AP.el.play().catch(() => {});
+  } else if(AP.idx < AP.chapters.length - 1){
+    loadAndPlayTrack(AP.idx + 1);
+  } else if(AP.loop === 'all' && AP.chapters.length > 0){
+    loadAndPlayTrack(0);
+  } else {
+    renderAudioBar();
+  }
 });
 
 /* ======================= verses renderer ======================= */
@@ -1214,6 +1235,7 @@ document.addEventListener('touchend', e => {
   _lastTouchEnd = now;
 }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 loadStore();
 render();
 if('serviceWorker' in navigator){
