@@ -5,7 +5,7 @@
      있어서 새 본문(각주)이 안 뜨던 문제를 없앤다.
    · 아이콘 등 나머지 정적 자원: Cache-First + 뒤에서 갱신.
    · CACHE 이름이 바뀌면 이전 버전 캐시는 모두 삭제한다. */
-const CACHE = 'hj-bible-v10';
+const CACHE = 'hj-bible-v11';
 const SHELL = [
   './',
   './index.html',

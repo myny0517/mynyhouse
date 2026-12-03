@@ -581,7 +581,15 @@ async function viewWeekly(startISO, t){
   const prevW = weeks[idx-1], nextW = weeks[idx+1];
 
   const label = w.label.replace(/-/g, '–');
+  const curW = weekForDate(todayISO());
+  const isThisWeek = curW && curW.start === w.start;
   app.innerHTML = `
+    <div class="daynav">
+      <button class="nb" id="wTopPrev" ${prevW?'':'disabled'}>‹</button>
+      <div class="lbl">${esc(label)}</div>
+      <button class="nb" id="wTopNext" ${nextW?'':'disabled'}>›</button>
+    </div>
+    ${isThisWeek ? '' : `<div style="text-align:center;margin:-4px 0 12px"><button class="todaybtn" id="wGoCur">이번 주로</button></div>`}
     <div class="card weekcard">
       <div class="weekhead">
         <div>
@@ -597,6 +605,9 @@ async function viewWeekly(startISO, t){
       <button class="btn" id="wPrev" ${prevW?'':'disabled'}>‹ 이전 주</button>
       <button class="btn" id="wNext" ${nextW?'':'disabled'}>다음 주 ›</button>
     </div>`;
+  $('#wTopPrev').onclick = () => prevW && go('/weekly/' + prevW.start);
+  $('#wTopNext').onclick = () => nextW && go('/weekly/' + nextW.start);
+  const wgc = $('#wGoCur'); if(wgc) wgc.onclick = () => curW && go('/weekly/' + curW.start);
   $('#wPrev').onclick = () => prevW && go('/weekly/' + prevW.start);
   $('#wNext').onclick = () => nextW && go('/weekly/' + nextW.start);
 
