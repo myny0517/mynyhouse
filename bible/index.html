@@ -101,6 +101,35 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 .chapblock h2{font-size:16px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px;}
 .chapblock h2 .num{width:24px;height:24px;border-radius:8px;background:var(--accent-soft);color:var(--accent);
   display:grid;place-items:center;font-size:12px;}
+.weekhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;}
+.listen-btn{display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;
+  background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;flex-shrink:0;box-shadow:0 2px 8px rgba(47,93,80,.22);}
+.listen-btn:active{opacity:.85;}
+.listen-btn:disabled{opacity:.45;}
+.chap-listen{margin-left:auto;padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);
+  font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px;}
+.chap-listen:active{opacity:.8;}
+
+/* ---------- audio player bar ---------- */
+body.has-audio main{padding-bottom:calc(var(--safe-b) + 168px);}
+#audioBar{position:fixed;left:10px;right:10px;bottom:calc(var(--safe-b) + 68px);z-index:46;
+  max-width:500px;margin:0 auto;background:rgba(28,33,31,.96);color:#fff;border-radius:16px;
+  padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+#audioBar[hidden]{display:none;}
+.ab-top{display:flex;align-items:center;gap:8px;}
+.ab-info{flex:1;min-width:0;}
+.ab-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ab-sub{font-size:11px;color:#b7c2be;margin-top:1px;}
+.ab-ctrls{display:flex;align-items:center;gap:4px;}
+.ab-btn{width:32px;height:32px;border-radius:999px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;}
+.ab-btn:active{background:rgba(255,255,255,.15);}
+.ab-play{width:36px;height:36px;background:var(--accent);font-size:14px;}
+.ab-spd{width:auto;padding:0 8px;height:26px;font-size:11px;border-radius:999px;background:rgba(255,255,255,.12);}
+.ab-prog{display:flex;align-items:center;gap:8px;margin-top:6px;}
+.ab-time{font-size:10.5px;color:#cbd5d1;font-variant-numeric:tabular-nums;min-width:34px;}
+.ab-time.r{text-align:right;}
+.ab-range{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:999px;background:rgba(255,255,255,.25);outline:none;}
+.ab-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;}
 
 /* ---------- verses ---------- */
 .verses{font-size:var(--fs);line-height:1.8;letter-spacing:-.1px;}
@@ -216,6 +245,7 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 <body>
 <header id="topbar"><div class="tb-inner" id="tbinner"></div></header>
 <main id="app"></main>
+<div id="audioBar" hidden></div>
 <nav id="tabbar">
   <div class="tabs">
     <button class="tab" data-tab="daily" aria-label="일용할 성구"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.5 4.3 5 4.6v13.2c3.5-.3 5.5.4 7 1.7 1.5-1.3 3.5-2 7-1.7V4.6c-3.5-.3-5.5.4-7 1.9z"/><path d="M12 6.5v13"/></svg></span>일용할 성구</button>
@@ -549,9 +579,14 @@ async function viewWeekly(startISO, t){
   const label = w.label.replace(/-/g, '–');
   app.innerHTML = `
     <div class="card weekcard">
-      <div class="weeklabel">${esc(label)}</div>
-      <div class="weekread">${esc(w.reading)}</div>
-      <div class="weekmeta">생활과 봉사 집회 교재 · ${w.chapters.length}개 장</div>
+      <div class="weekhead">
+        <div>
+          <div class="weeklabel">${esc(label)}</div>
+          <div class="weekread">${esc(w.reading)}</div>
+          <div class="weekmeta">생활과 봉사 집회 교재 · ${w.chapters.length}개 장</div>
+        </div>
+        ${w.book ? `<button class="listen-btn" id="wkListenAll">🎧 듣기</button>` : ''}
+      </div>
     </div>
     <div id="wkBody"></div>
     <div class="bottomnav">
@@ -563,15 +598,25 @@ async function viewWeekly(startISO, t){
 
   const body = $('#wkBody');
   if(!w.book){ body.innerHTML = `<div class="card empty">본문 범위를 해석하지 못했습니다: ${esc(w.reading)}</div>`; return; }
+  // iOS 사파리 원터치 재생을 위해 책별 오디오 URL을 미리 불러온다
+  getAudioMap(w.book);
   const bk = await loadBook(w.book);
   if(t !== renderToken) return;
+  const playWeek = (startChap) => {
+    const startIdx = startChap ? Math.max(0, w.chapters.indexOf(startChap)) : 0;
+    startAudioQueue(w.book, bk.name, w.chapters, startIdx);
+  };
+  const wkBtn = $('#wkListenAll');
+  if(wkBtn) wkBtn.onclick = () => playWeek(w.chapters[0]);
+
   body.innerHTML = '';
   for(const cn of w.chapters){
     const ch = bk.chapters.find(c => c.c === cn);
     if(!ch) continue;
     const block = document.createElement('section');
     block.className = 'chapblock';
-    block.innerHTML = `<h2><span class="num">${cn}</span>${esc(bk.name)} ${cn}장</h2>`;
+    block.innerHTML = `<h2><span class="num">${cn}</span>${esc(bk.name)} ${cn}장<button class="chap-listen" type="button">🎧 ${cn}장</button></h2>`;
+    block.querySelector('.chap-listen').onclick = () => playWeek(cn);
     const verses = document.createElement('div');
     verses.className = 'card verses';
     verses.append(versesFragment(bk, ch));
@@ -579,6 +624,164 @@ async function viewWeekly(startISO, t){
     body.append(block);
   }
 }
+
+/* ======================= audio player (jw.org official MP3) ======================= */
+const aCache = new Map(), aSync = new Map();
+function getAudioMap(bookNum){
+  if(aCache.has(bookNum)) return aCache.get(bookNum);
+  const p = (async () => {
+    const u = `https://b.jw-cdn.org/apis/pub-media/GETPUBMEDIALINKS?pub=nwt&langwritten=KO&fileformat=MP3&booknum=${bookNum}`;
+    const r = await fetch(u);
+    if(!r.ok) throw new Error('audio api');
+    const j = await r.json();
+    const list = (j.files && j.files.KO && j.files.KO.MP3) || [];
+    const map = {};
+    list.forEach((it, idx) => {
+      const c = (it.markers && it.markers.bibleBookChapter) ? Number(it.markers.bibleBookChapter) : (idx + 1);
+      if(it.file && it.file.url) map[c] = it.file.url;
+    });
+    aSync.set(bookNum, map);
+    return map;
+  })();
+  aCache.set(bookNum, p);
+  p.catch(() => aCache.delete(bookNum));
+  return p;
+}
+
+const AP = {
+  el: new Audio(),
+  book: 0,
+  name: '',
+  chapters: [],
+  idx: 0,
+  speed: 1,
+  speeds: [1, 1.2, 1.5, 2],
+  map: null,
+  loading: false
+};
+AP.el.preload = 'metadata';
+
+function fmtTime(sec){
+  if(!isFinite(sec) || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+function renderAudioBar(){
+  const bar = $('#audioBar');
+  if(!AP.chapters.length){
+    bar.hidden = true;
+    document.body.classList.remove('has-audio');
+    return;
+  }
+  bar.hidden = false;
+  document.body.classList.add('has-audio');
+  const ch = AP.chapters[AP.idx];
+  const dur = AP.el.duration || 0;
+  const cur = AP.el.currentTime || 0;
+  const pct = dur > 0 ? Math.min(100, Math.round(cur / dur * 1000) / 10) : 0;
+  const paused = AP.el.paused;
+  bar.innerHTML = `
+    <div class="ab-top">
+      <div class="ab-info">
+        <div class="ab-title">🎧 ${esc(AP.name)} ${ch}장 (${AP.idx + 1}/${AP.chapters.length})</div>
+        <div class="ab-sub">${AP.loading ? '오디오 불러오는 중…' : (paused ? '일시정지' : '재생 중 · jw.org 공식 음성')}</div>
+      </div>
+      <div class="ab-ctrls">
+        <button class="ab-btn ab-spd" id="abSpd" type="button">${AP.speed}×</button>
+        <button class="ab-btn" id="abPrev" type="button" ${AP.idx <= 0 ? 'disabled' : ''}>⏮</button>
+        <button class="ab-btn ab-play" id="abPlay" type="button">${paused ? '▶' : '⏸'}</button>
+        <button class="ab-btn" id="abNext" type="button" ${AP.idx >= AP.chapters.length - 1 ? 'disabled' : ''}>⏭</button>
+        <button class="ab-btn" id="abClose" type="button" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <div class="ab-prog">
+      <span class="ab-time">${fmtTime(cur)}</span>
+      <input class="ab-range" id="abRange" type="range" min="0" max="100" step="0.1" value="${pct}">
+      <span class="ab-time r">${fmtTime(dur)}</span>
+    </div>`;
+  $('#abPlay').onclick = () => {
+    if(AP.el.paused) AP.el.play().catch(() => {});
+    else AP.el.pause();
+    renderAudioBar();
+  };
+  $('#abPrev').onclick = () => { if(AP.idx > 0) loadAndPlayTrack(AP.idx - 1); };
+  $('#abNext').onclick = () => { if(AP.idx < AP.chapters.length - 1) loadAndPlayTrack(AP.idx + 1); };
+  $('#abSpd').onclick = () => {
+    AP.speed = AP.speeds[(AP.speeds.indexOf(AP.speed) + 1) % AP.speeds.length];
+    AP.el.playbackRate = AP.speed;
+    renderAudioBar();
+  };
+  $('#abClose').onclick = () => {
+    AP.el.pause();
+    AP.el.removeAttribute('src');
+    AP.chapters = [];
+    renderAudioBar();
+  };
+  $('#abRange').oninput = (e) => {
+    if(AP.el.duration > 0) AP.el.currentTime = (Number(e.target.value) / 100) * AP.el.duration;
+  };
+}
+
+async function loadAndPlayTrack(idx){
+  AP.idx = idx;
+  const cached = aSync.get(AP.book);
+  if(cached){
+    AP.map = cached;
+    AP._mapBook = AP.book;
+    const url = cached[AP.chapters[AP.idx]];
+    if(url){
+      AP.loading = false;
+      AP.el.src = url;
+      AP.el.playbackRate = AP.speed;
+      renderAudioBar();
+      AP.el.play().catch(() => {});
+      return;
+    }
+  }
+  AP.loading = true;
+  renderAudioBar();
+  try{
+    if(!AP.map || AP._mapBook !== AP.book){
+      AP.map = await getAudioMap(AP.book);
+      AP._mapBook = AP.book;
+    }
+    const ch = AP.chapters[AP.idx];
+    const url = AP.map[ch];
+    if(!url) throw new Error('no audio');
+    AP.el.src = url;
+    AP.el.playbackRate = AP.speed;
+    await AP.el.play();
+  }catch(e){
+    AP.loading = false;
+    renderAudioBar();
+    return;
+  }
+  AP.loading = false;
+  renderAudioBar();
+}
+
+async function startAudioQueue(bookNum, name, chapters, startIdx){
+  AP.book = bookNum;
+  AP.name = name;
+  AP.chapters = chapters.slice();
+  await loadAndPlayTrack(startIdx || 0);
+}
+
+AP.el.addEventListener('timeupdate', () => {
+  const r = $('#abRange'), ts = document.querySelectorAll('#audioBar .ab-time');
+  if(!r || !AP.el.duration) return;
+  r.value = Math.min(100, (AP.el.currentTime / AP.el.duration) * 100);
+  if(ts[0]) ts[0].textContent = fmtTime(AP.el.currentTime);
+  if(ts[1]) ts[1].textContent = fmtTime(AP.el.duration);
+});
+AP.el.addEventListener('play', renderAudioBar);
+AP.el.addEventListener('pause', renderAudioBar);
+AP.el.addEventListener('loadedmetadata', renderAudioBar);
+AP.el.addEventListener('ended', () => {
+  if(AP.idx < AP.chapters.length - 1) loadAndPlayTrack(AP.idx + 1);
+  else renderAudioBar();
+});
 
 /* ======================= verses renderer ======================= */
 const JAMO = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ';
