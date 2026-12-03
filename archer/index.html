@@ -7698,7 +7698,7 @@
     });
     const canT = S.finalCleared >= 5;
     h += '<div class="card" style="border-color:#a855f7"><div class="row"><div><strong>🌈 무한 초월 보스</strong> <span class="tiny">' + (canT ? '개방됨' : '5단계 클리어 후 개방') + '</span>';
-    h += '<div class="sub">처치 기록 ' + S.transKills + '회 · 처치할수록 강해집니다 (기록용 콘텐츠)</div></div>';
+    h += '<div class="sub">처치 기록 ' + S.transKills + '회 · 처치할수록 강해집니다 (환생 수와 무관 · 기록은 환생해도 유지)</div></div>';
     h += '<button class="btn purple" onclick="G.doFinal(6)"' + (canT ? '' : ' disabled') + '>도전</button></div></div>';
     openModal(h);
   }
