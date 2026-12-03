@@ -203,7 +203,7 @@ body.has-audio main{padding-bottom:calc(var(--safe-b) + 168px);}
 .readbar .nb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .readbar .nb:disabled{opacity:.38;}
 .readbar .nb:active{background:#F3F0E6;}
-.chtitle{font-size:23px;font-weight:800;letter-spacing:-.6px;margin:6px 2px 16px;}
+.chtitle{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:23px;font-weight:800;letter-spacing:-.6px;margin:6px 2px 16px;}
 .chtitle small{display:block;font-size:12px;font-weight:600;color:var(--faint);letter-spacing:0;margin-top:3px;}
 .readfoot{display:flex;gap:8px;margin-top:24px;}
 .readfoot .btn{flex:1;padding:12px 8px;font-size:13.5px;}
@@ -1022,12 +1022,18 @@ async function viewChapter(n, c, t){
   const nLabel = next ? `${BOOKMETA[next[0]].short} ${next[1]}장` : '';
   const read = isRead(n, c);
 
+  let aSync = null;
+  getAudioMap(n).then(m => { aSync = m; }).catch(() => {});
+
   app.innerHTML = `
     <div class="readbar">
       <button class="nb" id="prevCh" ${prev?'':'disabled'}>‹ <span>${esc(pLabel || '처음')}</span></button>
       <button class="nb" id="nextCh" ${next?'':'disabled'}><span>${esc(nLabel || '끝')}</span> ›</button>
     </div>
-    <div class="chtitle">${esc(meta.name)} ${c}장<small>신세계역 성경 · ${ch.v.length}절</small></div>
+    <div class="chtitle">
+      <div>${esc(meta.name)} ${c}장<small>신세계역 성경 · ${ch.v.length}절</small></div>
+      <button class="listen-btn" id="chListen">🎧 듣기</button>
+    </div>
     <div class="card verses" id="vbox"></div>
     <div class="readfoot">
       <button class="btn" id="fPrev" ${prev?'':'disabled'}>‹ 이전 장</button>
@@ -1046,6 +1052,10 @@ async function viewChapter(n, c, t){
   const nav = (a) => { if(a) go(`/bible/${a[0]}/${a[1]}`); };
   $('#prevCh').onclick = () => nav(prev);
   $('#nextCh').onclick = () => nav(next);
+  $('#chListen').onclick = () => {
+    const chs = Array.from({length: meta.ch - c + 1}, (_, i) => c + i);
+    startAudio(n, meta.name, chs, 0, aSync);
+  };
   $('#fPrev').onclick = () => nav(prev);
   $('#fNext').onclick = () => nav(next);
   $('#fRead').onclick = () => {
