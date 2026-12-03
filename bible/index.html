@@ -120,6 +120,8 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 .fmark:active{background:#EFE0B4;}
 .fmark.term{color:#6B4A9E;background:#EEE6F8;border-color:rgba(107,74,158,.22);}
 .fmark.term:active{background:#E2D6F2;}
+.fmark.tri{color:#0F766E;background:#E6F4F1;border-color:rgba(15,118,110,.22);}
+.fmark.tri:active{background:#D3ECE6;}
 .verses .sup .fmark,.verses .sup .xmark{font-size:8.5px;}
 .fnbody{font-size:14.5px;line-height:1.75;letter-spacing:-.1px;}
 .fnbody .termword{font-weight:800;}
@@ -643,14 +645,16 @@ function mkRefMark(ctx, g){
   return sup;
 }
 
+const FN_SYMS = ['*', '#', '△', '◇'];
 function mkFnMark(ctx, isTerm, text, idx){
+  const sym = isTerm ? '#' : FN_SYMS[idx % FN_SYMS.length];
   const sup = document.createElement('sup');
   sup.className = 'xsup';
   const b = document.createElement('button');
-  b.className = 'fmark' + (isTerm ? ' term' : '');
-  b.textContent = isTerm ? '#' : '*';
-  b.setAttribute('aria-label', `${ctx.v ? ctx.v + '절 ' : ''}${isTerm ? '용어 설명' : '각주'} ${idx + 1}`);
-  b.onclick = ev => { ev.stopPropagation(); openFnSheet(ctx.bk, ctx.ch.c, ctx.v, isTerm, text, idx); };
+  b.className = 'fmark' + (sym === '#' ? ' term' : (sym === '△' || sym === '◇' ? ' tri' : ''));
+  b.textContent = sym;
+  b.setAttribute('aria-label', `${ctx.v ? ctx.v + '절 ' : ''}${isTerm ? '용어 설명' : '각주'} ${sym}`);
+  b.onclick = ev => { ev.stopPropagation(); openFnSheet(ctx.bk, ctx.ch.c, ctx.v, isTerm, text, sym); };
   sup.append(b);
   return sup;
 }
@@ -876,11 +880,11 @@ async function openRefSheet(title, refs){
   }
 }
 
-function openFnSheet(bk, c, v, isTerm, text, idx){
+function openFnSheet(bk, c, v, isTerm, text, sym){
   const where = v ? `${esc(bk.name)} ${c}:${v}` : `${esc(bk.name)} ${c}장`;
   const kind = isTerm ? '용어 설명' : '각주';
   openSheet(`<div class="sheet-head">
-      <div class="sheet-title">${where} · <span style="color:var(--blue)">${isTerm ? '#' : '*'}</span> ${kind}
+      <div class="sheet-title">${where} · <span style="color:var(--blue)">${esc(sym || '*')}</span> ${kind}
         <small>신세계역 성경 ${kind}</small></div>
       <button class="sheet-x">✕</button>
     </div>
