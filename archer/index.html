@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v2.3.2 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v2.3.3 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -420,7 +420,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v2.3.2</span>
+        <span class="ver-badge" id="uiVer">v2.3.3</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -624,7 +624,7 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v2.3.2';
+  const VER_TEXT = 'v2.3.3';
   // 영구 파밍 3종 한도 (pt)
   const PERM_EXP_MAX = 2000;      // 경험치 +0.1%/pt → 최대 +200%
   const PERM_MOBCAP_MAX = 300;    // 20pt당 +1마리 → 최대 +15마리
@@ -639,6 +639,9 @@
   // v2.2 상점 가격
   const EGG_PRICE = { normal: 500000, high: 5000000 };
   const GEMBOX_PRICE = 10000000;
+  // v2.3.3 물약: 최대 20개 보유 · 5개 묶음 판매 · 가격은 현재 레벨로 열린 가장 높은 사냥터의 골드에 비례
+  const POT_MAX = 20;
+  const POT_PACK = 5;
   // v2.2 보석 합성 성공 확률(%) — 하급→중급 70 · 중급→상급 50 · 상급→최상급 30
   const SYNTH_RATE = [70, 50, 30];
   // 🎟️ 경험치 던전
@@ -646,7 +649,16 @@
     ticketChance: 0.0005,  // 사냥터 몹·보스 처치 시 입장권 0.05%
     sec: 60, killCap: 500, mobHp: 3000000, mobAtk: 6500, mobExp: 600000,
     maxAlive: 30, spawnEvery: 6,   // 최대 30마리 유지 · 6프레임(약 0.1초)마다 1마리
+    // v2.3.3: 500마리를 50마리씩 10단계로 나누고, 단계마다 HP·공격력 +10% 복리 (경험치는 600,000 고정)
+    stageKills: 50, stageCount: 10, stageGrowth: 0.10,
   };
+  function dungeonStage(kills) {
+    return clamp(Math.floor((Number(kills) || 0) / EXP_DUNGEON.stageKills) + 1, 1, EXP_DUNGEON.stageCount);
+  }
+  function dungeonStageStats(stage) {
+    const mult = Math.pow(1 + EXP_DUNGEON.stageGrowth, clamp(stage, 1, EXP_DUNGEON.stageCount) - 1);
+    return { hp: Math.round(EXP_DUNGEON.mobHp * mult), atk: Math.round(EXP_DUNGEON.mobAtk * mult), exp: EXP_DUNGEON.mobExp };
+  }
   function zoneDiff() { return ZONE_DIFFS[clamp(S.zoneDiff, 0, DIFF_MAX)]; }
   const PRESET_NAMES = ['1번 메인', '2번 서브', '3번 서브'];
 
@@ -1276,7 +1288,7 @@
     s.protects = Math.max(0, Math.floor(+s.protects || 0));
     s.summons = Math.max(0, Math.floor(+s.summons || 0));
     s.expTickets = Math.max(0, Math.floor(+s.expTickets || 0));
-    s.potions = Math.max(0, Math.floor(+s.potions || 0));
+    s.potions = Math.min(POT_MAX, Math.max(0, Math.floor(+s.potions || 0)));
     s.statPts = Math.max(0, Math.floor(+s.statPts || 0));
     s.permPts = Math.max(0, Math.floor(+s.permPts || 0));
     s.sp = Math.max(0, Math.floor(+s.sp || 0));
@@ -6081,9 +6093,12 @@
 
   function spawnDungeonMob() {
     const p = spawnPos();
+    // 지금까지 처치 수로 단계를 정한다 — 50마리마다 1단계, 최대 10단계
+    const stage = dungeonStage(dungeon.kills);
+    const st = dungeonStageStats(stage);
     monsters.push({
-      x: p.x, y: p.y, hp: EXP_DUNGEON.mobHp, maxHp: EXP_DUNGEON.mobHp, atk: EXP_DUNGEON.mobAtk,
-      exp: EXP_DUNGEON.mobExp, gold: 0, boss: false, summon: false, isDungeon: true,
+      x: p.x, y: p.y, hp: st.hp, maxHp: st.hp, atk: st.atk,
+      exp: st.exp, gold: 0, boss: false, summon: false, isDungeon: true, stage: stage,
       name: '경험의 정령', emoji: '👾', r: 15, cd: 90,
     });
   }
@@ -6109,7 +6124,8 @@
   function updateDungeonHud() {
     if (!dungeon.on) return;
     const left = Math.max(0, dungeon.endAt - Date.now());
-    $('specialTxt').textContent = '🎟️ 경험치 던전 · ' + buffMmss(Math.ceil(left / 1000)) + ' · 처치 ' + fmt(dungeon.kills) + '/' + EXP_DUNGEON.killCap;
+    const stage = dungeonStage(dungeon.kills);
+    $('specialTxt').textContent = '🎟️ 경험치 던전 · ' + stage + '단계/' + EXP_DUNGEON.stageCount + '단계 · ' + buffMmss(Math.ceil(left / 1000)) + ' · 처치 ' + fmt(dungeon.kills) + '/' + EXP_DUNGEON.killCap;
     $('spFill').style.width = clamp(left / (EXP_DUNGEON.sec * 1000) * 100, 0, 100) + '%';
   }
 
@@ -7236,9 +7252,18 @@
   }
 
   /* --- 상점 --- */
+  function potPrice() {   // 물약 5개 묶음 기준 가격
+    let z = ZONES[0];
+    for (let i = 0; i < ZONES.length; i++) if (S.lv >= ZONES[i].reqLv) z = ZONES[i];
+    return Math.max(50, Math.round(z.gold * 5 * (1 + S.lv * 0.1)));
+  }
   function openShop(keepScroll) {
+    const potFull = S.potions >= POT_MAX;
+    const potGain = potFull ? 0 : Math.min(POT_PACK, POT_MAX - S.potions);
+    const potP = Math.round(potPrice() * potGain / POT_PACK);
     let h = mHead('🏪 상점');
-    h += '<div class="card"><div class="row"><div><strong>🧪 물약 5개</strong><div class="sub">HP 50% 회복 · 250 G</div></div><button class="btn green" onclick="G.buyPot()"' + (S.gold < 250 ? ' disabled' : '') + '>구매</button></div></div>';
+    h += '<div class="card"><div class="row"><div><strong>🧪 물약 ' + (potFull ? '' : potGain + '개') + '</strong><div class="sub">HP 50% 회복 · 보유 ' + S.potions + '/' + POT_MAX + '개 (최대 ' + POT_MAX + '개)' +
+      (potFull ? '' : '<br>' + fmt(potP) + ' G · 1개당 ' + fmt(potP / potGain) + ' G') + '</div></div><button class="btn green" onclick="G.buyPot()"' + (potFull || S.gold < potP ? ' disabled' : '') + '>' + (potFull ? '최대' : '구매') + '</button></div></div>';
     h += '<div class="card"><strong>💎 강화석 묶음</strong>';
     h += '<div class="row" style="margin-top:6px"><span class="sub">5개 · 5,000 G</span><button class="btn amber" onclick="G.buyStone(5,5000)"' + (S.gold < 5000 ? ' disabled' : '') + '>구매</button></div>';
     h += '<div class="row" style="margin-top:6px"><span class="sub">50개 · 50,000 G</span><button class="btn amber" onclick="G.buyStone(50,50000)"' + (S.gold < 50000 ? ' disabled' : '') + '>구매</button></div>';
@@ -7268,7 +7293,16 @@
     save(); renderHUD(); updateBuffHud(); openShop(true);
     toast(d.icon + ' ' + d.name + ' 버프 적용! (남은 ' + buffMmss(buffLeft(k)) + ')');
   };
-  G.buyPot = () => { if (S.gold < 250) return; S.gold -= 250; S.potions += 5; save(); renderHUD(); openShop(true); toast('🧪 물약 +5'); };
+  G.buyPot = () => {
+    if (S.potions >= POT_MAX) return toast('🧪 물약은 최대 ' + POT_MAX + '개까지 보유할 수 있어요.');
+    const gain = Math.min(POT_PACK, POT_MAX - S.potions);
+    const price = Math.round(potPrice() * gain / POT_PACK);
+    if (S.gold < price) return toast('골드가 부족해요. (' + fmt(price) + 'G 필요)');
+    S.gold -= price;
+    S.potions = Math.min(POT_MAX, S.potions + gain);
+    save(); renderHUD(); openShop(true);
+    toast('🧪 물약 +' + gain + ' (보유 ' + S.potions + '/' + POT_MAX + ')');
+  };
   G.buyStone = (n, price) => { if (S.gold < price) return; S.gold -= price; S.stones += n; save(); renderHUD(); openShop(true); toast('💎 강화석 +' + n); };
   G.buyGemBox = () => {
     if (S.gold < GEMBOX_PRICE) return toast('골드가 부족해요. (' + fmt(GEMBOX_PRICE) + 'G 필요)');
@@ -7321,7 +7355,7 @@
   }
 
   /* --- 스킬 --- */
-  function openSkill() {
+  function openSkill(keepScroll) {
     const spent = SKILLS_DEF.reduce((a, sk) => a + (S.skills[sk.id] || 0), 0);
     let h = mHead('📚 궁수 스킬트리 (SP ' + S.sp + ')');
     h += '<div class="card"><div class="row"><strong>스킬 마스터</strong><span class="r4">' + spent + ' / 100 SP</span></div>' +
@@ -7338,14 +7372,14 @@
       if (locked) h += '<div class="sub" style="color:#f87171">' + lockTxt + '</div>';
       h += '</div><button class="btn" onclick="G.upSkill(\'' + sk.id + '\')"' + (locked || S.sp <= 0 || lv >= sk.max ? ' disabled' : '') + '>' + (lv >= sk.max ? 'MAX' : '배우기') + '</button></div></div>';
     });
-    openModal(h);
+    openModal(h, !!keepScroll);   // v2.3.3: 스킬을 배울 때만 창 스크롤 위치를 그대로 유지
   }
   G.openSkill = openSkill;
   G.upSkill = (id) => {
     const def = SKILLS_DEF.find(s => s.id === id);
     if (!def || S.sp <= 0 || (S.skills[id] || 0) >= def.max || S.promo < def.req || (def.rebReq || 0) > S.rebirth) return;
     S.sp--; S.skills[id] = (S.skills[id] || 0) + 1;
-    save(); renderHUD(); openSkill();
+    save(); renderHUD(); openSkill(true);
   };
 
   /* --- 가방 --- */
@@ -7870,7 +7904,7 @@
     let h = mHead('🎟️ 경험치 던전');
     h += '<div class="card"><div class="row"><strong>보유 입장권</strong><span class="r4">' + S.expTickets + '장</span></div>' +
       '<div class="sub">입장 시 1장을 사용합니다.</div></div>';
-    h += '<div class="card"><strong>규칙</strong><div class="sub">· 제한 시간 60초 · 최대 처치 500마리<br>· 던전 몹: HP 3,000,000 · 공격력 6,500 · 처치당 600,000 EXP<br>· 경험치 버프·탐욕 세트·영구 경험치 배율이 일반 사냥터와 똑같이 적용<br>· 최대 30마리 유지 · 약 0.1초마다 리젠</div></div>';
+    h += '<div class="card"><strong>규칙</strong><div class="sub">· 제한 시간 60초 · 최대 처치 500마리<br>· 50마리마다 몬스터 HP·공격력 +10% 상승 (1~10단계)<br>· 1단계 HP 3,000,000 · 공격력 6,500 → 10단계 HP 7,073,843 · 공격력 15,327<br>· 경험치는 전 단계 600,000 EXP 고정<br>· 경험치 버프·탐욕 세트·영구 경험치 배율이 일반 사냥터와 똑같이 적용<br>· 최대 30마리 유지 · 약 0.1초마다 리젠</div></div>';
     h += '<button class="btn purple" style="width:100%;padding:12px;font-size:13px" onclick="G.startDungeonNow()">🎟️ 입장 (1장 사용)</button>';
     h += '<button class="btn gray" style="width:100%;margin-top:6px" onclick="G.close()">닫기</button>';
     openModal(h);
