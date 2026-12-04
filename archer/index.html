@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v2.3.5 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v2.3.6 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -77,6 +77,7 @@
     pointer-events: none;
   }
   .qa-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; pointer-events: auto; width: 100%; }
+  .qa-row.qa5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .qa-row .mini-btn { min-width: 0; padding: 4px 2px; font-size: 9.5px; letter-spacing: -0.25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stage.battle .top-actions { top: 50px; }
   .mini-btn {
@@ -84,6 +85,21 @@
     border-radius: 7px; padding: 4px 6px; font-size: 10px; font-weight: 800; cursor: pointer;
   }
   .mini-btn.on { background: #16a34a; border-color: #22c55e; }
+  .mini-btn:disabled { opacity: 0.45; cursor: default; }
+  .mini-btn.sum { background: linear-gradient(135deg, #7f1d1d, #dc2626); border-color: #f87171; }
+  .mini-btn.sum.hot { box-shadow: 0 0 8px rgba(248,113,113,0.65); }
+  /* v2.3.6 세트 효과 요약 (2셋 / 4셋 / 5셋) */
+  .set-row { padding: 4px 0; border-top: 1px dashed #3f3f46; }
+  .set-row:first-child { border-top: none; }
+  .set-r1 { display: flex; align-items: center; gap: 4px; font-size: 10.5px; }
+  .set-r1 b { color: #93c5fd; }
+  .set-r1 i { font-style: normal; color: #a1a1aa; font-size: 9.5px; font-weight: 800; }
+  .set-r1 .stier:first-of-type { margin-left: auto; }
+  .set-r2 { font-size: 9.5px; color: #d4d4d8; margin-top: 2px; line-height: 1.35; }
+  .stier { padding: 0 4px; border-radius: 6px; border: 1px solid #3f3f46; font-size: 8.5px; font-weight: 800; color: #52525b; letter-spacing: -0.2px; }
+  .stier.on { border-color: #22c55e; background: #052e16; color: #86efac; }
+  .stier.full.on { border-color: #fbbf24; background: #422006; color: #fde047; }
+  .set-none { font-size: 9.5px; color: #a1a1aa; line-height: 1.4; }
   .mini-btn.rebirth-ready { background: linear-gradient(135deg, #9333ea, #ec4899); border-color: #f472b6; animation: pulse 1.2s infinite; }
   @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
 
@@ -420,7 +436,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v2.3.5</span>
+        <span class="ver-badge" id="uiVer">v2.3.6</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -472,16 +488,15 @@
         <button class="mini-btn" id="btnAuto">🤖 AUTO</button>
         <button class="mini-btn" id="btnStat">📊 스탯</button>
         <button class="mini-btn" id="btnEquip">🛡️ 장비</button>
-        <button class="mini-btn" id="btnUp">🔨 강화</button>
+        <button class="mini-btn sum" id="btnSummon" title="보스 소환석 1개로 지금 사냥터 보스를 바로 소환">👹 소환 (0)</button>
         <button class="mini-btn" id="btnBag">🎒 0/50</button>
         <button class="mini-btn" id="btnSave">💾 저장</button>
       </div>
-      <div class="qa-row">
+      <div class="qa-row qa5">
         <button class="mini-btn" id="btnSkill">📚 스킬</button>
         <button class="mini-btn" id="btnPet">🐾 펫</button>
         <button class="mini-btn" id="btnShop">🏪 상점</button>
         <button class="mini-btn" id="btnGem">💎 보석</button>
-        <button class="mini-btn" id="btnRank">🏆 랭킹</button>
         <button class="mini-btn" id="btnDex">📖 도감</button>
       </div>
       <div class="qa-row">
@@ -574,14 +589,15 @@
     { g: 'SSS', min: 1000000000, p: 1,    extra: 0.30 },
   ];
 
+  // v2.3.6: 5부위를 모두 같은 세트로 맞추면 5셋(풀셋) 효과까지 발동한다
   const SETS = {
-    wind:  { icon: '🌪️', name: '질풍', desc2: '공속 +12%, 이속 +10%', desc4: '치명타율 +14%, 회피 +8%' },
-    venom: { icon: '🐍', name: '맹독', desc2: '공격력 +15%', desc4: '치명타 피해 +55%' },
-    fury:  { icon: '🔥', name: '파괴', desc2: '공격력 +22%', desc4: '모든 스킬 데미지 +40%' },
-    guard: { icon: '🛡️', name: '수호', desc2: '방어력 +25%, 최대HP +18%', desc4: '받는 피해 -22%' },
-    judge: { icon: '⚖️', name: '심판', desc2: '공격력 +18%, 치명타율 +8%', desc4: '보스·레이드 피해 +45%, 스킬 쿨타임 -15%' },
-    blood: { icon: '🩸', name: '혈기', desc2: '최대HP +16%, 공격력 +14%', desc4: '가한 피해 3% 흡혈(타격당 최대HP 5% 상한), 방어력 +30%' },
-    greed: { icon: '💰', name: '탐욕', desc2: '경험치 +25%, 골드 +35%', desc4: '경험치 +40%, 골드 +50%, 장비 드랍률 +2%p' },
+    wind:  { icon: '🌪️', name: '질풍', desc2: '공속 +12%, 이속 +10%', desc4: '치명타율 +14%, 회피 +8%', desc5: '공격력 +20%, 치명타 피해 +35%' },
+    venom: { icon: '🐍', name: '맹독', desc2: '공격력 +15%', desc4: '치명타 피해 +55%', desc5: '공격력 +25%, 치명타율 +12%' },
+    fury:  { icon: '🔥', name: '파괴', desc2: '공격력 +22%', desc4: '모든 스킬 데미지 +40%', desc5: '공격력 +30%, 보스·레이드 피해 +35%' },
+    guard: { icon: '🛡️', name: '수호', desc2: '방어력 +25%, 최대HP +18%', desc4: '받는 피해 -22%', desc5: '최대HP +30%, 방어력 +40%, 초당 최대HP 2% 재생' },
+    judge: { icon: '⚖️', name: '심판', desc2: '공격력 +18%, 치명타율 +8%', desc4: '보스·레이드 피해 +45%, 스킬 쿨타임 -15%', desc5: '공격력 +28%, 치명타 피해 +45%, 스킬 피해 +25%' },
+    blood: { icon: '🩸', name: '혈기', desc2: '최대HP +16%, 공격력 +14%', desc4: '가한 피해 3% 흡혈(타격당 최대HP 5% 상한), 방어력 +30%', desc5: '공격력 +25%, 흡혈 +2%(총 5%), 최대HP +25%' },
+    greed: { icon: '💰', name: '탐욕', desc2: '경험치 +25%, 골드 +35%', desc4: '경험치 +40%, 골드 +50%, 장비 드랍률 +2%p', desc5: '경험치 +50%, 골드 +65%, 장비 드랍률 +4%p' },
   };
   const SET_KEYS = Object.keys(SETS);
 
@@ -608,6 +624,23 @@
   ];
   const PROMO_REQ = [20, 40, 60, 80];
   const PROMO_SKILL = ['관통 사격', '연사', '폭풍 화살', '신궁의 각성'];
+  // v2.3.6: 승급 시험관 — 단계별 고정 기본 스펙(0환생 기준) · 여기에 환생 수 비례 배율만 곱한다
+  //   (내 장비·스탯을 키우면 그만큼 쉽게 잡히도록, 내 스펙에 따라 강해지던 v2.3.5 이전 공식을 폐기)
+  const TRIAL_BASE = [
+    { hp: 18000,  atk: 80 },    // 1차 시험관 → 헌터 Lv.20
+    { hp: 80000,  atk: 290 },   // 2차 → 윈드워커 Lv.40
+    { hp: 250000, atk: 900 },   // 3차 → 아케인아처 Lv.60
+    { hp: 650000, atk: 2600 },  // 4차 → 신궁 Lv.80
+  ];
+  const TRIAL_REB_HP = 0.4;     // 환생 1회당 시험관 HP +40%
+  const TRIAL_REB_ATK = 0.2;    // 환생 1회당 시험관 공격력 +20%
+  function trialBossStats(p) {
+    const b = TRIAL_BASE[clamp(p, 0, TRIAL_BASE.length - 1)];
+    return {
+      hp: Math.round(b.hp * (1 + S.rebirth * TRIAL_REB_HP)),
+      atk: Math.round(b.atk * (1 + S.rebirth * TRIAL_REB_ATK)),
+    };
+  }
 
   // 사냥터 난이도 5단계 (노멀 / 하드 / 나이트메어 / 헬 / 인페르노) — 상위 난이도는 직전 난이도 보스 처치로 해금
   const ZONE_DIFFS = [
@@ -624,7 +657,7 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v2.3.5';
+  const VER_TEXT = 'v2.3.6';
   // 영구 파밍 3종 한도 (pt)
   const PERM_EXP_MAX = 2000;      // 경험치 +0.1%/pt → 최대 +200%
   const PERM_MOBCAP_MAX = 300;    // 20pt당 +1마리 → 최대 +15마리
@@ -885,6 +918,19 @@
   function setChip(it) {
     return '<span class="set-chip" onclick="event.stopPropagation();G.showSetInfo(\'' + it.set + '\')">' + SETS[it.set].name + '세트</span>';
   }
+  // 세트 효과 요약 — 2셋 / 4셋 / 5셋(풀셋) 활성 여부를 장비창·가방에서 한눈에
+  function setTierChips(cnt) {
+    return [2, 4, 5].map(n => '<span class="stier' + (cnt >= n ? ' on' : '') + (n === 5 ? ' full' : '') + '">' + n + '셋</span>').join('');
+  }
+  function setSummaryHtml(setCnt) {
+    const rows = SET_KEYS.filter(k => (setCnt[k] || 0) >= 2).map(k => {
+      const s = SETS[k], c = setCnt[k];
+      return '<div class="set-row"><div class="set-r1"><b>' + s.icon + ' ' + s.name + '</b><i>' + c + '/5</i>' + setTierChips(c) + '</div>' +
+        '<div class="set-r2">' + (c >= 5 ? s.desc5 : (c >= 4 ? s.desc4 : s.desc2)) + '</div></div>';
+    });
+    if (!rows.length) return '<div class="set-none">5부위를 같은 세트로 맞추면 <b>2셋 · 4셋 · 5셋(풀셋)</b> 효과가 켜져요</div>';
+    return rows.join('');
+  }
   function showSetInfo(key) {
     const s = SETS[key];
     if (!s) return;
@@ -899,10 +945,11 @@
     }
     el.innerHTML = '<div class="set-pop" onclick="event.stopPropagation()">' +
       '<div class="row"><div class="m-title" style="font-size:14px">' + (s.icon ? s.icon + ' ' : '') + s.name + ' 세트</div><button class="x-btn" onclick="G.hideSetInfo()">닫기</button></div>' +
-      '<div class="sub" style="margin-top:6px">현재 <strong>' + cnt + '개</strong> 착용' + (cnt >= 4 ? ' · 4세트 발동!' : (cnt >= 2 ? ' · 2세트 발동 중' : '')) + '</div>' +
+      '<div class="sub" style="margin-top:6px">현재 <strong>' + cnt + '개</strong> 착용 · ' + setTierChips(cnt) + '</div>' +
       '<div class="card" style="margin-top:9px' + (cnt >= 2 ? ';border-color:#22c55e' : ';opacity:.65') + '"><strong>2세트</strong><div class="sub">' + s.desc2 + '</div></div>' +
       '<div class="card"' + (cnt >= 4 ? ' style="border-color:#22c55e"' : ' style="opacity:.65"') + '><strong>4세트</strong><div class="sub">' + s.desc4 + '</div></div>' +
-      '<div class="tiny">2개 착용 시 2세트, 4개 착용 시 4세트 효과가 켜집니다. (최대 5부위)</div>' +
+      '<div class="card"' + (cnt >= 5 ? ' style="border-color:#fbbf24"' : ' style="opacity:.65"') + '><strong>5세트 (풀셋)</strong><div class="sub">' + s.desc5 + '</div></div>' +
+      '<div class="tiny">2개 2세트 · 4개 4세트 · 5부위 전부 5세트(풀셋)까지 누적 발동합니다. (최대 5부위)</div>' +
       '</div>';
     el.classList.add('on');
   }
@@ -1025,16 +1072,14 @@
       const sdef = SETS[k], b = cnt.before[k] || 0, a = cnt.after[k] || 0;
       if (a === b && b < 2) return;
       const parts = [];
-      if (a >= 2 || b >= 2) {
-        if (b < 2) parts.push(['on', '2세트 새로 활성화 · ' + sdef.desc2]);
-        else if (a < 2) parts.push(['off', '2세트 해제 · ' + sdef.desc2]);
-        else parts.push(['keep', '2세트 유지 · ' + sdef.desc2]);
-      }
-      if (a >= 4 || b >= 4) {
-        if (b < 4) parts.push(['on', '4세트 새로 활성화 · ' + sdef.desc4]);
-        else if (a < 4) parts.push(['off', '4세트 해제 · ' + sdef.desc4]);
-        else parts.push(['keep', '4세트 유지 · ' + sdef.desc4]);
-      }
+      [[2, sdef.desc2], [4, sdef.desc4], [5, sdef.desc5]].forEach(tier => {
+        const n = tier[0], d = tier[1];
+        if (!(a >= n || b >= n)) return;
+        const lbl = n + '세트' + (n === 5 ? '(풀셋)' : '');
+        if (b < n) parts.push(['on', lbl + ' 새로 활성화 · ' + d]);
+        else if (a < n) parts.push(['off', lbl + ' 해제 · ' + d]);
+        else parts.push(['keep', lbl + ' 유지 · ' + d]);
+      });
       if (!parts.length) return;
       if (parts.some(p => p[0] !== 'keep')) changed++;
       rows += '<div class="cmp-set-row">' + sdef.icon + ' <b>' + sdef.name + '</b> <span style="color:#71717a">' + b + '→' + a + '개</span>' +
@@ -1406,7 +1451,8 @@
     let dropBonus = 0;      // 💰 탐욕 4세트 장비 드랍률 +2%p
     let bossDmg = 1 + permBossPct() / 100 + (S.skills.insight || 0) * 0.03;   // 👹 보스·던전 추가 피해
     let cdMult = 1;         // ⚖️ 심판 4세트 · 영구 쿨감 · 신궁의 영역
-    let lifesteal = 0;      // 🩸 혈기 4세트 흡혈
+    let lifesteal = 0;      // 🩸 혈기 4세트 흡혈 (5셋은 +2% 추가)
+    let hpRegen = 0;        // 🛡️ 수호 5세트: 초당 최대HP 재생 비율
     let gemAtkPct = 0, gemHpPct = 0;   // v2.2: 루비·사파이어는 % 증가
 
     const setCnt = {};
@@ -1428,20 +1474,28 @@
       });
     });
 
+    // v2.3.6: 2셋 → 4셋 → 5셋(풀셋) 순으로 누적 적용
     if (setCnt.wind >= 2) { aspd += 0.12; moveSpd *= 1.1; }
     if (setCnt.wind >= 4) { crit += 14; dodge = Math.min(65, dodge + 8); }
+    if (setCnt.wind >= 5) { atk = Math.round(atk * 1.20); critDmg += 0.35; }
     if (setCnt.venom >= 2) atk = Math.round(atk * 1.15);
     if (setCnt.venom >= 4) critDmg += 0.55;
+    if (setCnt.venom >= 5) { atk = Math.round(atk * 1.25); crit += 12; }
     if (setCnt.fury >= 2) atk = Math.round(atk * 1.22);
     if (setCnt.fury >= 4) skillBonus += 0.40;
+    if (setCnt.fury >= 5) { atk = Math.round(atk * 1.30); bossDmg += 0.35; }
     if (setCnt.guard >= 2) { def = Math.round(def * 1.25); maxHp = Math.round(maxHp * 1.18); }
     if (setCnt.guard >= 4) dmgRed += 0.22;
+    if (setCnt.guard >= 5) { def = Math.round(def * 1.40); maxHp = Math.round(maxHp * 1.30); hpRegen += 0.02; }
     if (setCnt.judge >= 2) { atk = Math.round(atk * 1.18); crit += 8; }
     if (setCnt.judge >= 4) { bossDmg += 0.45; cdMult *= 0.85; }
+    if (setCnt.judge >= 5) { atk = Math.round(atk * 1.28); critDmg += 0.45; skillBonus += 0.25; }
     if (setCnt.blood >= 2) { maxHp = Math.round(maxHp * 1.16); atk = Math.round(atk * 1.14); }
     if (setCnt.blood >= 4) { def = Math.round(def * 1.30); lifesteal = 0.03; }
+    if (setCnt.blood >= 5) { atk = Math.round(atk * 1.25); maxHp = Math.round(maxHp * 1.25); lifesteal += 0.02; }
     if (setCnt.greed >= 2) expMult = 1.25;
     if (setCnt.greed >= 4) expMult = 1.40;
+    if (setCnt.greed >= 5) expMult = 1.50;
 
     const dexEq = Object.keys(S.dexEquip).length;
     const dexBoss = Object.keys(S.dexBoss).length;
@@ -1458,9 +1512,9 @@
     const arrowPct = Math.min(100, S.skills.double * 11 + (S.skills.instinct || 0) * 2 + permArrowPct());
 
     let goldMult = 1;
-    if (setCnt.greed >= 4) goldMult += 0.50;
+    if (setCnt.greed >= 5) { goldMult += 0.65; dropBonus = 0.04; }
+    else if (setCnt.greed >= 4) { goldMult += 0.50; dropBonus = 0.02; }
     else if (setCnt.greed >= 2) goldMult += 0.35;
-    if (setCnt.greed >= 4) dropBonus = 0.02;
     let petLv = 0, petDef = null;
     if (S.activePet) {
       petDef = PETS_DEF.find(p => p.id === S.activePet) || null;
@@ -1472,7 +1526,7 @@
       atk: atk, def: def, maxHp: maxHp, crit: Math.min(90, crit), critDmg: critDmg,
       aspd: aspd, moveSpd: moveSpd, skillBonus: skillBonus, dodge: dodge, dmgRed: dmgRed,
       setCnt: setCnt, goldMult: goldMult, job: job, petLv: petLv, petDef: petDef,
-      expMult: expMult, dropBonus: dropBonus, bossDmg: bossDmg, cdMult: cdMult, lifesteal: lifesteal,
+      expMult: expMult, dropBonus: dropBonus, bossDmg: bossDmg, cdMult: cdMult, lifesteal: lifesteal, hpRegen: hpRegen,
       permExpPct: permExp, arrowPct: arrowPct, finalDmg: finalDmg,
     };
   }
@@ -5745,9 +5799,11 @@
     const st = calcStats();
     let hp, atk, name, emoji, r = 28, sub = '';
     if (battle.kind === 'trial') {
+      // v2.3.6: 내 스펙(atk·maxHp) 비례 폐지 — 단계별 고정 기본 스펙 × 환생 수 배율
       const p = battle.stage;
-      hp = Math.round(st.atk * (150 + p * 90) * Math.min(3.0, 1 + S.rebirth * 0.35));   // 환생 배율 최대 ×3.0
-      atk = Math.round(st.maxHp * (0.10 + p * 0.025) * (1 + S.rebirth * 0.05));
+      const tb = trialBossStats(p);
+      hp = tb.hp;
+      atk = tb.atk;
       name = '승급 시험관 · ' + JOBS[p + 1].name;
       emoji = '⚔️';
       r = 26;
@@ -6481,6 +6537,7 @@
     const st = calcStats();
     if (player.hp > st.maxHp) player.hp = st.maxHp;
     drawBg(dungeon.on ? 'dungeon' : (battle.kind ? 'battle' : 'hunt'));
+    tickHpRegen(st);
 
     if (player.cdAtk > 0) player.cdAtk--;
     if (player.cdMulti > 0) player.cdMulti--;
@@ -6657,6 +6714,12 @@
     const el = $('expLeft');
     if (el) el.textContent = expLeftTxt();
   }
+  // 🛡️ 수호 5셋(풀셋): 초당 최대HP 2% 재생 (사냥·던전·보스전·레이드 공통)
+  function tickHpRegen(st) {
+    if (!(st.hpRegen > 0) || player.hp <= 0 || player.hp >= st.maxHp) return;
+    player.hp = Math.min(st.maxHp, player.hp + st.maxHp * st.hpRegen / 60);
+    if (frame % 6 === 0) refreshHpBar(st);
+  }
   function refreshHpBar(st) {
     if (!st) st = calcStats();
     $('hpBar').style.width = clamp(player.hp / st.maxHp * 100, 0, 100) + '%';
@@ -6696,6 +6759,12 @@
     $('uiPot').textContent = '🧪 ' + S.potions;
     const tEl = $('uiTicket');
     if (tEl) tEl.textContent = '🎟️ ' + S.expTickets;
+    const sBtn = $('btnSummon');
+    if (sBtn) {
+      sBtn.textContent = '👹 소환 (' + S.summons + ')';
+      sBtn.disabled = S.summons <= 0;
+      sBtn.classList.toggle('hot', S.summons > 0 && !battle.kind && !dungeon.on && !raid.on);
+    }
     const dRow = $('dungeonRow'), dBtn = $('btnDungeon');
     if (dRow) dRow.style.display = S.expTickets > 0 ? 'grid' : 'none';
     if (dBtn) dBtn.textContent = '🎟️ 경치던전 (' + S.expTickets + ')';
@@ -6836,7 +6905,13 @@
     if (u < 15) return 60 - (u - 10) * 4;
     return Math.max(4, 35 - (u - 15) * 7);
   }
-  function upBreak(it) { return it.up >= 15 ? Math.min(40, (it.up - 14) * 7) : 0; }
+  function upBreak(it) { return (it.up >= 15 && it.up < UP_MAX) ? Math.min(40, (it.up - 14) * 7) : 0; }
+  // v2.3.6: 파괴를 막을 때 필요한 방지권 — 목표 강화 단계별 1~5장 (+15→+16 1장 … +19→+20 5장)
+  function upProtectNeed(it) { return it.up >= 15 ? Math.min(5, it.up - 14) : 0; }
+  function upProtectNeedTxt(it) {
+    const n = upProtectNeed(it);
+    return n > 0 && it.up < UP_MAX ? ' · 🛡️' + n + '장' : '';
+  }
 
   function sellPrice(it) {
     let p = 50 * Math.pow(it.rarity + 1, 1.9) * Math.pow(it.tier, 1.35);
@@ -7102,14 +7177,13 @@
     if (tab) equipTab = tab;
     const st = calcStats();
     if (equipTab === 'gem') return openGemSynth();
-    let setInfo = SET_KEYS.map(k => (st.setCnt[k] >= 2 ? SETS[k].icon + ' ' + SETS[k].name + '(' + st.setCnt[k] + '): ' + (st.setCnt[k] >= 4 ? SETS[k].desc4 : SETS[k].desc2) : '')).filter(Boolean).join(' · ');
-    if (!setInfo) setInfo = '활성화된 세트 효과 없음';
+    const setInfo = setSummaryHtml(st.setCnt);
     let h = mHead('🛡️ 장비창 & 소켓');
     h += presetStrip('equip');
     h += rarityDotBarHtml();
     h += '<div id="bagRes" class="bag-res" style="display:none"></div>';
     h += '<div class="tabs"><div class="tab active" onclick="G.openEquip(\'equip\')">착용 장비</div><div class="tab" onclick="G.openEquip(\'gem\')">보석 합성</div></div>';
-    h += '<div class="card"><div style="font-size:11px;font-weight:800;color:#60a5fa">' + setInfo + '</div>' +
+    h += '<div class="card"><div style="font-size:11px;font-weight:800;color:#60a5fa">🔮 세트 효과</div>' + setInfo +
       '<div class="tiny" style="margin-top:3px">🛡️ ' + PRESET_NAMES[S.activePreset] + ' 프리셋 적용 중 · 가방에서 장착하면 이 프리셋에 들어갑니다</div></div>';
     SLOTS.forEach(sl => {
       const it = S.equip[sl];
@@ -7125,7 +7199,7 @@
       h += itemStatsHtml(it);
       h += '<div>' + gems + '</div>';
       const upCostV = upCost(it), upStnV = upStones(it), upRateV = upRate(it), upBrV = upBreak(it);
-      h += '<div class="tiny" style="margin-top:4px">🔨 1회 ' + fmt(upCostV) + 'G + 💎' + upStnV + ' · 성공 ' + upRateV + '%' + (upBrV ? ' · <span style="color:#f87171">파괴 ' + upBrV + '%</span>' : '') + '</div>';
+      h += '<div class="tiny" style="margin-top:4px">🔨 1회 ' + fmt(upCostV) + 'G + 💎' + upStnV + ' · 성공 ' + upRateV + '%' + (upBrV ? ' · <span style="color:#f87171">파괴 ' + upBrV + '%</span>' + upProtectNeedTxt(it) : '') + '</div>';
       h += '</div>';
       const canUpV = it.up < UP_MAX && S.gold >= upCostV && S.stones >= upStnV;
       h += '<div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto">' +
@@ -7171,11 +7245,11 @@
       openEquip('equip', true);
       return bagResult('재료가 부족해요 · 필요 ' + fmt(cost) + 'G + 💎' + fmt(stn) + '개 (보유 ' + fmt(S.gold) + 'G + 💎' + fmt(S.stones) + '개)', 'warn');
     }
-    const name = it.name, before = it.up, gemN = (it.gems || []).length;
+    const name = it.name, before = it.up, gemN = (it.gems || []).length, needP = upProtectNeed(it);
     const res = tryUpgrade(it);
     let msg = '';
     if (res === 'success') msg = '✨ ' + name + ' +' + before + ' → +' + it.up + '강 성공! (' + fmt(cost) + 'G · 💎' + stn + ' 소모)';
-    else if (res === 'protected') msg = '🛡️ 파괴 방지권 발동! ' + name + ' +' + before + '강 유지 (남은 방지권 ' + S.protects + '장)';
+    else if (res === 'protected') msg = '🛡️ 파괴 방지권 ' + needP + '장 소모! ' + name + ' +' + before + '강 유지 (남은 ' + S.protects + '장)';
     else if (res === 'destroyed') msg = '💥 ' + name + ' 파괴! 같은 부위 기본 장비(+0)로 초기화' + (gemN ? ' · 박힌 보석 ' + gemN + '개는 인벤토리로 돌아왔어요' : '');
     else msg = '😢 강화 실패 — ' + name + ' +' + before + '강 유지 (' + fmt(cost) + 'G · 💎' + stn + ' 소모)';
     if (res === 'destroyed') S.equip[sl] = makeItem(sl, 0, 1, it.set, 100);
@@ -7321,7 +7395,7 @@
   G.toggleProt = () => { useProtect = !useProtect; openUp(); };
   function openUp() {
     let h = mHead('🔨 장비 강화 (+20강)');
-    h += '<div class="card"><div class="row"><div><strong>🛡️ 파괴 방지권</strong><div class="sub">보유 ' + S.protects + '장 · +16강 이상 실패 시 장비 파괴를 1회 막아요</div></div><button class="btn ' + (useProtect ? 'green' : 'gray') + '" onclick="G.toggleProt()">' + (useProtect ? '사용 ON' : '사용 OFF') + '</button></div></div>';
+    h += '<div class="card"><div class="row"><div><strong>🛡️ 파괴 방지권</strong><div class="sub">보유 ' + S.protects + '장 · 파괴 확률에 걸릴 때만 강화 단계별 1~5장 소모</div></div><button class="btn ' + (useProtect ? 'green' : 'gray') + '" onclick="G.toggleProt()">' + (useProtect ? '사용 ON' : '사용 OFF') + '</button></div></div>';
     SLOTS.forEach(sl => {
       const it = S.equip[sl];
       if (!it) {
@@ -7329,7 +7403,9 @@
         return;
       }
       const cost = upCost(it), stn = upStones(it), rate = upRate(it), br = upBreak(it);
-      const brTxt = br ? ' · <span style="color:#f87171">실패시 파괴 ' + br + '%</span>' : '';
+      const needP = upProtectNeed(it);
+      const brTxt = br ? ' · <span style="color:#f87171">실패시 파괴 ' + br + '%</span>' + upProtectNeedTxt(it) +
+        (useProtect && S.protects < needP ? ' <span style="color:#fbbf24">(부족! 파괴)</span>' : '') : '';
       h += '<div class="card"><div class="row"><div><span class="' + rarityCls(it.rarity) + '">' + SLOT_ICON[sl] + ' ' + it.name + '</span>' + tierBadge(it) + ' <strong>+' + it.up + '</strong>';
       const nextIt = it.up >= UP_MAX ? null : Object.assign({}, it, { up: it.up + 1 });
       h += '<div class="sub">' + itemStatsDeltaText(it, nextIt) + (it.up >= UP_MAX ? ' · 최대 강화 완료' : '') + '</div>';
@@ -7353,9 +7429,11 @@
       return 'success';
     }
     if (br > 0 && Math.random() * 100 < br) {
-      if (useProtect && S.protects > 0) {
-        S.protects--;
-        toast('🛡️ 파괴 방지권이 ' + it.name + '을(를) 지켜냈어요!');
+      // v2.3.6: 강화 단계가 높을수록 방지권을 더 쓴다 (부족하면 막지 못하고 파괴)
+      const needP = upProtectNeed(it);
+      if (useProtect && needP > 0 && S.protects >= needP) {
+        S.protects -= needP;
+        toast('🛡️ 파괴 방지권 ' + needP + '장을 써서 ' + it.name + '을(를) 지켜냈어요! (남은 ' + S.protects + '장)');
         return 'protected';
       }
       (it.gems || []).forEach(g => addGem(g.type, g.tier, 1));
@@ -7404,11 +7482,11 @@
       openBag(true);
       return bagResult('재료가 부족해요 · 필요 ' + fmt(cost) + 'G + 💎' + fmt(stn) + '개 (보유 ' + fmt(S.gold) + 'G + 💎' + fmt(S.stones) + '개)', 'warn');
     }
-    const name = it.name, before = it.up, gemN = (it.gems || []).length;
+    const name = it.name, before = it.up, gemN = (it.gems || []).length, needP = upProtectNeed(it);
     const res = tryUpgrade(it);
     let msg = '';
     if (res === 'success') msg = '✨ ' + name + ' +' + before + ' → +' + it.up + '강 성공! (' + fmt(cost) + 'G · 💎' + stn + ' 소모)';
-    else if (res === 'protected') msg = '🛡️ 파괴 방지권 발동! ' + name + ' +' + before + '강 유지 (남은 방지권 ' + S.protects + '장)';
+    else if (res === 'protected') msg = '🛡️ 파괴 방지권 ' + needP + '장 소모! ' + name + ' +' + before + '강 유지 (남은 ' + S.protects + '장)';
     else if (res === 'destroyed') msg = '💥 ' + name + ' 파괴! 같은 부위 기본 장비(+0)로 초기화' + (gemN ? ' · 박힌 보석 ' + gemN + '개는 인벤토리로 돌아왔어요' : '');
     else msg = '😢 강화 실패 — ' + name + ' +' + before + '강 유지 (' + fmt(cost) + 'G · 💎' + stn + ' 소모)';
     if (res === 'destroyed') {
@@ -7427,10 +7505,10 @@
     let h = mHead('🔨 가방 장비 강화');
     h += '<div class="' + itemCardCls(it) + '"><div class="row"><div style="flex:1">' + itemTag(it) + ' <strong>+' + it.up + '</strong>';
     h += '<div class="sub">' + itemStatsDeltaText(it, nextIt) + (it.up >= UP_MAX ? ' · 최대 강화 완료' : '') + '</div>';
-    h += '<div class="sub">성공 ' + rate + '%' + (br ? ' · <span style="color:#f87171">실패 시 파괴 ' + br + '%</span>' : '') + '</div>';
+    h += '<div class="sub">성공 ' + rate + '%' + (br ? ' · <span style="color:#f87171">실패 시 파괴 ' + br + '%</span>' + upProtectNeedTxt(it) : '') + '</div>';
     h += '<div class="tiny">강화 비용 ' + fmt(cost) + 'G + 💎' + stn + ' · 보유 ' + fmt(S.gold) + 'G / 💎' + fmt(S.stones) + '</div>';
     h += '</div></div></div>';
-    h += '<div class="card"><div class="row"><div><strong>🛡️ 파괴 방지권</strong><div class="sub">보유 ' + S.protects + '장 · +16강 이상 실패 시 장비 파괴를 1회 막아요</div></div><button class="btn ' + (useProtect ? 'green' : 'gray') + '" onclick="G.toggleProtBag(' + idx + ')">' + (useProtect ? '사용 ON' : '사용 OFF') + '</button></div></div>';
+    h += '<div class="card"><div class="row"><div><strong>🛡️ 파괴 방지권</strong><div class="sub">보유 ' + S.protects + '장 · 파괴 확률에 걸릴 때만 강화 단계별 1~5장 소모</div></div><button class="btn ' + (useProtect ? 'green' : 'gray') + '" onclick="G.toggleProtBag(' + idx + ')">' + (useProtect ? '사용 ON' : '사용 OFF') + '</button></div></div>';
     h += '<button class="btn amber" style="width:100%;padding:12px;font-size:13px" onclick="G.upBagItem(' + idx + ')"' + (it.up >= UP_MAX || S.gold < cost || S.stones < stn ? ' disabled' : '') + '>' + (it.up >= UP_MAX ? '최대 강화 완료' : '🔨 강화하기 (' + fmt(cost) + 'G · 💎' + stn + ')') + '</button>';
     h += '<div class="stat-btns"><button class="btn green" onclick="G.equipBag(' + idx + ')">장착</button>' +
       '<button class="btn amber" onclick="G.sellItem(' + idx + ')">판매</button>' +
@@ -7582,7 +7660,7 @@
   G.toggleProtBagList = () => {
     useProtect = !useProtect;
     openBag(true);
-    bagResult(useProtect ? '🛡️ 파괴 방지권 사용 ON · +16강 이상 실패 시 1회 막아요' : '🛡️ 파괴 방지권 사용 OFF', 'warn');
+    bagResult(useProtect ? '🛡️ 파괴 방지권 사용 ON · 파괴 확률에 걸리면 단계별 1~5장 소모' : '🛡️ 파괴 방지권 사용 OFF', 'warn');
   };
   // 강화 결과 배너 — 모달(z-index 50)보다 위에 떠서 가방 목록 어디를 보고 있어도 바로 보인다
   let bagResultTimer = 0;
@@ -7604,6 +7682,7 @@
       '<button class="mini-btn' + (useProtect ? ' on' : '') + '" style="flex:0 0 auto" onclick="G.toggleProtBagList()">🛡️ 방지권 ' + (useProtect ? 'ON' : 'OFF') + '</button></div>';
     h += '<div id="bagRes" class="bag-res"></div>';
     h += rarityDotBarHtml();
+    h += '<div class="card" style="padding:6px 9px"><div style="font-size:10.5px;font-weight:800;color:#60a5fa">🔮 장착 중 세트 효과</div>' + setSummaryHtml(calcStats().setCnt) + '</div>';
     h += '<div class="bagtabs">' + bagTabChip('all') + SLOTS.map(bagTabChip).join('') + '</div>';
     h += presetStrip('bag');
     const lootMode = S.autoLootMode === 'sell' ? 'sell' : (S.autoLootMode === 'dismantle' ? 'dismantle' : 'none');
@@ -7888,7 +7967,8 @@
     const cur = JOBS[S.promo];
     let h = mHead('🎖️ 승급 시험');
     h += '<div class="card"><div class="row"><strong>현재: ' + cur.icon + ' ' + cur.name + '</strong><span class="sub">승급 ' + S.promo + '/4</span></div>';
-    h += '<div class="sub">Lv.20·40·60·80에 1:1 승급 시험 보스와 싸웁니다. 환생 횟수가 높을수록 보스도 조금씩 강해집니다.</div></div>';
+    h += '<div class="sub">Lv.20·40·60·80에 1:1 승급 시험관과 싸웁니다. 시험관은 <b>단계별 고정 기본 스펙</b>에 <b>환생 수</b>만큼만 강해져요 — 장비·스탯을 키우면 그만큼 쉽게 잡습니다.</div>';
+    h += '<div class="tiny" style="color:#fca5a5;margin-top:3px">현재 환생 ' + S.rebirth + '회 · HP ×' + (1 + S.rebirth * TRIAL_REB_HP).toFixed(2) + ' · ATK ×' + (1 + S.rebirth * TRIAL_REB_ATK).toFixed(2) + '</div></div>';
     JOBS.forEach((j, i) => {
       if (i === 0) return;
       const done = S.promo >= i;
@@ -7896,7 +7976,9 @@
       let state = done ? '<span class="r1">완료</span>' : (can ? '<span class="r4">도전 가능</span>' : '<span class="tiny">🔒 미개방</span>');
       h += '<div class="card' + (done ? ' dim' : '') + '"><div class="row"><div><strong>' + j.icon + ' ' + j.name + '</strong> <span class="tiny">Lv.' + j.lv + '</span> ' + state;
       h += '<div class="sub">공격력 +' + Math.round(j.atkPct * 100) + '% · 치명 +' + j.crit + '% · 공속 +' + Math.round(j.aspd * 100) + '% · 스킬피해 +' + Math.round(j.skillPct * 100) + '%</div>';
-      h += '<div class="sub" style="color:#fbbf24">🔓 ' + PROMO_SKILL[i - 1] + ' 해금</div></div>';
+      h += '<div class="sub" style="color:#fbbf24">🔓 ' + PROMO_SKILL[i - 1] + ' 해금</div>';
+      const tbi = trialBossStats(i - 1);
+      h += '<div class="tiny" style="margin-top:2px">👹 시험관 HP ' + fmt(tbi.hp) + ' · 공격 ' + fmt(tbi.atk) + '</div></div>';
       if (!done) h += '<button class="btn ' + (can ? 'purple' : 'gray') + '" onclick="G.doTrial()"' + (can ? '' : ' disabled') + '>도전</button>';
       h += '</div></div>';
     });
@@ -8347,6 +8429,7 @@
     const st = calcStats();
     const boss = raid.boss;
     drawBg('raid');
+    tickHpRegen(st);
 
     // 보스
     const pulse = 1 + Math.sin(frame * 0.07) * 0.02;
@@ -8516,9 +8599,8 @@
   $('btnAuto').onclick = () => { S.auto = !S.auto; if (S.auto) resetAutoMotion(); save(); renderHUD(); toast(S.auto ? '🤖 자동 사냥 ON' : '자동 사냥 OFF'); };
   $('btnStat').onclick = openStat;
   $('btnEquip').onclick = () => openEquip('equip');
-  $('btnUp').onclick = openUp;
+  $('btnSummon').onclick = () => G.doSummon();
   $('btnBag').onclick = openBag;
-  $('btnRank').onclick = openRank;
   $('btnSkill').onclick = () => G.openSkill();
   $('btnPet').onclick = () => G.openPet();
   $('btnShop').onclick = () => G.openShop();
