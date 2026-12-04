@@ -46,7 +46,7 @@ main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 62px) 14px calc(
 #tabbar{position:fixed;bottom:0;left:0;right:0;z-index:45;background:rgba(255,255,255,.96);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
   padding-bottom:var(--safe-b);}
-.tabs{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:62px;}
+.tabs{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:62px;}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--faint);font-size:11px;font-weight:600;}
 .tab .ti{display:grid;place-items:center;width:24px;height:22px;}
 .tab .ti svg{width:22px;height:22px;display:block;}
@@ -244,6 +244,59 @@ body.has-audio main{padding-bottom:calc(var(--safe-b) + 168px);}
   background:rgba(25,25,25,.9);color:#fff;font-size:13px;padding:9px 16px;border-radius:99px;opacity:0;
   transition:opacity .2s,transform .2s;z-index:120;pointer-events:none;max-width:80vw;text-align:center;}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ---------- service hours ---------- */
+.svsum{padding:16px 16px 15px;}
+.svsum .k{font-size:12.5px;font-weight:700;color:var(--muted);}
+.svsum .big{font-size:27px;font-weight:800;color:var(--accent);letter-spacing:-.8px;margin-top:5px;
+  font-variant-numeric:tabular-nums;line-height:1.15;}
+.svsum .sub{margin-top:7px;font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;}
+.svsum .sub b{font-weight:800;color:var(--ink);}
+.svsum.mini{padding:13px 16px;display:flex;align-items:center;gap:12px;}
+.svsum.mini .k{font-size:12.5px;font-weight:700;color:var(--muted);}
+.svsum.mini .sub{margin-top:3px;font-size:11.5px;color:var(--faint);}
+.svsum.mini .big{margin:0 0 0 auto;font-size:21px;letter-spacing:-.5px;}
+.svcal{padding:12px 10px 10px;margin-top:12px;}
+.svdow{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:6px;text-align:center;
+  font-size:11px;font-weight:800;color:var(--faint);}
+.svdow span:nth-child(1){color:#C2413A;}
+.svdow span:nth-child(7){color:#2F5FB3;}
+.svgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.svcell{position:relative;height:52px;border-radius:10px;display:flex;flex-direction:column;
+  align-items:center;padding:7px 1px 0;gap:3px;background:transparent;}
+.svcell.blank{visibility:hidden;}
+.svcell:active{background:#F0EDE4;}
+.svcell .d{font-size:13px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink);}
+.svcell.sun .d{color:#C2413A;}
+.svcell.sat .d{color:#2F5FB3;}
+.svcell .s{font-size:9px;font-weight:800;line-height:12px;padding:0 4px;border-radius:5px;
+  background:var(--accent);color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.svcell.has .s{box-shadow:0 1px 3px rgba(31,111,92,.18);}
+.svcell.today{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent);}
+.svcell.today .d{color:var(--accent);font-weight:800;}
+.svfoot{margin:10px 4px 2px;font-size:11.5px;color:var(--faint);text-align:center;}
+/* service entry sheet */
+.svbig{text-align:center;font-size:30px;font-weight:800;letter-spacing:-.8px;color:var(--accent);
+  padding:6px 0 14px;font-variant-numeric:tabular-nums;}
+.svstep{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);
+  border-radius:14px;padding:9px 12px;margin-bottom:8px;}
+.svstep .lab{flex:1;font-size:13.5px;font-weight:700;color:var(--muted);}
+.svstep .val{font-size:17px;font-weight:800;min-width:56px;text-align:center;font-variant-numeric:tabular-nums;}
+.svstep .val small{font-size:12px;font-weight:700;color:var(--muted);margin-left:2px;}
+.svstep .rb{width:36px;height:36px;border-radius:11px;background:#EFECE3;display:grid;place-items:center;
+  font-size:18px;font-weight:700;color:var(--ink);}
+.svstep .rb:active{background:#E2DDCE;}
+.svquick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;}
+.svquick button{font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:99px;background:#fff;
+  border:1px solid var(--line);color:var(--ink);}
+.svquick button.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.svmemolab{margin:16px 2px 6px;font-size:12px;font-weight:700;color:var(--muted);}
+.svmemoin{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+  font:inherit;font-size:14px;color:var(--ink);outline:none;}
+.svmemoin:focus{border-color:var(--accent);}
+.svacts{display:flex;gap:8px;margin-top:18px;}
+.svacts .btn{flex:1;padding:13px 10px;}
+.svacts .btn.del{flex:0 0 auto;padding:13px 14px;color:#B42318;border-color:rgba(180,35,24,.25);}
 </style>
 </head>
 <body>
@@ -255,6 +308,7 @@ body.has-audio main{padding-bottom:calc(var(--safe-b) + 168px);}
     <button class="tab" data-tab="daily" aria-label="일용할 성구"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.5 4.3 5 4.6v13.2c3.5-.3 5.5.4 7 1.7 1.5-1.3 3.5-2 7-1.7V4.6c-3.5-.3-5.5.4-7 1.9z"/><path d="M12 6.5v13"/></svg></span>일용할 성구</button>
     <button class="tab" data-tab="weekly" aria-label="주간 읽기"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/></svg></span>주간 읽기</button>
     <button class="tab" data-tab="bible" aria-label="성서 읽기"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9a2 2 0 0 1 2 2v13a1.8 1.8 0 0 0-1.8-1.5H4z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H15a2 2 0 0 0-2 2v13a1.8 1.8 0 0 1 1.8-1.5H20z"/><path d="M6.5 8.5h2.5M15 8.5h2.5"/></svg></span>성서 읽기</button>
+    <button class="tab" data-tab="service" aria-label="봉사시간"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.1 1.9"/></svg></span>봉사</button>
   </div>
 </nav>
 <div id="sheetroot"><div class="backdrop"></div><div class="sheet"><div class="sheet-inner" id="sheetinner"></div></div></div>
@@ -429,6 +483,7 @@ document.querySelectorAll('.tab').forEach(b => {
     const t = b.dataset.tab;
     if(t === 'daily') go('/daily/' + clampDate(todayISO()));
     else if(t === 'weekly') go('/weekly');
+    else if(t === 'service') go('/service');
     else go('/bible');
   };
 });
@@ -454,6 +509,7 @@ async function render(){
   const seg = currentRoute();
   try{
     if(seg[0] === 'weekly'){ setTab('weekly'); await viewWeekly(seg[1], t); }
+    else if(seg[0] === 'service'){ setTab('service'); viewService(t); }
     else if(seg[0] === 'bible'){
       setTab('bible');
       if(seg.length === 1){ await viewGrid(t); }
@@ -1248,6 +1304,177 @@ function openSettings(){
   };
 }
 
+/* ======================= view: service hours ======================= */
+const SVC_KEY = 'hj_bible_service_v1';
+let SVC = {};
+function loadSvc(){
+  try{
+    const raw = localStorage.getItem(SVC_KEY);
+    if(raw){ const o = JSON.parse(raw); if(o && typeof o === 'object' && !Array.isArray(o)) SVC = o; }
+  }catch(e){}
+}
+function saveSvc(){ try{ localStorage.setItem(SVC_KEY, JSON.stringify(SVC)); }catch(e){} }
+const svcMin = k => { const r = SVC[k]; return (r && Number(r.m) > 0) ? Math.round(Number(r.m)) : 0; };
+function fmtHM(min){
+  min = Math.max(0, Math.round(min));
+  const h = Math.floor(min / 60), m = min % 60;
+  if(h && m) return `${h}시간 ${m}분`;
+  if(h) return `${h}시간`;
+  return `${m}분`;
+}
+const svcBadge = min => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h}:${pad2(m)}` : `${m}분`; };
+const ymOf = s => s.slice(0, 7);
+function shiftYM(ym, delta){
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+}
+let svYM = ymOf(todayISO());
+function svcMonthStats(ym){
+  let total = 0, days = 0;
+  for(const k of Object.keys(SVC)){
+    if(k.slice(0, 7) !== ym) continue;
+    const m = svcMin(k);
+    if(m > 0){ total += m; days++; }
+  }
+  return {total, days};
+}
+function viewService(t){
+  setTopbar({title:'봉사시간'});
+  drawService();
+}
+function drawService(){
+  const ym = svYM;
+  const [yy, mm] = ym.split('-').map(Number);
+  const curYM = ymOf(todayISO());
+  const isCur = ym === curYM;
+  const daysInMonth = new Date(yy, mm, 0).getDate();
+  const firstDow = new Date(yy, mm - 1, 1).getDay();
+  const stats = svcMonthStats(ym);
+  const avg = stats.days ? Math.round(stats.total / stats.days) : 0;
+
+  let cells = '';
+  for(let i = 0; i < firstDow; i++) cells += `<div class="svcell blank"></div>`;
+  for(let d = 1; d <= daysInMonth; d++){
+    const k = `${yy}-${pad2(mm)}-${pad2(d)}`;
+    const dow = (firstDow + d - 1) % 7;
+    const min = svcMin(k);
+    const cls = ['svcell', dow === 0 ? 'sun' : (dow === 6 ? 'sat' : ''), k === todayISO() ? 'today' : '', min ? 'has' : ''].filter(Boolean).join(' ');
+    const note = (SVC[k] && SVC[k].note) ? ` title="${esc(SVC[k].note)}"` : '';
+    cells += `<button class="${cls}" data-d="${k}" aria-label="${mm}월 ${d}일${min ? ' 봉사 ' + fmtHM(min) : ' 봉사 기록 없음'}"${note}>
+      <span class="d">${d}</span>
+      ${min ? `<span class="s">${svcBadge(min)}</span>` : ''}
+    </button>`;
+  }
+
+  app.innerHTML = `
+    <div class="daynav">
+      <button class="nb" id="svPrev" aria-label="이전 달">‹</button>
+      <div class="lbl">${yy}년 ${mm}월</div>
+      <button class="nb" id="svNext" aria-label="다음 달">›</button>
+    </div>
+    ${isCur ? '' : `<div style="text-align:center;margin:-4px 0 12px"><button class="todaybtn" id="svGoCur">이번 달로</button></div>`}
+    <div class="card svsum">
+      <div class="k">${mm}월 총 봉사시간</div>
+      <div class="big">${fmtHM(stats.total)}</div>
+      <div class="sub"><span>봉사 <b>${stats.days}일</b></span><span>하루 평균 <b>${fmtHM(avg)}</b></span></div>
+    </div>
+    <div class="card svcal">
+      <div class="svdow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="svgrid" id="svGrid">${cells}</div>
+      <div class="svfoot">날짜를 누르면 시간을 기록할 수 있어요</div>
+    </div>
+    <div class="card svsum mini" id="svSumBottom" style="margin-top:12px">
+      <div>
+        <div class="k">${mm}월 합계</div>
+        <div class="sub">봉사 ${stats.days}일${stats.days ? ` · 하루 평균 ${fmtHM(avg)}` : ''}</div>
+      </div>
+      <div class="big">${fmtHM(stats.total)}</div>
+    </div>
+    <div style="height:8px"></div>`;
+
+  $('#svPrev').onclick = () => { svYM = shiftYM(svYM, -1); drawService(); };
+  $('#svNext').onclick = () => { svYM = shiftYM(svYM, 1); drawService(); };
+  const gc = $('#svGoCur'); if(gc) gc.onclick = () => { svYM = curYM; drawService(); };
+  app.querySelectorAll('.svcell[data-d]').forEach(b => b.onclick = () => openSvcSheet(b.dataset.d));
+}
+
+function openSvcSheet(k){
+  const [y, m, d] = k.split('-').map(Number);
+  const wd = ['일','월','화','수','목','금','토'][new Date(y, m - 1, d).getDay()];
+  const rec = SVC[k] || null;
+  let total = rec ? svcMin(k) : 0;
+  const parts = {h: Math.floor(total / 60), mi: total % 60};
+  const memo0 = rec ? (rec.note || '') : '';
+
+  openSheet(`<div class="sheet-head">
+      <div class="sheet-title">${m}월 ${d}일 (${wd})<small>봉사시간 기록</small></div>
+      <button class="sheet-x" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="svbig" id="svBig">0분</div>
+      <div class="svstep">
+        <span class="lab">시간</span>
+        <button class="rb" id="svHPrev" type="button" aria-label="1시간 줄이기">−</button>
+        <span class="val" id="svHVal">0<small>시간</small></span>
+        <button class="rb" id="svHNext" type="button" aria-label="1시간 늘리기">+</button>
+      </div>
+      <div class="svstep">
+        <span class="lab">분</span>
+        <button class="rb" id="svMPrev" type="button" aria-label="15분 줄이기">−</button>
+        <span class="val" id="svMVal">0<small>분</small></span>
+        <button class="rb" id="svMNext" type="button" aria-label="15분 늘리기">+</button>
+      </div>
+      <div class="svquick" id="svQuick">
+        <button type="button" data-m="30">30분</button>
+        <button type="button" data-m="60">1시간</button>
+        <button type="button" data-m="90">1시간 30분</button>
+        <button type="button" data-m="120">2시간</button>
+        <button type="button" data-m="180">3시간</button>
+      </div>
+      <div class="svmemolab">메모 <span style="font-weight:600;color:var(--faint)">(선택 · 구역·재방문 등)</span></div>
+      <input class="svmemoin" id="svMemo" type="text" maxlength="80" placeholder="예: ○○구역 재방문 2건" value="${esc(memo0)}">
+      <div class="svacts">
+        ${rec ? `<button class="btn del" id="svDel" type="button">삭제</button>` : ''}
+        <button class="btn acc" id="svSave" type="button">저장</button>
+      </div>
+    </div>`);
+
+  const H = {h: parts.h, mi: parts.mi};
+  function paint(){
+    const tot = H.h * 60 + H.mi;
+    $('#svBig').textContent = fmtHM(tot);
+    $('#svHVal').innerHTML = `${H.h}<small>시간</small>`;
+    $('#svMVal').innerHTML = `${H.mi}<small>분</small>`;
+    $('#svHPrev').disabled = H.h <= 0;
+    $('#svHPrev').style.opacity = H.h <= 0 ? '.35' : '';
+    $('#svQuick').querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.m) === tot));
+  }
+  $('#svHPrev').onclick = () => { if(H.h > 0) H.h--; paint(); };
+  $('#svHNext').onclick = () => { if(H.h < 24) H.h++; paint(); };
+  $('#svMPrev').onclick = () => { H.mi = (H.mi + 45) % 60; paint(); };
+  $('#svMNext').onclick = () => { H.mi = (H.mi + 15) % 60; paint(); };
+  $('#svQuick').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const v = Number(b.dataset.m);
+    H.h = Math.floor(v / 60); H.mi = v % 60; paint();
+  });
+  paint();
+
+  $('#svSave').onclick = () => {
+    const tot = H.h * 60 + H.mi;
+    if(tot <= 0){ toast('시간을 입력해 주세요'); return; }
+    const note = ($('#svMemo').value || '').trim();
+    SVC[k] = note ? {m: tot, note} : {m: tot};
+    saveSvc(); closeSheet(); drawService();
+    toast(`${m}월 ${d}일 ${fmtHM(tot)} 저장`);
+  };
+  const del = $('#svDel');
+  if(del) del.onclick = () => {
+    if(!confirm(`${m}월 ${d}일 봉사 기록을 지울까요?`)) return;
+    delete SVC[k]; saveSvc(); closeSheet(); drawService(); toast('기록을 지웠습니다');
+  };
+}
+
 /* ======================= boot ======================= */
 let _lastTouchEnd = 0;
 document.addEventListener('touchend', e => {
@@ -1258,6 +1485,7 @@ document.addEventListener('touchend', e => {
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 loadStore();
+loadSvc();
 render();
 if('serviceWorker' in navigator){
   // 새 버전이 설치되면(구버전 캐시를 물고 있던 사파리 포함) 한 번만 자동 새로고침
