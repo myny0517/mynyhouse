@@ -252,10 +252,26 @@ body.has-audio main{padding-bottom:calc(var(--safe-b) + 168px);}
   font-variant-numeric:tabular-nums;line-height:1.15;}
 .svsum .sub{margin-top:7px;font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;}
 .svsum .sub b{font-weight:800;color:var(--ink);}
-.svsum.mini{padding:13px 16px;display:flex;align-items:center;gap:12px;}
+.svsum.mini{padding:13px 16px 14px;display:flex;flex-direction:column;align-items:stretch;gap:0;}
 .svsum.mini .k{font-size:12.5px;font-weight:700;color:var(--muted);}
 .svsum.mini .sub{margin-top:3px;font-size:11.5px;color:var(--faint);}
 .svsum.mini .big{margin:0 0 0 auto;font-size:21px;letter-spacing:-.5px;}
+.svsum.mini .svrow{display:flex;align-items:center;gap:12px;}
+/* service report (SMS) */
+.svsend{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);}
+.svsend .lab{font-size:11.5px;font-weight:800;color:var(--faint);margin-bottom:7px;}
+.svphone{display:block;width:100%;background:#FCFBF6;border:1px solid var(--line);border-radius:11px;
+  padding:10px 12px;font:inherit;font-size:16px;line-height:1.3;color:var(--ink);outline:none;
+  -webkit-appearance:none;appearance:none;font-variant-numeric:tabular-nums;}
+.svphone::placeholder{color:#B6AFA0;font-weight:500;}
+.svphone:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(31,111,92,.10);}
+.svphone.warn{border-color:#C2413A;background:#fff;box-shadow:0 0 0 3px rgba(194,65,58,.12);}
+.svbtns{display:flex;gap:8px;margin-top:8px;}
+.svbtns .btn{flex:1;padding:11px 8px;font-size:13.5px;text-decoration:none;}
+.svbtns .btn.copy{flex:0 0 auto;padding:11px 14px;color:var(--muted);}
+.svpreview{margin-top:10px;background:#FCFBF6;border:1px dashed #E3DDCD;border-radius:10px;padding:9px 11px;}
+.svpreview .cap{font-size:10.5px;font-weight:800;color:var(--faint);letter-spacing:.02em;}
+.svpreview .txt{margin-top:4px;font-size:11.5px;line-height:1.6;color:var(--muted);white-space:pre-line;word-break:break-all;}
 .svcal{padding:12px 10px 10px;margin-top:12px;}
 .svdow{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:6px;text-align:center;
   font-size:11px;font-weight:800;color:var(--faint);}
@@ -1323,6 +1339,38 @@ function fmtHM(min){
   return `${m}분`;
 }
 const svcBadge = min => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h}:${pad2(m)}` : `${m}분`; };
+/* 봉사 보고 문자(받는 분 번호·본문) */
+const PHONE_KEY = 'hj_bible_service_phone_v1';
+let SVC_PHONE = '';
+function loadSvcPhone(){ try{ const v = localStorage.getItem(PHONE_KEY); if(v) SVC_PHONE = String(v); }catch(e){} }
+function saveSvcPhone(v){ SVC_PHONE = String(v || ''); try{ localStorage.setItem(PHONE_KEY, SVC_PHONE); }catch(e){} }
+const phoneDigits = v => String(v || '').replace(/[^0-9]/g, '');
+function fmtPhone(v){
+  const d = phoneDigits(v);
+  if(d.length === 11 && d.slice(0, 2) === '01') return `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`;
+  if(d.length === 10 && d.slice(0, 2) === '01') return `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`;
+  if(d.length === 10 && d.slice(0, 2) === '02') return `${d.slice(0,2)}-${d.slice(2,6)}-${d.slice(6)}`;
+  if(d.length === 9 && d.slice(0, 2) === '02') return `${d.slice(0,2)}-${d.slice(2,5)}-${d.slice(5)}`;
+  return String(v || '');
+}
+function svcMsg(ym, stats){
+  const mm = Number(ym.slice(5, 7));
+  return `${mm}월 봉사 보고드립니다.\n총 봉사시간: ${fmtHM(stats.total)} (봉사 ${stats.days}일)`;
+}
+const smsHrefOf = (phone, msg) => 'sms:' + phoneDigits(phone) + '?&body=' + encodeURIComponent(msg);
+async function copyText(t){
+  try{
+    if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(t); return true; }
+  }catch(e){}
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ ta.setSelectionRange(0, t.length); }catch(e){}
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  }catch(e){ return false; }
+}
 const ymOf = s => s.slice(0, 7);
 function shiftYM(ym, delta){
   const [y, m] = ym.split('-').map(Number);
@@ -1352,6 +1400,7 @@ function drawService(){
   const firstDow = new Date(yy, mm - 1, 1).getDay();
   const stats = svcMonthStats(ym);
   const avg = stats.days ? Math.round(stats.total / stats.days) : 0;
+  const msg = svcMsg(ym, stats);
 
   let cells = '';
   for(let i = 0; i < firstDow; i++) cells += `<div class="svcell blank"></div>`;
@@ -1385,11 +1434,27 @@ function drawService(){
       <div class="svfoot">날짜를 누르면 시간을 기록할 수 있어요</div>
     </div>
     <div class="card svsum mini" id="svSumBottom" style="margin-top:12px">
-      <div>
-        <div class="k">${mm}월 합계</div>
-        <div class="sub">봉사 ${stats.days}일${stats.days ? ` · 하루 평균 ${fmtHM(avg)}` : ''}</div>
+      <div class="svrow">
+        <div>
+          <div class="k">${mm}월 합계</div>
+          <div class="sub">봉사 ${stats.days}일${stats.days ? ` · 하루 평균 ${fmtHM(avg)}` : ''}</div>
+        </div>
+        <div class="big">${fmtHM(stats.total)}</div>
       </div>
-      <div class="big">${fmtHM(stats.total)}</div>
+      <div class="svsend">
+        <div class="lab">받는 분 번호</div>
+        <input id="svPhone" class="svphone" type="tel" inputmode="tel" autocomplete="tel"
+          maxlength="20" placeholder="전화번호 (예: 010-1234-5678)"
+          value="${esc(SVC_PHONE)}" aria-label="받는 분 전화번호">
+        <div class="svbtns">
+          <a class="btn acc" id="svSms" href="${esc(smsHrefOf(SVC_PHONE, msg))}" role="button">문자 보내기</a>
+          <button class="btn copy" id="svCopy" type="button">복사</button>
+        </div>
+        <div class="svpreview">
+          <div class="cap">보낼 문자</div>
+          <div class="txt" id="svPreviewTxt">${esc(msg)}</div>
+        </div>
+      </div>
     </div>
     <div style="height:8px"></div>`;
 
@@ -1397,6 +1462,40 @@ function drawService(){
   $('#svNext').onclick = () => { svYM = shiftYM(svYM, 1); drawService(); };
   const gc = $('#svGoCur'); if(gc) gc.onclick = () => { svYM = curYM; drawService(); };
   app.querySelectorAll('.svcell[data-d]').forEach(b => b.onclick = () => openSvcSheet(b.dataset.d));
+
+  /* 월 합계창: 받는 분 번호 저장 + 문자 보내기/복사 */
+  const ph = $('#svPhone'), sms = $('#svSms'), cp = $('#svCopy');
+  if(ph && sms){
+    const syncHref = () => {
+      const h = smsHrefOf(ph.value, msg);
+      sms.setAttribute('href', h);
+      sms.dataset.href = h;
+    };
+    ph.addEventListener('input', () => {
+      saveSvcPhone(ph.value);
+      ph.classList.remove('warn');
+      syncHref();
+    });
+    ph.addEventListener('blur', () => {
+      const f = fmtPhone(ph.value);
+      if(f !== ph.value){ ph.value = f; saveSvcPhone(f); syncHref(); }
+    });
+    ph.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); ph.blur(); } });
+    sms.addEventListener('click', e => {
+      if(!phoneDigits(ph.value)){
+        e.preventDefault();
+        ph.classList.add('warn');
+        toast('받는 분 번호를 먼저 입력해 주세요');
+        try{ ph.focus(); }catch(_){}
+        return;
+      }
+      saveSvcPhone(ph.value);
+    });
+    if(cp) cp.addEventListener('click', async () => {
+      const ok = await copyText(msg);
+      toast(ok ? '문자 내용을 복사했습니다' : '복사가 안 됐어요. 문자 보내기를 눌러 주세요');
+    });
+  }
 }
 
 function openSvcSheet(k){
@@ -1486,6 +1585,7 @@ document.addEventListener('gesturestart', e => e.preventDefault(), { passive: fa
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 loadStore();
 loadSvc();
+loadSvcPhone();
 render();
 if('serviceWorker' in navigator){
   // 새 버전이 설치되면(구버전 캐시를 물고 있던 사파리 포함) 한 번만 자동 새로고침
