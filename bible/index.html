@@ -272,6 +272,40 @@ body.has-audio main{padding-bottom:calc(var(--safe-b) + 168px);}
 .svpreview{margin-top:10px;background:#FCFBF6;border:1px dashed #E3DDCD;border-radius:10px;padding:9px 11px;}
 .svpreview .cap{font-size:10.5px;font-weight:800;color:var(--faint);letter-spacing:.02em;}
 .svpreview .txt{margin-top:4px;font-size:11.5px;line-height:1.6;color:var(--muted);white-space:pre-line;word-break:break-all;}
+/* message templates */
+.svtplrow{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.svtplrow .lab{flex:1;margin:0;}
+.svtpledit{font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-soft);
+  border-radius:999px;padding:4px 10px;}
+.svtpledit:active{background:#D6E7E0;}
+.svchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.svchips .tchip{font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;background:#FCFBF6;
+  border:1px solid var(--line);color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.svchips .tchip.on{background:var(--accent-soft);border-color:rgba(31,111,92,.38);color:var(--accent);}
+.tplrow{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);
+  border-radius:13px;padding:11px 12px;margin-bottom:8px;}
+.tplrow.on{border-color:rgba(31,111,92,.5);background:#FBFDFC;}
+.tplrow .main{flex:1;min-width:0;}
+.tplrow .nm{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px;}
+.tplrow .nm .badge{font-size:10px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:2px 7px;}
+.tplrow .bd{margin-top:4px;font-size:11.5px;line-height:1.55;color:var(--faint);white-space:pre-line;
+  word-break:break-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.tplrow .acts{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;}
+.tplrow .acts button{font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:9px;background:#F1EEE5;color:var(--ink);}
+.tplrow .acts button.sel{background:var(--accent);color:#fff;}
+.tplrow .acts button.del{color:#B42318;background:rgba(180,35,24,.08);}
+.tpladd{width:100%;padding:12px;border-radius:13px;border:1px dashed #CFC7B4;background:transparent;
+  font-size:13px;font-weight:700;color:var(--accent);margin-top:2px;}
+.tplnote{margin-top:14px;background:#FCFBF6;border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+  font-size:11.5px;line-height:1.75;color:var(--muted);}
+.tplnote code{background:#EFECE3;border-radius:5px;padding:1px 5px;font-weight:800;color:var(--ink);
+  font-family:inherit;font-size:11px;}
+.tplfield{margin-top:12px;}
+.tplfield .lb{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;}
+.tplin,.tplta{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+  font:inherit;font-size:16px;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;}
+.tplta{line-height:1.6;min-height:112px;resize:none;}
+.tplin:focus,.tplta:focus{border-color:var(--accent);}
 .svcal{padding:12px 10px 10px;margin-top:12px;}
 .svdow{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:6px;text-align:center;
   font-size:11px;font-weight:800;color:var(--faint);}
@@ -1354,8 +1388,39 @@ function fmtPhone(v){
   return String(v || '');
 }
 function svcMsg(ym, stats){
+  const t = selTpl();
+  return fillTpl(t ? t.body : TPL_DEFAULT.body, ym, stats);
+}
+/* 문자 양식(템플릿) */
+const TPL_KEY = 'hj_bible_service_tpl_v1';
+const TPL_DEFAULT = {id: 'basic', name: '기본 양식', body: '{월} 봉사 보고드립니다.\n총 봉사시간: {시간} (봉사 {일수})'};
+let TPLS = {items: [], sel: ''};
+const tplUid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function saveTpl(){ try{ localStorage.setItem(TPL_KEY, JSON.stringify(TPLS)); }catch(e){} }
+function loadTpl(){
+  let ok = false;
+  try{
+    const raw = localStorage.getItem(TPL_KEY);
+    if(raw){
+      const o = JSON.parse(raw);
+      if(o && Array.isArray(o.items) && o.items.length){
+        const items = o.items.filter(t => t && typeof t.body === 'string')
+          .map(t => ({id: String(t.id || tplUid()), name: String(t.name || '양식'), body: String(t.body)}));
+        if(items.length){ TPLS = {items, sel: String(o.sel || '')}; ok = true; }
+      }
+    }
+  }catch(e){}
+  if(!ok) TPLS = {items: [{...TPL_DEFAULT}], sel: TPL_DEFAULT.id};
+  if(!TPLS.items.some(t => t.id === TPLS.sel)) TPLS.sel = TPLS.items[0].id;
+  saveTpl();
+}
+const selTpl = () => TPLS.items.find(t => t.id === TPLS.sel) || TPLS.items[0];
+function fillTpl(body, ym, stats){
   const mm = Number(ym.slice(5, 7));
-  return `${mm}월 봉사 보고드립니다.\n총 봉사시간: ${fmtHM(stats.total)} (봉사 ${stats.days}일)`;
+  return String(body)
+    .replace(/\{월\}/g, mm + '월')
+    .replace(/\{시간\}/g, fmtHM(stats.total))
+    .replace(/\{일수\}/g, stats.days + '일');
 }
 const smsHrefOf = (phone, msg) => 'sms:' + phoneDigits(phone) + '?&body=' + encodeURIComponent(msg);
 async function copyText(t){
@@ -1401,6 +1466,7 @@ function drawService(){
   const stats = svcMonthStats(ym);
   const avg = stats.days ? Math.round(stats.total / stats.days) : 0;
   const msg = svcMsg(ym, stats);
+  const chips = TPLS.items.map(t => `<button type="button" class="tchip${t.id === TPLS.sel ? ' on' : ''}" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('');
 
   let cells = '';
   for(let i = 0; i < firstDow; i++) cells += `<div class="svcell blank"></div>`;
@@ -1442,6 +1508,11 @@ function drawService(){
         <div class="big">${fmtHM(stats.total)}</div>
       </div>
       <div class="svsend">
+        <div class="svtplrow">
+          <div class="lab">보내는 양식</div>
+          <button class="svtpledit" id="svTplEdit" type="button">양식 편집</button>
+        </div>
+        <div class="svchips" id="svChips">${chips}</div>
         <div class="lab">받는 분 번호</div>
         <input id="svPhone" class="svphone" type="tel" inputmode="tel" autocomplete="tel"
           maxlength="20" placeholder="전화번호 (예: 010-1234-5678)"
@@ -1465,12 +1536,28 @@ function drawService(){
 
   /* 월 합계창: 받는 분 번호 저장 + 문자 보내기/복사 */
   const ph = $('#svPhone'), sms = $('#svSms'), cp = $('#svCopy');
+  let curMsg = msg;
   if(ph && sms){
-    const syncHref = () => {
-      const h = smsHrefOf(ph.value, msg);
-      sms.setAttribute('href', h);
-      sms.dataset.href = h;
+    const syncHref = () => { sms.setAttribute('href', smsHrefOf(ph.value, curMsg)); };
+    const paintChips = () => {
+      const box = $('#svChips'); if(!box) return;
+      box.querySelectorAll('.tchip').forEach(c => c.classList.toggle('on', c.dataset.id === TPLS.sel));
     };
+    const onTplChange = () => {
+      curMsg = svcMsg(ym, stats);
+      const pv = $('#svPreviewTxt'); if(pv) pv.textContent = curMsg;
+      syncHref(); paintChips();
+    };
+    const chBox = $('#svChips');
+    if(chBox) chBox.querySelectorAll('.tchip').forEach(c => c.onclick = () => {
+      if(TPLS.sel === c.dataset.id) return;
+      TPLS.sel = c.dataset.id;
+      saveTpl();
+      onTplChange();
+      toast(`'${(selTpl() || {}).name || '양식'}'으로 보냅니다`);
+    });
+    const te = $('#svTplEdit');
+    if(te) te.onclick = () => openTplSheet();
     ph.addEventListener('input', () => {
       saveSvcPhone(ph.value);
       ph.classList.remove('warn');
@@ -1490,12 +1577,98 @@ function drawService(){
         return;
       }
       saveSvcPhone(ph.value);
+      sms.setAttribute('href', smsHrefOf(ph.value, curMsg));
     });
     if(cp) cp.addEventListener('click', async () => {
-      const ok = await copyText(msg);
+      const ok = await copyText(curMsg);
       toast(ok ? '문자 내용을 복사했습니다' : '복사가 안 됐어요. 문자 보내기를 눌러 주세요');
     });
   }
+}
+
+/* ======================= 문자 양식(템플릿) 관리 ======================= */
+function deleteTpl(id){
+  if(TPLS.items.length <= 1){ toast('양식은 하나 이상 있어야 해요'); return; }
+  const t = TPLS.items.find(x => x.id === id);
+  if(!t) return;
+  if(!confirm(`'${t.name}' 양식을 지울까요?`)) return;
+  TPLS.items = TPLS.items.filter(x => x.id !== id);
+  if(TPLS.sel === id) TPLS.sel = TPLS.items[0].id;
+  saveTpl(); drawService(); openTplSheet(); toast('양식을 지웠습니다');
+}
+function openTplSheet(){
+  const rows = TPLS.items.map(t => `
+    <div class="tplrow${t.id === TPLS.sel ? ' on' : ''}">
+      <div class="main">
+        <div class="nm">${esc(t.name)}${t.id === TPLS.sel ? '<span class="badge">사용 중</span>' : ''}</div>
+        <div class="bd">${esc(t.body)}</div>
+      </div>
+      <div class="acts">
+        ${t.id === TPLS.sel ? '' : `<button type="button" class="sel" data-sel="${esc(t.id)}">사용</button>`}
+        <button type="button" data-edit="${esc(t.id)}">수정</button>
+        ${TPLS.items.length > 1 ? `<button type="button" class="del" data-del="${esc(t.id)}">삭제</button>` : ''}
+      </div>
+    </div>`).join('');
+
+  openSheet(`<div class="sheet-head">
+      <div class="sheet-title">문자 양식<small>봉사 보고 문자 본문을 만들어 둘 수 있어요</small></div>
+      <button class="sheet-x" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div id="tplList">${rows}</div>
+      <button type="button" class="tpladd" id="tplAdd">+ 템플릿 추가</button>
+      <div class="tplnote">
+        본문에 <code>{월}</code> <code>{시간}</code> <code>{일수}</code>를 넣으면 보낼 때 자동으로 채워집니다.<br>
+        예) <code>{월} 봉사 보고드립니다.</code> → 12월 봉사 보고드립니다.<br>
+        <code>{시간}</code> → 3시간 30분 · <code>{일수}</code> → 2일
+      </div>
+    </div>`);
+
+  const list = $('#tplList');
+  list.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => {
+    TPLS.sel = b.dataset.sel; saveTpl(); drawService(); openTplSheet(); toast('이 양식으로 보냅니다');
+  });
+  list.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openTplEditor(b.dataset.edit));
+  list.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteTpl(b.dataset.del));
+  $('#tplAdd').onclick = () => openTplEditor(null);
+}
+function openTplEditor(id){
+  const t = id ? TPLS.items.find(x => x.id === id) : null;
+  const name0 = t ? t.name : '';
+  const body0 = t ? t.body : '{월} 봉사 보고드립니다.\n총 봉사시간: {시간} (봉사 {일수})';
+  openSheet(`<div class="sheet-head">
+      <div class="sheet-title">${t ? '양식 수정' : '템플릿 추가'}<small>문자 본문을 직접 써 보세요</small></div>
+      <button class="sheet-x" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="tplfield">
+        <div class="lb">양식 이름</div>
+        <input class="tplin" id="tplName" type="text" maxlength="24" placeholder="예: 구역 보고" value="${esc(name0)}">
+      </div>
+      <div class="tplfield">
+        <div class="lb">문자 본문</div>
+        <textarea class="tplta" id="tplBody" rows="5" placeholder="{월} 봉사 보고드립니다.&#10;총 봉사시간: {시간} (봉사 {일수})">${esc(body0)}</textarea>
+      </div>
+      <div class="tplnote">
+        <code>{월}</code> <code>{시간}</code> <code>{일수}</code> 는 보낼 때 자동으로 채워집니다.
+      </div>
+      <div class="svacts">
+        ${t ? '<button class="btn del" type="button" id="tplDel">삭제</button>' : ''}
+        <button class="btn acc" type="button" id="tplSave">저장</button>
+      </div>
+    </div>`);
+
+  $('#tplSave').onclick = () => {
+    const name = ($('#tplName').value || '').trim() || '양식';
+    const body = ($('#tplBody').value || '').replace(/\r/g, '').trim();
+    if(!body){ toast('문자 본문을 입력해 주세요'); return; }
+    if(t){ t.name = name; t.body = body; }
+    else { const nt = {id: tplUid(), name, body}; TPLS.items.push(nt); TPLS.sel = nt.id; }
+    saveTpl(); drawService(); openTplSheet();
+    toast(t ? '양식을 수정했습니다' : '템플릿을 추가했습니다');
+  };
+  const d = $('#tplDel');
+  if(d) d.onclick = () => deleteTpl(t.id);
 }
 
 function openSvcSheet(k){
@@ -1586,6 +1759,7 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 loadStore();
 loadSvc();
 loadSvcPhone();
+loadTpl();
 render();
 if('serviceWorker' in navigator){
   // 새 버전이 설치되면(구버전 캐시를 물고 있던 사파리 포함) 한 번만 자동 새로고침
