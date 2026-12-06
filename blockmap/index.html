@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3b2f">
+<title>방문 블록 표시</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --ink:#16241d;
+    --paper:#f7f5ef;
+    --accent:#1f6f4a;
+    --accent-soft:#dcecdf;
+    --line:#d8d2c4;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    overscroll-behavior:none;
+  }
+  #map{position:fixed;inset:0}
+  .leaflet-container{font-family:inherit}
+
+  .hint{
+    position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));
+    z-index:500;background:rgba(255,255,255,.95);
+    border:1px solid var(--line);border-radius:14px;
+    padding:10px 14px;font-size:14px;line-height:1.45;
+    box-shadow:0 6px 18px rgba(0,0,0,.08);
+  }
+  .hint b{color:var(--accent)}
+  .hint .step{display:block;font-size:12px;color:#6b7a72;margin-top:3px}
+
+  .mode{
+    position:fixed;left:12px;top:calc(76px + env(safe-area-inset-top));
+    z-index:500;display:flex;gap:6px;
+  }
+  .mode button{
+    border:1px solid var(--line);border-radius:999px;padding:7px 12px;
+    font-size:12.5px;background:rgba(255,255,255,.96);color:#4a5a52;
+  }
+  .mode button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+
+  .search{
+    position:fixed;left:12px;right:12px;top:calc(116px + env(safe-area-inset-top));
+    z-index:500;display:flex;gap:6px;
+  }
+  .search input{
+    flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;font-size:14px;background:rgba(255,255,255,.96);
+    outline:none;
+  }
+  .search button{
+    border:0;border-radius:12px;padding:0 14px;font-size:13px;
+    background:var(--accent);color:#fff;font-weight:600;
+  }
+  .locate{
+    position:fixed;right:12px;z-index:500;
+    bottom:calc(200px + env(safe-area-inset-bottom));
+    width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--line);background:rgba(255,255,255,.96);
+    font-size:18px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.10);
+  }
+
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:600;
+    background:var(--paper);
+    border-top:1px solid var(--line);
+    border-radius:18px 18px 0 0;
+    padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow:0 -8px 24px rgba(0,0,0,.10);
+    transform:translateY(calc(100% - 84px));
+    transition:transform .22s ease;
+  }
+  .sheet.open{transform:translateY(0)}
+  .sheet h2{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}
+  .sheet h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+  .sheet .sub{font-size:12px;color:#6b7a72;margin:4px 0 0}
+
+  .coords{
+    margin-top:10px;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;
+    word-break:break-all;
+  }
+  .coords .k{font-size:11px;color:#6b7a72;display:block;margin-bottom:2px}
+  .coords code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+  .addr{margin-top:8px;font-size:12.5px;color:#3c4c44}
+  .addr:empty{display:none}
+
+  .row{display:flex;gap:8px;margin-top:12px}
+  .row button{
+    flex:1;border-radius:12px;padding:12px 10px;font-size:14px;font-weight:600;
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+  }
+  .row button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .row button:disabled{opacity:.45}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(10px);
+    background:var(--ink);color:#fff;font-size:13px;
+    padding:9px 14px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:all .2s ease;z-index:700;white-space:nowrap;
+  }
+  .toast.show{opacity:.95;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="hint" id="hint">
+  <b>블록의 양 모서리를 차례로 탭하세요</b>
+  <span class="step" id="step">① 왼쪽 위(또는 한쪽 끝)를 탭</span>
+</div>
+
+<div class="mode">
+  <button id="modeRect" class="on">사각형</button>
+  <button id="modePoly">여러 점</button>
+</div>
+
+<div class="search">
+  <input id="q" type="search" placeholder="동네·도로명 검색 (예: 전주 효자동)" enterkeyhint="search">
+  <button id="go">찾기</button>
+</div>
+
+<button class="locate" id="locate" title="내 위치">◎</button>
+
+<div class="sheet" id="sheet">
+  <h2><span class="dot"></span> 선택한 블록</h2>
+  <p class="sub" id="sub">아직 선택 전이에요</p>
+  <div class="coords">
+    <span class="k">남서 ~ 북동 (복사해서 채팅에 붙여넣기)</span>
+    <code id="coordText">-</code>
+  </div>
+  <div class="addr" id="addr"></div>
+  <div class="row" id="finishRow" style="display:none">
+    <button id="finish" class="primary">범위 완성</button>
+  </div>
+  <div class="row">
+    <button id="reset">다시 찍기</button>
+    <button id="copy" class="primary" disabled>좌표 복사</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  var map = L.map('map', {zoomControl:false, attributionControl:true}).setView([35.8242,127.1480], 16);
+  L.control.zoom({position:'bottomright'}).addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
+
+  var a = null, b = null;
+  var markerA = null, markerB = null, rect = null;
+  var mode = 'rect';
+  var polyPts = [];
+  var polyLine = null;
+  var polyMarkers = [];
+  var poly = null;
+
+  var coordText = document.getElementById('coordText');
+  var addrEl = document.getElementById('addr');
+  var subEl = document.getElementById('sub');
+  var stepEl = document.getElementById('step');
+  var copyBtn = document.getElementById('copy');
+  var sheet = document.getElementById('sheet');
+  var toastEl = document.getElementById('toast');
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ toastEl.classList.remove('show'); }, 1600);
+  }
+
+  function fmt(p){ return p.lat.toFixed(6) + ',' + p.lng.toFixed(6); }
+
+  function drawRect(){
+    if(!a || !b) return;
+    var sw = L.latLng(Math.min(a.lat,b.lat), Math.min(a.lng,b.lng));
+    var ne = L.latLng(Math.max(a.lat,b.lat), Math.max(a.lng,b.lng));
+    if(rect) map.removeLayer(rect);
+    rect = L.rectangle([sw,ne], {
+      color:'#1f6f4a', weight:2, fillColor:'#1f6f4a', fillOpacity:0.12
+    }).addTo(map);
+
+    coordText.textContent = fmt(sw) + ' ~ ' + fmt(ne);
+    copyBtn.disabled = false;
+    sheet.classList.add('open');
+
+    var wM = sw.distanceTo(L.latLng(sw.lat, ne.lng));
+    var hM = sw.distanceTo(L.latLng(ne.lat, sw.lng));
+    subEl.textContent = '약 ' + Math.round(wM) + 'm × ' + Math.round(hM) + 'm';
+    stepEl.textContent = '다시 찍으려면 “다시 찍기”를 누르세요';
+
+    reverseGeocode(sw, ne);
+  }
+
+  function reverseGeocode(sw, ne){
+    addrEl.textContent = '주소 확인 중…';
+    var cLat = (sw.lat+ne.lat)/2, cLng = (sw.lng+ne.lng)/2;
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + cLat + '&lon=' + cLng + '&accept-language=ko';
+    fetch(url, {headers:{'Accept':'application/json'}})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        addrEl.textContent = j && j.display_name ? '중심 주소: ' + j.display_name : '';
+      })
+      .catch(function(){ addrEl.textContent = ''; });
+  }
+
+  function reset(){
+    a = b = null;
+    if(markerA){map.removeLayer(markerA); markerA=null;}
+    if(markerB){map.removeLayer(markerB); markerB=null;}
+    if(rect){map.removeLayer(rect); rect=null;}
+    polyMarkers.forEach(function(m){ map.removeLayer(m); });
+    polyMarkers = [];
+    polyPts = [];
+    if(polyLine){map.removeLayer(polyLine); polyLine=null;}
+    if(poly){map.removeLayer(poly); poly=null;}
+    document.getElementById('finishRow').style.display = 'none';
+    coordText.textContent = '-';
+    addrEl.textContent = '';
+    copyBtn.disabled = true;
+    sheet.classList.remove('open');
+    subEl.textContent = '아직 선택 전이에요';
+    stepEl.textContent = '① 왼쪽 위(또는 한쪽 끝)를 탭';
+  }
+
+  map.on('click', function(e){
+    if(mode === 'poly'){
+      polyPts.push(e.latlng);
+      polyMarkers.push(L.circleMarker(e.latlng, {radius:5, color:'#1f6f4a', weight:2, fillColor:'#fff', fillOpacity:1}).addTo(map));
+      if(polyLine){ map.removeLayer(polyLine); }
+      polyLine = L.polyline(polyPts, {color:'#1f6f4a', weight:2, dashArray:'5,5'}).addTo(map);
+      stepEl.textContent = '점 ' + polyPts.length + '개 · 다 찍었으면 “범위 완성”';
+      sheet.classList.add('open');
+      subEl.textContent = '점 ' + polyPts.length + '개 찍음';
+      document.getElementById('finishRow').style.display = polyPts.length >= 3 ? 'flex' : 'none';
+      return;
+    }
+    if(!a){
+      a = e.latlng;
+      markerA = L.circleMarker(a, {radius:7, color:'#1f6f4a', weight:3, fillColor:'#fff', fillOpacity:1}).addTo(map);
+      stepEl.textContent = '② 반대쪽 모서리를 탭';
+      toast('한 곳 더 찍어주세요');
+      return;
+    }
+    if(!b){
+      b = e.latlng;
+      markerB = L.circleMarker(b, {radius:7, color:'#1f6f4a', weight:3, fillColor:'#fff', fillOpacity:1}).addTo(map);
+      drawRect();
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click', reset);
+
+  document.getElementById('modeRect').addEventListener('click', function(){
+    mode = 'rect'; reset();
+    this.classList.add('on'); document.getElementById('modePoly').classList.remove('on');
+    stepEl.textContent = '① 블록 한쪽 모서리를 탭';
+  });
+  document.getElementById('modePoly').addEventListener('click', function(){
+    mode = 'poly'; reset();
+    this.classList.add('on'); document.getElementById('modeRect').classList.remove('on');
+    stepEl.textContent = '블록 둘레를 따라 점을 찍으세요';
+    sheet.classList.add('open');
+    subEl.textContent = '점을 3개 이상 찍어주세요';
+  });
+
+  document.getElementById('finish').addEventListener('click', function(){
+    if(polyPts.length < 3) return;
+    if(polyLine){ map.removeLayer(polyLine); polyLine = null; }
+    poly = L.polygon(polyPts, {color:'#1f6f4a', weight:2, fillColor:'#1f6f4a', fillOpacity:0.12}).addTo(map);
+    var lats = polyPts.map(function(p){return p.lat;}), lngs = polyPts.map(function(p){return p.lng;});
+    var sw = L.latLng(Math.min.apply(null,lats), Math.min.apply(null,lngs));
+    var ne = L.latLng(Math.max.apply(null,lats), Math.max.apply(null,lngs));
+    coordText.textContent = fmt(sw) + ' ~ ' + fmt(ne);
+    copyBtn.disabled = false;
+    document.getElementById('finishRow').style.display = 'none';
+    subEl.textContent = '점 ' + polyPts.length + '개로 그린 범위';
+    stepEl.textContent = '“좌표 복사” 후 채팅에 붙여넣으세요';
+    reverseGeocode(sw, ne);
+  });
+
+  copyBtn.addEventListener('click', function(){
+    var text = coordText.textContent;
+    if(!text || text === '-') return;
+    var done = function(){ toast('복사했어요. 채팅에 붙여넣어 주세요'); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(text, done); });
+    } else {
+      fallback(text, done);
+    }
+  });
+
+  function fallback(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('길게 눌러 복사해 주세요'); }
+    document.body.removeChild(ta);
+  }
+
+  document.getElementById('locate').addEventListener('click', function(){
+    if(!navigator.geolocation){ toast('위치를 쓸 수 없어요'); return; }
+    navigator.geolocation.getCurrentPosition(function(p){
+      map.setView([p.coords.latitude, p.coords.longitude], 17);
+    }, function(){ toast('위치를 못 가져왔어요'); }, {enableHighAccuracy:true, timeout:8000});
+  });
+
+  function search(){
+    var q = document.getElementById('q').value.trim();
+    if(!q) return;
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=1&accept-language=ko&q=' + encodeURIComponent(q))
+      .then(function(r){ return r.json(); })
+      .then(function(list){
+        if(!list || !list.length){ toast('못 찾았어요. 지도를 직접 옮겨 보세요'); return; }
+        map.setView([parseFloat(list[0].lat), parseFloat(list[0].lon)], 17);
+        toast('찾았어요');
+      })
+      .catch(function(){ toast('검색이 잠시 안 돼요'); });
+  }
+  document.getElementById('go').addEventListener('click', search);
+  document.getElementById('q').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); search(); } });
+})();
+</script>
+</body>
+</html>
