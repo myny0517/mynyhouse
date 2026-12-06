@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v2.3.7 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v2.3.8 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -436,7 +436,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v2.3.7</span>
+        <span class="ver-badge" id="uiVer">v2.3.8</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -456,6 +456,7 @@
       <span id="uiSummon">👹 0</span>
       <span id="uiPot">🧪 5</span>
       <span id="uiTicket">🎟️ 0</span>
+      <span id="uiTrans">🌈 0</span>
       <span id="uiPetHud">🐾 없음</span>
     </div>
   </div>
@@ -545,6 +546,16 @@
   const TOWER_STEPS = 20;      // Lv.500 ~ Lv.10,000 (500 단위)
   const TOWER_BOSSES = 20;     // 단계별 보스 20마리
   const TRANSCEND_CHANCE = 0.002; // 보스타워 초월 등급 0.2%
+  // v2.3.8: 사냥터 난이도별 🌈 초월(rarity 7) 장비 극악 드랍 확률 — 노멀 미드랍 · 사냥터 보스는 2배
+  //   0 노멀 0 / 1 하드 0.02% / 2 나이트메어 0.05% / 3 헬 0.10% / 4 인페르노 0.20%
+  const TRANS_ZONE_DROP = [0, 0.0002, 0.0005, 0.0010, 0.0020];
+  // v2.3.8: 사냥터 난이도가 높을수록 상위 등급이 더 잘 나오게 하는 가중치 배율 (등급 i → 1.07^(난이도*i))
+  const DIFF_RARITY_STEP = 1.07;
+  // v2.3.8: 불멸(6) 분해 → 🌈 초월 조각 · 강화석 15개를 더 넣으면 3% 확률로 조각 2배
+  const TRANS_PIECE_GAIN = 1;
+  const TRANS_STONE_COST = 15;
+  const TRANS_DOUBLE_RATE = 0.03;
+  const TRANS_REROLL_COST = 5;   // 초월 장비 수치 리롤에 드는 🌈 초월 조각
 
   const SLOTS = ['weapon', 'armor', 'helm', 'boots', 'ring'];
   const SLOT_KR = { weapon: '활', armor: '갑옷', helm: '투구', boots: '신발', ring: '반지' };
@@ -657,7 +668,7 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v2.3.7';
+  const VER_TEXT = 'v2.3.8';
   // 영구 파밍 3종 한도 (pt)
   const PERM_EXP_MAX = 2000;      // 경험치 +0.1%/pt → 최대 +200%
   const PERM_MOBCAP_MAX = 300;    // 20pt당 +1마리 → 최대 +15마리
@@ -1120,6 +1131,15 @@
     h += '<div class="stat-btns" style="margin-top:6px">' +
       '<button class="btn" style="background:#9a3412;padding:9px 0" onclick="G.cmpUp()">🔨 바로 강화 (1회)</button>' +
       '<button class="btn purple" style="padding:9px 0" onclick="G.cmpGem()">💎 보석 박기</button></div>';
+    // v2.3.8: 불멸은 분해로 🌈 초월 조각을 얻고(강화석 15개 추가 시 3% 2배), 초월은 🌈5로 수치를 다시 뽑는다
+    if (it.rarity === 6) {
+      h += '<div class="stat-btns" style="margin-top:6px"><button class="btn purple" style="padding:9px 0;font-size:10.5px" onclick="G.cmpSalvageStones()"' + (S.stones < TRANS_STONE_COST ? ' disabled' : '') + '>💎 강화석 ' + TRANS_STONE_COST + '개 추가 분해 (3% 확률 조각 2배)</button></div>';
+      h += '<div class="tiny" style="margin-top:3px;color:#a1a1aa">불멸 분해는 🌈 초월 조각 +1 기본 지급 · 보유 🌈 <b>' + fmt(S.transPieces || 0) + '</b>개 · 💎 ' + fmt(S.stones) + '개</div>';
+    }
+    if (it.rarity === 7) {
+      h += '<div class="stat-btns" style="margin-top:6px"><button class="btn purple" style="padding:9px 0;font-size:10.5px" onclick="G.cmpReroll()"' + (S.transPieces < TRANS_REROLL_COST ? ' disabled' : '') + '>🎲 수치 리롤 (🌈' + TRANS_REROLL_COST + ')</button></div>';
+      h += '<div class="tiny" style="margin-top:3px;color:#a1a1aa">현재 수치 <b style="color:#f5d0fe">' + it.pct + '%</b> ' + pctGradeTxt(it.pct) + ' · 85~120% 새로 뽑기 · 보유 🌈 <b>' + fmt(S.transPieces || 0) + '</b>개</div>';
+    }
     h += '<div class="cmp-btns"><button class="btn green" onclick="G.cmpEquip()">장착하기</button>' +
       '<button class="btn amber" onclick="G.cmpSell()">판매</button>' +
       '<button class="btn gray" onclick="G.cmpSalvage()">분해</button>' +
@@ -1175,7 +1195,7 @@
       presets: null, activePreset: 0,
       dexEquip: {}, dexBoss: {}, titles: {},
       buffs: { atkUntil: 0, expUntil: 0, dropUntil: 0 },
-      absPieces: new Array(ABS_TOTAL).fill(0), raidRuns: 0,
+      absPieces: new Array(ABS_TOTAL).fill(0), raidRuns: 0, transPieces: 0,
       ais: initAis(), aiTick: Date.now(),
       lastSaved: Date.now(),
     };
@@ -1351,6 +1371,8 @@
     const pieces = Array.isArray(s.absPieces) ? s.absPieces : [];
     s.absPieces = new Array(ABS_TOTAL).fill(0).map((_, i) => Math.max(0, Math.floor(+pieces[i] || 0)));
     s.raidRuns = Math.max(0, Math.floor(+s.raidRuns || 0));
+    // v2.3.8: 🌈 초월 조각 (불멸 장비 분해로 획득 · 초월 장비 수치 리롤 재료)
+    s.transPieces = Math.max(0, Math.floor(+s.transPieces || 0));
     if (typeof s.aiTick !== 'number') s.aiTick = Date.now();
     return s;
   }
@@ -5861,6 +5883,9 @@
     const z = clamp(S.zone, 0, 9);
     let w = RAR_W[z].slice();
     if (isBoss) w = w.map((v, i) => v * Math.pow(1.38, i));
+    // v2.3.8: 사냥터 난이도(0 노멀 ~ 4 인페르노)별 등급 가중치 상향 — 각 등급 i 를 1.07^(난이도×i)배
+    const zdRar = clamp(Math.floor(+S.zoneDiff || 0), 0, DIFF_MAX);
+    if (zdRar > 0) w = w.map((v, i) => v * Math.pow(DIFF_RARITY_STEP, zdRar * i));
     const st = calcStats();
     if (st.petLv >= PET_MAX && st.petDef && st.petDef.rarity >= 1 && st.petDef.rarity <= 6) {
       w[st.petDef.rarity] *= 2; // Lv.100 펫: 해당 펫 등급(고급~불멸) 가중치 2배
@@ -5872,7 +5897,12 @@
   }
 
   function dropEquip(isBoss, tierOverride) {
-    const rar = rollRarity(isBoss);
+    let rar = rollRarity(isBoss);
+    // v2.3.8: 사냥터 초월 장비 극악 드랍 — 등급과 별개로 한 번 더 판정해 초월(7)로 승격한다.
+    //   사냥터 드랍만 대상(끝판왕 보상처럼 tierOverride로 부르는 드랍은 제외) · 사냥터 보스는 확률 2배
+    const fromZone = (tierOverride === undefined || tierOverride === null);
+    const trP = fromZone ? (TRANS_ZONE_DROP[clamp(Math.floor(+S.zoneDiff || 0), 0, DIFF_MAX)] || 0) : 0;
+    if (trP > 0 && Math.random() < trP * (isBoss ? 2 : 1)) rar = 7;
     const tier = tierOverride || ZONES[S.zone].tier;
     const it = makeItem(pick(SLOTS), rar, tier);
     S.dexEquip[it.slot + '_' + it.rarity] = true;
@@ -6759,6 +6789,11 @@
     $('uiPot').textContent = '🧪 ' + S.potions;
     const tEl = $('uiTicket');
     if (tEl) tEl.textContent = '🎟️ ' + S.expTickets;
+    const trEl = $('uiTrans');
+    if (trEl) {
+      trEl.textContent = '🌈 ' + fmt(S.transPieces || 0);
+      trEl.title = '🌈 초월 조각 · 불멸 장비 분해 +1 (💎' + TRANS_STONE_COST + ' 추가 시 3% 확률 2배) · 초월 장비 수치 리롤 ' + TRANS_REROLL_COST + '개';
+    }
     const sBtn = $('btnSummon');
     if (sBtn) {
       sBtn.textContent = '👹 소환 (' + S.summons + ')';
@@ -6819,6 +6854,13 @@
 
   /* --- 사냥터 난이도 선택 (노멀 / 하드 / 나이트메어 / 헬 / 인페르노) --- */
   function maxDiffOf(zid) { return clamp(Math.floor(S.zoneClear[zid] || 0), 0, DIFF_MAX); }
+  // v2.3.8: 난이도 카드에 "등급 상향 폭"과 "🌈 초월 드랍 확률"을 함께 보여준다
+  function diffRarityHint(k) {
+    if (k <= 0) return '🌈 초월 드랍 없음 · 기본 등급 확률';
+    const trP = TRANS_ZONE_DROP[k] || 0;
+    const top = Math.pow(DIFF_RARITY_STEP, k * 6);
+    return '상위 등급 최대 ×' + top.toFixed(1) + ' · 🌈 초월 ' + (trP * 100).toFixed(2) + '% (보스 ' + (trP * 200).toFixed(2) + '%)';
+  }
   function openZonePick(zid) {
     const z = ZONES[zid];
     if (!z) return;
@@ -6833,9 +6875,11 @@
       h += '<button class="diff-opt' + (isCur ? ' cur' : '') + (unlocked ? '' : ' lock') + '" onclick="G.pickZone(' + zid + ',' + d.key + ')">' +
         '<span class="di">' + d.icon + '</span><span><span class="dn">' + d.name + '</span>' +
         '<span class="dm">몹 HP ×' + d.hp + ' · 공격 ×' + d.atk + ' · EXP ×' + d.exp + ' · 골드 ×' + d.gold + '</span>' +
+        '<span class="dm" style="color:#c4b5fd">' + diffRarityHint(d.key) + '</span>' +
         (unlocked ? '' : '<span class="dm" style="color:#f87171">🔒 ' + need + '</span>') + '</span>' +
         '<span class="dtag">' + (isCur ? '현재' : (unlocked ? '입장' : '잠금')) + '</span></button>';
     });
+    h += '<div class="card"><div class="tiny" style="line-height:1.5">난이도가 높을수록 상위 등급(영웅~불멸)이 더 잘 나오고, <b>하드부터 🌈 초월 장비가 극악한 확률로 떨어집니다.</b> 장비 드랍률 자체는 그대로(일반 8% · 사냥터 보스 50% · 소환 보스 100%)이고, 초월은 드랍된 장비의 등급만 승격시키는 별도 판정입니다.</div></div>';
     h += '<div class="card"><div class="tiny">해금 현황 · ' + ZONE_DIFFS.map((d, i) => d.icon + ' ' + d.name + ' ' + (i === 0 || cleared >= i ? '✅' : '—')).join(' / ') + '</div></div>';
     h += '<button class="btn gray" style="width:100%;margin-top:2px" onclick="G.close()">닫기</button>';
     openModal(h);
@@ -6921,6 +6965,52 @@
   }
   function salvageValue(it) {
     return { stones: 1 + it.rarity * 2, gold: Math.round(sellPrice(it) * 0.45) };
+  }
+
+  /* ================= 🌈 초월 조각 · 초월 수치 리롤 (v2.3.8) ================= */
+  // 장비 기본 성능 = 부위 기본값 × 등급 배율 × 수치% × 티어 배율 (makeItem과 같은 식 · 수치 리롤 뒤 재계산용)
+  function itemBaseByPct(it) {
+    const baseMap = { weapon: 18, armor: 10, helm: 8, boots: 7, ring: 12 };
+    const rar = clamp(Math.floor(+it.rarity || 0), 0, 8);
+    const tier = clamp(Math.floor(+it.tier || 1), 1, 10);
+    const pct = clamp(Math.round(+it.pct || 100), 85, 120);
+    return Math.max(1, Math.round(baseMap[it.slot] * RARITY[rar].mult * (pct / 100) * Math.pow(1.62, tier - 1)));
+  }
+  function pctGradeTxt(pct) {
+    return pct >= 120 ? '🌟 SSS' : (pct >= 115 ? '💥 SS' : (pct >= 110 ? '✨ S' : (pct >= 101 ? '🎉 A' : 'B')));
+  }
+  // 불멸(6) 장비 분해 → 🌈 초월 조각 +1 (withStones면 강화석 15개를 먼저 넣고 3% 확률로 2배)
+  function gainTransPiece(it, withStones) {
+    if (!it || it.rarity !== 6) return null;
+    if (withStones && S.stones < TRANS_STONE_COST) return { ok: false, reason: 'stones' };
+    if (withStones) S.stones -= TRANS_STONE_COST;
+    const doubled = !!withStones && Math.random() < TRANS_DOUBLE_RATE;
+    const gain = TRANS_PIECE_GAIN * (doubled ? 2 : 1);
+    S.transPieces = Math.max(0, Math.floor(+S.transPieces || 0)) + gain;
+    return { ok: true, gain: gain, doubled: doubled, spend: withStones ? TRANS_STONE_COST : 0 };
+  }
+  // 초월 장비 수치 리롤: 🌈5 소모 → 85~120% 새 수치로 즉시 교체 (base·itemPower·스탯 재계산)
+  function rerollTrans(it) {
+    if (!it || it.rarity !== 7) return { ok: false, reason: 'rarity' };
+    const have = Math.max(0, Math.floor(+S.transPieces || 0));
+    if (have < TRANS_REROLL_COST) return { ok: false, reason: 'pieces', need: TRANS_REROLL_COST, have: have };
+    const before = clamp(Math.round(+it.pct || 100), 85, 120);
+    S.transPieces = have - TRANS_REROLL_COST;
+    it.pct = rollAbsPct();
+    it.base = itemBaseByPct(it);
+    const st = calcStats();
+    if (player.hp > st.maxHp) player.hp = st.maxHp;
+    save(); renderHUD();
+    return { ok: true, before: before, after: it.pct, left: S.transPieces };
+  }
+  function doReroll(it) {
+    const res = rerollTrans(it);
+    if (!res.ok) {
+      if (res.reason === 'pieces') toast('🌈 초월 조각이 부족해요 (필요 ' + TRANS_REROLL_COST + '개 · 보유 ' + (res.have || 0) + '개)');
+      else toast('초월 장비만 수치 리롤할 수 있어요');
+      return null;
+    }
+    return '🎲 수치 리롤: ' + res.before + '% → ' + res.after + '% ' + pctGradeTxt(res.after) + ' (🌈-' + TRANS_REROLL_COST + ' · 남은 ' + res.left + '개)';
   }
 
   /* ================= G 핸들러 ================= */
@@ -7181,6 +7271,7 @@
     let h = mHead('🛡️ 장비창 & 소켓');
     h += presetStrip('equip');
     h += rarityDotBarHtml();
+    h += '<div class="tiny" style="margin:0 2px 7px">🌈 초월 조각 <b>' + fmt(S.transPieces || 0) + '</b>개 · 불멸 분해 +1 (💎' + TRANS_STONE_COST + ' 추가 시 3% 2배) · 초월 리롤 🌈' + TRANS_REROLL_COST + '</div>';
     h += '<div id="bagRes" class="bag-res" style="display:none"></div>';
     h += '<div class="tabs"><div class="tab active" onclick="G.openEquip(\'equip\')">착용 장비</div><div class="tab" onclick="G.openEquip(\'gem\')">보석 합성</div></div>';
     h += '<div class="card"><div style="font-size:11px;font-weight:800;color:#60a5fa">🔮 세트 효과</div>' + setInfo +
@@ -7204,7 +7295,9 @@
       const canUpV = it.up < UP_MAX && S.gold >= upCostV && S.stones >= upStnV;
       h += '<div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto">' +
         '<button class="btn amber" style="padding:7px 9px;font-size:10.5px;white-space:nowrap" onclick="G.upEquipQuick(\'' + sl + '\')"' + (canUpV ? '' : ' disabled') + '>' + (it.up >= UP_MAX ? 'MAX' : '🔨 강화') + '</button>' +
-        '<button class="btn" style="padding:7px 9px;font-size:10.5px" onclick="G.openGemModal(\'' + sl + '\')">보석</button></div></div></div>';
+        '<button class="btn" style="padding:7px 9px;font-size:10.5px" onclick="G.openGemModal(\'' + sl + '\')">보석</button>' +
+        (it.rarity === 7 ? '<button class="btn purple" style="padding:7px 9px;font-size:10.5px;white-space:nowrap" onclick="G.rerollEquip(\'' + sl + '\')"' + (S.transPieces < TRANS_REROLL_COST ? ' disabled' : '') + '>🎲 리롤</button>' : '') +
+        '</div></div></div>';
     });
     h += '<div class="card"><div class="tiny">프리셋 탭을 누르면 그 장비 세트로 바로 바뀝니다(원터치 스왑). 보석·강화·세트 효과도 즉시 다시 계산됩니다.</div></div>';
     openModal(h, keepScroll);
@@ -7510,6 +7603,13 @@
     h += '</div></div></div>';
     h += '<div class="card"><div class="row"><div><strong>🛡️ 파괴 방지권</strong><div class="sub">보유 ' + S.protects + '장 · 파괴 확률에 걸릴 때만 강화 단계별 1~5장 소모</div></div><button class="btn ' + (useProtect ? 'green' : 'gray') + '" onclick="G.toggleProtBag(' + idx + ')">' + (useProtect ? '사용 ON' : '사용 OFF') + '</button></div></div>';
     h += '<button class="btn amber" style="width:100%;padding:12px;font-size:13px" onclick="G.upBagItem(' + idx + ')"' + (it.up >= UP_MAX || S.gold < cost || S.stones < stn ? ' disabled' : '') + '>' + (it.up >= UP_MAX ? '최대 강화 완료' : '🔨 강화하기 (' + fmt(cost) + 'G · 💎' + stn + ')') + '</button>';
+    // v2.3.8: 불멸 → 강화석 15개 추가 분해(3% 2배) · 초월 → 🌈5 수치 리롤
+    if (it.rarity === 6) {
+      h += '<button class="btn purple" style="width:100%;margin-top:6px;padding:10px;font-size:11.5px" onclick="G.salvageStones(' + idx + ')"' + (S.stones < TRANS_STONE_COST ? ' disabled' : '') + '>💎 강화석 ' + TRANS_STONE_COST + '개 추가 분해 (3% 확률 조각 2배) · 보유 💎' + fmt(S.stones) + '</button>';
+    }
+    if (it.rarity === 7) {
+      h += '<button class="btn purple" style="width:100%;margin-top:6px;padding:10px;font-size:11.5px" onclick="G.rerollBagUp(' + idx + ')"' + (S.transPieces < TRANS_REROLL_COST ? ' disabled' : '') + '>🎲 수치 리롤 (🌈' + TRANS_REROLL_COST + ') · 현재 ' + it.pct + '% · 보유 🌈' + fmt(S.transPieces || 0) + '</button>';
+    }
     h += '<div class="stat-btns"><button class="btn green" onclick="G.equipBag(' + idx + ')">장착</button>' +
       '<button class="btn amber" onclick="G.sellItem(' + idx + ')">판매</button>' +
       '<button class="btn gray" onclick="G.salvageItem(' + idx + ')">분해</button></div>';
@@ -7678,7 +7778,7 @@
   function openBag(keepScroll) {
     const prevTop = (keepScroll && modalBg.classList.contains('open')) ? modalBox.scrollTop : 0;
     let h = mHead('🎒 가방 (' + S.bag.length + '/' + BAG_MAX + ')');
-    h += '<div class="row" style="margin:0 0 7px;gap:6px"><span class="tiny">🪙 <b>' + fmt(S.gold) + '</b> G · 💎 <b>' + fmt(S.stones) + '</b>개 · 🔨 강화는 누르면 바로 1회</span>' +
+    h += '<div class="row" style="margin:0 0 7px;gap:6px"><span class="tiny">🪙 <b>' + fmt(S.gold) + '</b> G · 💎 <b>' + fmt(S.stones) + '</b>개 · 🌈 <b>' + fmt(S.transPieces || 0) + '</b>개 · 🔨 강화는 누르면 바로 1회</span>' +
       '<button class="mini-btn' + (useProtect ? ' on' : '') + '" style="flex:0 0 auto" onclick="G.toggleProtBagList()">🛡️ 방지권 ' + (useProtect ? 'ON' : 'OFF') + '</button></div>';
     h += '<div id="bagRes" class="bag-res"></div>';
     h += rarityDotBarHtml();
@@ -7841,15 +7941,57 @@
     toast('💰 판매: +' + fmt(price) + 'G' + (back ? ' · 💎 보석 ' + back + '개 회수' : ''));
     save(); renderHUD(); openBag(true);
   };
-  G.salvageItem = (idx) => {
+  G.salvageItem = (idx, withStones) => {
     const it = S.bag[idx];
     if (!it) return;
+    const useStones = !!withStones && it.rarity === 6;
+    if (useStones && S.stones < TRANS_STONE_COST) {
+      return toast('💎 강화석이 부족해요 (필요 ' + TRANS_STONE_COST + '개 · 보유 ' + fmt(S.stones) + '개)');
+    }
     const v = salvageValue(it);
+    // v2.3.8: 불멸(6) 분해 → 🌈 초월 조각 · 강화석 15개를 더 넣었으면 3% 확률로 2배
+    const pg = gainTransPiece(it, useStones);
     S.stones += v.stones; S.gold += v.gold;
     const back = returnItemGems(it);
     S.bag.splice(idx, 1);
-    toast('🔨 분해: 💎+' + v.stones + ', 🪙+' + fmt(v.gold) + 'G' + (back ? ' · 💎 보석 ' + back + '개 회수' : ''));
+    let msg = '🔨 분해: 💎+' + v.stones + ', 🪙+' + fmt(v.gold) + 'G' + (back ? ' · 💎 보석 ' + back + '개 회수' : '');
+    if (pg && pg.ok) {
+      msg += ' · 🌈 초월 조각 +' + pg.gain + (pg.spend
+        ? ' (💎-' + pg.spend + ' · ' + (pg.doubled ? '🎉 3% 2배 성공!' : '2배 실패') + ')'
+        : '');
+    }
+    toast(msg);
     save(); renderHUD(); openBag(true);
+  };
+  // v2.3.8: 불멸 장비를 강화석 15개를 넣어 분해 (3% 확률 조각 2배)
+  G.salvageStones = (idx) => G.salvageItem(idx, true);
+  G.cmpSalvageStones = () => { const idx = cmpIdx; hideCompare(); G.salvageItem(idx, true); };
+  // v2.3.8: 초월 장비 수치 리롤 — 가방 비교 / 가방 장비 상세 / 장착 장비 세 경로
+  G.cmpReroll = () => {
+    const idx = cmpIdx;
+    const it = S.bag[idx];
+    if (!it) return;
+    const msg = doReroll(it);
+    if (!msg) return;
+    openBag(true);
+    openCompare(idx);
+    toast(msg);
+  };
+  G.rerollBagUp = (idx) => {
+    const it = S.bag[idx];
+    if (!it) return;
+    const msg = doReroll(it);
+    if (!msg) return;
+    openBagUp(idx);
+    toast(msg);
+  };
+  G.rerollEquip = (sl) => {
+    const it = S.equip[sl];
+    if (!it) return;
+    const msg = doReroll(it);
+    if (!msg) return;
+    openEquip('equip', true);
+    bagResult(msg, 'ok');
   };
   G.bulkSell = (maxRar) => {
     let cnt = 0, gold = 0, gback = 0;
