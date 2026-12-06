@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v2.3.6 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v2.3.7 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -436,7 +436,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v2.3.6</span>
+        <span class="ver-badge" id="uiVer">v2.3.7</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -489,7 +489,7 @@
         <button class="mini-btn" id="btnStat">📊 스탯</button>
         <button class="mini-btn" id="btnEquip">🛡️ 장비</button>
         <button class="mini-btn sum" id="btnSummon" title="보스 소환석 1개로 지금 사냥터 보스를 바로 소환">👹 소환 (0)</button>
-        <button class="mini-btn" id="btnBag">🎒 0/50</button>
+        <button class="mini-btn" id="btnBag">🎒 0/100</button>
         <button class="mini-btn" id="btnSave">💾 저장</button>
       </div>
       <div class="qa-row qa5">
@@ -538,8 +538,8 @@
   /* ================= 상수 ================= */
   const SAVE_KEY = 'archer_rpg_v2';
   const MAX_LEVEL = 100;
-  const BAG_PER_SLOT = 10;            // 부위별 가방 칸 (활·갑옷·투구·신발·반지)
-  const BAG_MAX = BAG_PER_SLOT * 5;    // 총 50칸
+  const BAG_PER_SLOT = 20;            // v2.3.7: 부위별 가방 칸 10→20 (활·갑옷·투구·신발·반지)
+  const BAG_MAX = BAG_PER_SLOT * 5;    // 총 100칸
   const UP_MAX = 20;
   const PET_MAX = 100;
   const TOWER_STEPS = 20;      // Lv.500 ~ Lv.10,000 (500 단위)
@@ -657,7 +657,7 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v2.3.6';
+  const VER_TEXT = 'v2.3.7';
   // 영구 파밍 3종 한도 (pt)
   const PERM_EXP_MAX = 2000;      // 경험치 +0.1%/pt → 최대 +200%
   const PERM_MOBCAP_MAX = 300;    // 20pt당 +1마리 → 최대 +15마리
@@ -1268,7 +1268,7 @@
     if (!SLOTS.some(sl => s.presets[s.activePreset][sl])) s.activePreset = 0;  // 열화된 프리셋을 적용 중이면 1번으로
     s.equip = s.presets[s.activePreset];
     if (!Array.isArray(s.bag)) s.bag = [];
-    // 부위당 10개 초과분도 삭제하지 않고 그대로 보존한다 (신규 드랍만 막힘)
+    // 부위당 BAG_PER_SLOT개 초과분도 삭제하지 않고 그대로 보존한다 (신규 드랍만 막힘)
     s.bag = s.bag.map(normalizeItem).filter(Boolean);
     // v2.2.1: 구세이브에서 '지금 보유 중인 최상급 보석(tier 4)'만 1회 초기화한다.
     // 보석 등급·합성·상점 기능은 그대로 두고, 인벤토리와 장착·가방 장비 소켓에서만 제거한다.
@@ -5892,7 +5892,7 @@
       }
       return it;
     }
-    // 부위별 10칸 상한: 해당 부위가 가득 차면 새 장비는 들어오지 않는다
+    // 부위별 BAG_PER_SLOT칸 상한: 해당 부위가 가득 차면 새 장비는 들어오지 않는다
     if (bagSlotFull(it.slot)) {
       const nowT = Date.now();
       if (nowT - bagFullToastAt > 4000) {   // 같은 안내가 드랍마타 반복되지 않도록 4초 간격
