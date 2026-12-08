@@ -548,7 +548,7 @@ function headerHTML(){
     +'</div></header>';
 }
 function tabsHTML(){
-  var items=[['home','🏠','홈']];
+  var items=[['home','📅','오늘일정']];
   if(isLead()) items.push(['lead','🧭','인도자']);
   items.push(['zone','🗺','내 구역'],['stand','🚏','전시대'],['hours','⏱','봉사시간']);
   if(isAdmin()) items.push(['admin','⚙','관리']);
@@ -577,7 +577,7 @@ function dateCard(d,key){
     +'</div>';
 }
 
-/* ── 홈: 모임 참석 ── */
+/* ── 오늘일정(홈): 모임 참석 ── */
 function viewHome(){
   var d=ui.date;
   var ms=db.meetings.filter(function(m){ return m.date===d; }).sort(byTime);
