@@ -162,6 +162,9 @@ input,textarea{font-family:inherit;font-size:16px;-webkit-user-select:text;user-
 .preview b{color:#c2410c;font-size:12.5px;letter-spacing:-.3px}
 .preview .k{color:#5b6580}
 .preview .bad{color:#c9302c;font-weight:800}
+.savedAt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;margin:-2px 0 10px;padding:7px 10px;border-radius:9px;background:#f4f7fb;border:1px solid #e3eaf4;font-size:10.5px;color:#5b6580}
+.savedAt b{color:#33507a;font-weight:700;font-size:11px}
+.savedAt span{color:#9aa6bb}
 .actions{display:grid;gap:7px}
 .btn{display:block;width:100%;border-radius:11px;padding:13px 10px;font-size:14px;font-weight:700;text-align:center;border:1.5px solid transparent;line-height:1.25}
 .btn.primary{background:#e2622b;color:#fff}
@@ -285,6 +288,21 @@ var $ = function(s,r){ return (r||document).querySelector(s); };
 var pad = function(n){ return (n<10?"0":"")+n; };
 var ymd = function(y,m,d){ return y+"-"+pad(m)+"-"+pad(d); };
 var ym = function(y,m){ return y+"-"+pad(m); };
+/* 기록(저장)한 시각 — 기기 시간 기준, 예: 2026-12-09T00:24:05 */
+function stamp(){
+  var d = new Date();
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+
+         pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+}
+/* 2026-12-09T00:24:05 → 12월 9일 오전 12:24 */
+function fmtStamp(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(s||""));
+  if (!m) return "";
+  var hh = +m[4], mi = m[5];
+  var ap = hh < 12 ? "오전" : "오후";
+  var h12 = hh % 12; if (h12 === 0) h12 = 12;
+  return (+m[2]) + "월 " + (+m[3]) + "일 " + ap + " " + h12 + ":" + mi;
+}
 var money = function(n){ return Number(n||0).toLocaleString("ko-KR"); };
 var r3 = function(v){ return Math.round((Number(v)||0)*1000)/1000; };
 var esc = function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -326,7 +344,8 @@ function blankState(){
     settings: { corr:DEF.corr, heat:DEF.heat, rate:DEF.rate, base:DEF.base },
     /* base: { "2026-12": 1238.4 }  ← 그 달 1일 계산 기준(전달 말일 계량기) 직접 입력값 */
     base: {},
-    /* days: { "2026-12-03": { m: 1248.8, memo:"" } }  m = 그날 계량기 지침 */
+    /* days: { "2026-12-03": { m: 1248.8, memo:"", at:"2026-12-03T18:20:05" } }
+       m = 그날 계량기 지침, at = 그 기록을 저장한 시각 */
     days: {}
   };
 }
@@ -363,13 +382,15 @@ function readState(o){
       /* v1(사용량) 기록은 계량기 지침으로 바꿀 수 없어 옮기지 않는다 — 메모만 남긴다 */
       var v = typeof r === "object" ? r.m : r;
       var memo = typeof r === "object" ? r.memo : "";
+      var at = (typeof r === "object" && typeof r.at === "string" &&
+                /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(r.at)) ? r.at : null;
       var nv = Number(v);
       if (v == null || !isFinite(nv) || nv < 0){
         /* 지침 없이 메모만 있는 날 */
-        if (String(memo||"").trim()) s.days[k] = { m:null, memo:String(memo).slice(0,60) };
+        if (String(memo||"").trim()) s.days[k] = { m:null, memo:String(memo).slice(0,60), at:at };
         return;
       }
-      s.days[k] = { m: Math.min(r3(nv), 9999999), memo: String(memo||"").slice(0,60) };
+      s.days[k] = { m: Math.min(r3(nv), 9999999), memo: String(memo||"").slice(0,60), at:at };
     });
   }
   return s;
@@ -479,7 +500,7 @@ function monthStats(y,m){
     if (k.slice(0,7) !== mk) return;
     var r = S.days[k];
     if (!r) return;
-    recs.push({ k:k, m:(typeof r.m === "number" ? r.m : null), memo:r.memo||"", d:+k.slice(8,10) });
+    recs.push({ k:k, m:(typeof r.m === "number" ? r.m : null), memo:r.memo||"", d:+k.slice(8,10), at:r.at||"" });
   });
   recs.sort(function(a,b){ return a.k < b.k ? -1 : 1; });
   var n = recs.length;
@@ -560,7 +581,8 @@ function renderCal(){
     } else {
       body = '<span class="cval none">＋</span>';
     }
-    html += '<button class="' + cls + '" data-d="' + k + '" aria-label="' + m + '월 ' + d + '일 계량기 입력">' +
+    html += '<button class="' + cls + '" data-d="' + k + '" aria-label="' + m + '월 ' + d + '일 계량기 입력' +
+            (r && r.at ? ' (' + fmtStamp(r.at) + ' 기록)' : '') + '">' +
             '<span class="cnum"><b>' + d + '</b>' + memoDot + '</span>' + body + '</button>';
   }
   $("#grid").innerHTML = html;
@@ -753,6 +775,7 @@ function openDay(k){
   var row = S.days[k];
   var v = (row && typeof row.m === "number") ? fmtMeter(row.m) : "";
   var memo = row ? row.memo : "";
+  var atTxt = (row && row.at) ? fmtStamp(row.at) : "";
   var dowL = DOWL[new Date(y, m-1, d).getDay()];
   var prev = prevReadingFor(k);
 
@@ -774,6 +797,8 @@ function openDay(k){
       '<input id="dMemo" class="field" type="text" maxlength="40" autocomplete="off" ' +
         'placeholder="예: 난방 22도, 3일 외출" value="' + esc(memo) + '">' +
     '</div>' +
+    (atTxt ? '<div class="savedAt">🕘 기록 시각 <b>' + esc(atTxt) + '</b>' +
+      '<span>다시 저장하면 그 시각으로 바뀌어요</span></div>' : '') +
     '<div class="preview" id="dPrev"></div>' +
     '<div class="actions">' +
       '<button class="btn primary" id="dSave">저장</button>' +
@@ -855,8 +880,8 @@ function openDay(k){
       return;
     }
     if (!hasNum){
-      S.days[k] = { m:null, memo: memoV };
-      save(); closeSheet(); toast("메모만 저장했어요");
+      S.days[k] = { m:null, memo: memoV, at: stamp() };
+      save(); closeSheet(); toast("메모만 저장했어요 · " + fmtStamp(S.days[k].at));
       return;
     }
     if (p.v != null && n < p.v){
@@ -864,8 +889,8 @@ function openDay(k){
       toast("직전 지침(" + fmtMeter(p.v) + ")보다 작아요 · 계량기 숫자를 확인해 주세요");
       return;
     }
-    S.days[k] = { m: Math.round(n*100)/100, memo: memoV };
-    save(); closeSheet(); toast("저장했어요");
+    S.days[k] = { m: Math.round(n*100)/100, memo: memoV, at: stamp() };
+    save(); closeSheet(); toast("저장했어요 · " + fmtStamp(S.days[k].at));
   });
   (function(){
     var del = $("#dDel");
