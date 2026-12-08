@@ -89,6 +89,27 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .empty .et{font-weight:800;margin-bottom:4px}
 .datecard{display:flex;align-items:center;gap:8px;padding:10px}
 .datecard .inp{min-height:42px;font-size:15px}
+/* 배정된 구역(오늘일정) */
+.assignzone{margin:2px 0 2px;padding:0 2px}
+.assignzone>.sechead{margin:6px 2px 4px}
+.assignzone>.card{border-color:#cfdcff;background:linear-gradient(180deg,#fdfeff,#f7faff)}
+/* 모임 일정 등록(전체 화면) */
+.nmpage{display:flex;flex-direction:column;min-height:100%}
+.nm-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.nm-dow{text-align:center;font-size:11px;font-weight:800;color:var(--muted);padding:2px 0}
+.nm-dow.sun{color:var(--danger)}
+.nm-dow.sat{color:var(--brand)}
+.nm-day{position:relative;min-height:40px;border-radius:10px;background:#f5f7fb;color:#46536a;font-size:13.5px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;border:1px dashed transparent;padding:0}
+.nm-day.blank{background:transparent;pointer-events:none}
+.nm-day.today{box-shadow:inset 0 0 0 1.5px #b9cdfb}
+.nm-day.sel{background:var(--brand);color:#fff;border-color:var(--brand)}
+.nm-day.proj{background:var(--soft);color:var(--brand);border:1px dashed #9fbcff}
+.nm-day.sel.proj{background:var(--brand);color:#fff;border-style:solid;border-color:var(--brand)}
+.nm-foot{position:sticky;bottom:0;z-index:3;margin-top:auto;background:#fff;border-top:1px solid var(--line);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom)*0);display:flex;flex-direction:column;gap:6px}
+.nm-foot .btn{width:100%}
+.nm-sum{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 /* login */
 .login{min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 30px) 18px 28px;display:flex;flex-direction:column;gap:12px;max-width:470px;margin:0 auto}
 .brandbig{font-size:22px;font-weight:900;display:flex;align-items:center;gap:8px;letter-spacing:-.5px}
@@ -170,7 +191,7 @@ var sheetEl=document.getElementById('sheet');
 var toastEl=document.getElementById('toast');
 
 var db=null, me=null, pendingRender=false;
-var ui={tab:'home',date:'',leadDate:'',meetPick:null,standDate:'',month:'',sheet:null,memoEdit:null,confirm:null,openSec:{}};
+var ui={tab:'home',date:'',leadDate:'',meetPick:null,standDate:'',month:'',sheet:null,memoEdit:null,confirm:null,openSec:{},newMeet:null};
 
 /* ────────────────────────── 유틸 ────────────────────────── */
 function esc(s){
@@ -548,9 +569,8 @@ function headerHTML(){
     +'</div></header>';
 }
 function tabsHTML(){
-  var items=[['home','📅','오늘일정']];
+  var items=[['home','📅','오늘일정'],['zone','🗺','내 구역'],['stand','🚏','전시대'],['hours','⏱','봉사시간']];
   if(isLead()) items.push(['lead','🧭','인도자']);
-  items.push(['zone','🗺','내 구역'],['stand','🚏','전시대'],['hours','⏱','봉사시간']);
   if(isAdmin()) items.push(['admin','⚙','관리']);
   return '<nav class="tabs">'+items.map(function(it){
     return '<button class="'+(ui.tab===it[0]?'on':'')+'" data-act="tab" data-v="'+it[0]+'">'
@@ -560,7 +580,9 @@ function tabsHTML(){
 function viewHTML(){
   if(ui.tab==='lead' && !isLead()) ui.tab='home';
   if(ui.tab==='admin' && !isAdmin()) ui.tab='home';
+  if(ui.tab==='meetNew' && !isAdmin()) ui.tab='home';
   switch(ui.tab){
+    case 'meetNew': return viewMeetNew();
     case 'lead': return viewLead();
     case 'zone': return viewZone();
     case 'stand': return viewStand();
@@ -584,8 +606,25 @@ function viewHome(){
   return '<div class="pad">'
     +dateCard(d,'date')
     +'<div class="sechead">'+fmtDate(d)+' 모임 <span class="muted sm">'+ms.length+'건</span></div>'
-    +(ms.length?ms.map(meetingCard).join(''):emptyCard('이 날짜에는 모임이 없습니다','관리자 탭 → 모임·전시대에서 추가할 수 있습니다'))
+    +(ms.length?ms.map(function(m){ return meetingCard(m)+homeAssignHTML(m); }).join(''):emptyCard('이 날짜에는 모임이 없습니다','관리자 탭 → 모임·전시대에서 추가할 수 있습니다'))
     +'</div>';
+}
+/* 모임 카드 아래 — 나에게 배정된 구역(바로 봉사) */
+function homeAssignHTML(m){
+  var mine=(m.attendees||[]).indexOf(me.id)>=0;
+  var as=db.assignments.filter(function(a){ return a.meetingId===m.id && a.userId===me.id; });
+  if(!as.length) return '';
+  var seenZ={}, cards='';
+  as.forEach(function(a){
+    if(seenZ[a.zoneId]) return;
+    var z=zoneById(a.zoneId); if(!z) return;
+    seenZ[a.zoneId]=1;
+    cards+=zoneCard(z,{label:'바로 봉사'});
+  });
+  if(!cards) return '';
+  return '<div class="assignzone">'
+    +'<div class="sechead">📌 배정된 구역 <span class="badge'+(mine?' me':'')+'">'+(mine?'참석 중':'모임 미참석')+'</span></div>'
+    +cards+'</div>';
 }
 function meetingCard(m){
   var att=m.attendees||[];
@@ -677,21 +716,26 @@ function viewZone(){
   var zones=ids.map(zoneById).filter(Boolean);
   return '<div class="pad">'
     +'<div class="sechead">내 구역 <span class="muted sm">'+zones.length+'곳</span></div>'
-    +(zones.length?zones.map(zoneCard).join(''):emptyCard('배정된 구역이 없습니다','인도자가 모임 참석자에게 구역을 배정하면 여기에 나타납니다'))
+    +(zones.length?zones.map(function(z){ return zoneCard(z); }).join(''):emptyCard('배정된 구역이 없습니다','인도자가 모임 참석자에게 구역을 배정하면 여기에 나타납니다'))
     +'</div>';
 }
-function zoneCard(z){
+function zoneCard(z,opt){
+  opt=opt||{};
   var st=zoneProgress(z);
-  var ms=myAssignments().filter(function(a){ return a.zoneId===z.id; })
-    .map(function(a){ return db.meetings.filter(function(m){ return m.id===a.meetingId; })[0]; })
-    .filter(Boolean).sort(function(a,b){ return (a.date+a.time).localeCompare(b.date+b.time); });
-  var next=ms[ms.length-1];
+  var meta='세대 '+st.total+'곳 · 완료 '+st.done+' · 부재 '+st.absent;
+  if(!opt.label){
+    var ms=myAssignments().filter(function(a){ return a.zoneId===z.id; })
+      .map(function(a){ return db.meetings.filter(function(m){ return m.id===a.meetingId; })[0]; })
+      .filter(Boolean).sort(function(a,b){ return (a.date+a.time).localeCompare(b.date+b.time); });
+    var next=ms[ms.length-1];
+    if(next) meta+=' · '+fmtDate(next.date)+' '+esc(next.time);
+  }
   return '<article class="card">'
     +'<div class="row between"><div class="ttl">'+esc(String(z.no))+'구역 · '+esc(z.name)+'</div><span class="badge">'+esc(z.type)+'</span></div>'
-    +'<div class="meta">세대 '+st.total+'곳 · 완료 '+st.done+' · 부재 '+st.absent+(next?' · '+fmtDate(next.date)+' '+esc(next.time):'')+'</div>'
+    +'<div class="meta">'+meta+'</div>'
     +'<div class="bar"><i style="width:'+st.pct+'%"></i></div>'
     +'<div class="row between" style="margin-top:6px"><span class="muted sm">진행률 '+st.pct+'%</span>'
-    +'<button class="btn sm primary" data-act="openZone" data-id="'+z.id+'">세대 열기</button></div>'
+    +'<button class="btn sm primary" data-act="openZone" data-id="'+z.id+'">'+esc(opt.label||'세대 열기')+'</button></div>'
     +'</article>';
 }
 
@@ -790,6 +834,7 @@ function viewAdmin(){
     /* 모임·전시대 */
     +'<details class="card" data-sec="meets" '+secOpen('meets')+'><summary>📅 모임·전시대 <span class="muted sm">모임 '+db.meetings.length+' · 전시대 '+db.stands.length+'</span></summary>'
     +'<div class="stack">'
+    +'<button class="btn primary full" data-act="meetNew">📅 모임 일정 등록 <span style="font-weight:600;opacity:.9;font-size:12.5px">여러 날·반복</span></button>'
     +'<div class="ttl" style="font-size:13.5px">모임 추가</div>'
     +'<div class="row gap"><input class="inp" type="date" id="mDate" value="'+todayYmd()+'" style="flex:1;min-height:40px;font-size:14px">'
     +'<input class="inp" type="time" id="mTime" value="09:30" style="width:104px;min-height:40px;font-size:14px">'
@@ -860,6 +905,140 @@ function zoneAdminCard(z){
     +'<div class="row between" style="margin-top:6px"><button class="btn sm primary" data-act="bulkHouse" data-z="'+z.id+'">붙여넣기 등록</button>'
     +'<button class="btn sm danger" data-act="delZone" data-id="'+z.id+'" data-confirm="1">구역 삭제</button></div>'
     +'</details>';
+}
+
+/* ── 모임 일정 등록 (전체 화면 · 다중 날짜 · 반복) ── */
+function nmState(){
+  if(!ui.newMeet){
+    ui.newMeet={ym:todayYmd().slice(0,7),sel:{},repeat:'none',weeks:4,days:4,time:'09:30',place:'',cap:8};
+  }
+  return ui.newMeet;
+}
+function nmSelList(){
+  var st=nmState();
+  return Object.keys(st.sel).filter(function(k){ return st.sel[k]; }).sort();
+}
+function nmDates(){
+  var st=nmState(), sel=nmSelList(), map={};
+  if(!sel.length) return [];
+  if(st.repeat==='weekly'){
+    var n=Math.max(1,Math.min(12,st.weeks||1));
+    sel.forEach(function(d){ for(var k=0;k<n;k++) map[ymdAdd(d,7*k)]=1; });
+  }else if(st.repeat==='daily'){
+    if(sel.length>=2){
+      var cur=sel[0], end=sel[sel.length-1], g=0;
+      while(cur<=end && g++<400){ map[cur]=1; cur=ymdAdd(cur,1); }
+    }else{
+      var dn=Math.max(1,Math.min(60,st.days||1));
+      for(var i=0;i<dn;i++) map[ymdAdd(sel[0],i)]=1;
+    }
+  }else{
+    sel.forEach(function(d){ map[d]=1; });
+  }
+  return Object.keys(map).sort();
+}
+function nmGridHTML(){
+  var st=nmState(), ym=st.ym;
+  var y=+ym.slice(0,4), mo=+ym.slice(5,7);
+  var startDow=new Date(y,mo-1,1,12).getDay();
+  var lastDay=new Date(y,mo,0,12).getDate();
+  var proj={}; nmDates().forEach(function(d){ proj[d]=1; });
+  var today=todayYmd(), cells='';
+  for(var i=0;i<startDow;i++) cells+='<div class="nm-day blank"></div>';
+  for(var d=1;d<=lastDay;d++){
+    var ds=y+'-'+pad2(mo)+'-'+pad2(d);
+    var cls='nm-day';
+    if(st.sel[ds]) cls+=' sel';
+    if(proj[ds]) cls+=' proj';
+    if(ds===today) cls+=' today';
+    cells+='<button class="'+cls+'" data-act="nmDay" data-v="'+ds+'" aria-label="'+fmtDate(ds)+'">'+d+'</button>';
+  }
+  return '<div class="nm-cal">'+WEEK.split('').map(function(w,i){
+    return '<div class="nm-dow'+(i===0?' sun':(i===6?' sat':''))+'" style="font-size:11px">'+w+'</div>';
+  }).join('')+cells+'</div>';
+}
+function nmPlanHTML(){
+  var ds=nmDates();
+  if(!ds.length) return '<div class="hint" style="margin-top:4px">달력에서 날짜를 눌러 고르세요. 여러 날을 한번에 고를 수 있습니다.</div>';
+  var show=ds.slice(0,8).map(function(d){ return '<span class="badge me">'+fmtDate(d)+'</span>'; }).join('');
+  var more=ds.length>8?'<span class="badge">외 '+(ds.length-8)+'건</span>':'';
+  return '<div class="sechead" style="margin-top:10px">등록 예정 <span class="muted sm">'+ds.length+'건</span></div>'
+    +'<div class="nm-sum">'+show+more+'</div>';
+}
+function nmBtnText(){ var n=nmDates().length; return n?(n+'건 등록'):'날짜를 선택하세요'; }
+function nmFootText(){
+  var st=nmState(), n=nmDates().length;
+  if(!n) return '등록할 날짜가 아직 없습니다';
+  var pre=st.repeat==='weekly'?('매주 같은 요일 · '):(st.repeat==='daily'?'매일 · ':'');
+  return pre+n+'건 등록 예정';
+}
+function nmRefresh(){
+  var g=document.getElementById('nmGrid'); if(g) g.innerHTML=nmGridHTML();
+  var p=document.getElementById('nmPlan'); if(p) p.innerHTML=nmPlanHTML();
+  var c=document.getElementById('nmSelCount'); if(c) c.textContent='선택 '+nmSelList().length+'일';
+  var f=document.getElementById('nmFootLabel'); if(f) f.textContent=nmFootText();
+  var b=document.getElementById('nmBtn'); if(b) b.textContent=nmBtnText();
+}
+function viewMeetNew(){
+  var st=nmState(), ym=st.ym;
+  var recent=[], seenP={};
+  db.meetings.slice().sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); }).forEach(function(m){
+    var p=String(m.place||'').trim();
+    if(p && !seenP[p] && recent.length<5){ seenP[p]=1; recent.push(p); }
+  });
+  var modes=[['none','반복 없음'],['weekly','매주 같은 요일'],['daily','매일']];
+  var rep='<div class="chips" style="margin-top:8px">'+modes.map(function(md){
+    return '<button class="chip '+(st.repeat===md[0]?'on':'')+'" data-act="nmRepeat" data-v="'+md[0]+'">'+md[1]+'</button>';
+  }).join('')+'</div>';
+  if(st.repeat==='weekly'){
+    rep+='<div class="row gap" style="margin-top:10px"><span class="sm">반복</span>'
+      +'<input class="inp" id="nmWeeks" data-nm="weeks" type="number" inputmode="numeric" min="1" max="12" value="'+(st.weeks||4)+'" style="width:82px;min-height:42px;font-size:14px;text-align:center">'
+      +'<span class="sm">주</span></div>'
+      +'<p class="hint">고른 날짜의 요일 그대로 1주 간격으로 반복합니다. (1~12주)</p>';
+  }else if(st.repeat==='daily'){
+    if(nmSelList().length>=2){
+      rep+='<p class="hint">처음 고른 날부터 마지막 고른 날까지 <b>매일</b> 등록합니다.</p>';
+    }else{
+      rep+='<div class="row gap" style="margin-top:10px"><span class="sm">며칠간</span>'
+        +'<input class="inp" id="nmDays" data-nm="days" type="number" inputmode="numeric" min="1" max="60" value="'+(st.days||4)+'" style="width:82px;min-height:42px;font-size:14px;text-align:center">'
+        +'<span class="sm">일</span></div>'
+        +'<p class="hint">날짜를 하나만 고르면 그날부터 연속으로 등록합니다. 여러 날을 고르면 처음~마지막 날 사이를 모두 등록합니다.</p>';
+    }
+  }else{
+    rep+='<p class="hint">고른 날짜에만 등록합니다.</p>';
+  }
+  return '<div class="nmpage"><div class="pad">'
+    +'<div class="row between"><button class="btn sm ghost" data-act="nmBack">← 뒤로</button>'
+    +'<span class="muted sm">관리자 · 모임 일정 등록</span></div>'
+    +'<article class="card">'
+      +'<div class="row between"><button class="btn sm ghost" data-act="nmMonth" data-v="-1" aria-label="이전 달" style="min-width:42px">‹</button>'
+      +'<div style="text-align:center"><div style="font-weight:800">'+monthLabel(ym)+'</div>'
+      +(ym!==todayYmd().slice(0,7)?'<button class="muted sm" data-act="nmThisMonth" style="font-size:11px">이번 달</button>':'<span class="muted sm">이번 달</span>')
+      +'</div><button class="btn sm ghost" data-act="nmMonth" data-v="1" aria-label="다음 달" style="min-width:42px">›</button></div>'
+      +'<div id="nmGrid">'+nmGridHTML()+'</div>'
+      +'<div class="row between" style="margin-top:12px"><span class="muted sm" id="nmSelCount">선택 '+nmSelList().length+'일</span>'
+      +'<button class="btn sm ghost" data-act="nmClear">선택 해제</button></div>'
+    +'</article>'
+    +'<article class="card"><div class="ttl" style="font-size:14px">반복 설정</div>'+rep+'</article>'
+    +'<article class="card"><div class="ttl" style="font-size:14px">시간 · 장소 · 정원</div>'
+      +'<div class="muted sm">모든 날짜에 똑같이 적용됩니다.</div>'
+      +'<div class="row gap" style="margin-top:6px;align-items:flex-end">'
+      +'<div style="flex:1"><label class="lbl">시간</label><input class="inp" id="nmTime" data-nm="time" type="time" value="'+esc(st.time||'09:30')+'" style="min-height:44px;font-size:14px"></div>'
+      +'<div style="width:86px"><label class="lbl">정원</label><input class="inp" id="nmCap" data-nm="cap" type="number" inputmode="numeric" min="1" max="99" value="'+(st.cap||8)+'" style="min-height:44px;font-size:14px;text-align:center"></div>'
+      +'</div>'
+      +'<label class="lbl">장소</label><input class="inp" id="nmPlace" data-nm="place" placeholder="예: 효자동 남부 구역 봉사" value="'+esc(st.place||'')+'" style="min-height:44px;font-size:15px;font-weight:700">'
+      +(recent.length?'<div class="chips" style="margin-top:8px">'+recent.map(function(p){
+          return '<button class="chip" data-act="nmPlace" data-v="'+esc(p)+'">'+esc(p)+'</button>';
+        }).join('')+'</div><p class="hint">최근 쓴 장소를 누르면 바로 채워집니다.</p>':'')
+    +'</article>'
+    +'<div id="nmPlan">'+nmPlanHTML()+'</div>'
+    +'<div style="height:6px"></div>'
+    +'</div>'
+    +'<div class="nm-foot">'
+      +'<div class="muted sm" id="nmFootLabel" style="text-align:center">'+nmFootText()+'</div>'
+      +'<button class="btn primary" id="nmBtn" data-act="nmSave">'+nmBtnText()+'</button>'
+    +'</div>'
+    +'</div>';
 }
 
 /* ────────────────────────── 시트 ────────────────────────── */
@@ -951,6 +1130,54 @@ function handleAct(act,el){
   var id=el.getAttribute('data-id'), zid=el.getAttribute('data-z'), hid=el.getAttribute('data-h'), v=el.getAttribute('data-v');
   switch(act){
     case 'tab': ui.tab=v; ui.sheet=null; ui.confirm=null; render(); break;
+    /* 모임 일정 등록 페이지 */
+    case 'meetNew':
+      ui.newMeet=null; ui.tab='meetNew'; ui.sheet=null; ui.confirm=null; render();
+      var nmMain=document.querySelector('main'); if(nmMain) nmMain.scrollTop=0;
+      break;
+    case 'nmBack':
+      ui.tab='admin'; if(!ui.openSec) ui.openSec={}; ui.openSec.meets=true; render();
+      var nmBackSec=document.querySelector('details.card[data-sec=meets]');
+      if(nmBackSec) nmBackSec.scrollIntoView({block:'start'});
+      break;
+    case 'nmMonth': {
+      var nms=nmState();
+      var nmd=new Date(nms.ym+'-01T12:00:00'); nmd.setMonth(nmd.getMonth()+parseInt(v,10));
+      nms.ym=nmd.getFullYear()+'-'+pad2(nmd.getMonth()+1); render(); break;
+    }
+    case 'nmThisMonth': nmState().ym=todayYmd().slice(0,7); render(); break;
+    case 'nmDay': {
+      var stn=nmState();
+      if(stn.sel[v]) delete stn.sel[v]; else stn.sel[v]=1;
+      render(); break;
+    }
+    case 'nmRepeat': nmState().repeat=v; render(); break;
+    case 'nmClear': nmState().sel={}; render(); break;
+    case 'nmPlace':
+      nmState().place=v; render(); break;
+    case 'nmSave': {
+      var stv=nmState(), dates=nmDates();
+      if(!dates.length){ toast('달력에서 날짜를 먼저 선택해 주세요'); break; }
+      var place=String(stv.place||'').trim();
+      if(!place){ toast('장소를 입력해 주세요'); break; }
+      var mtime=String(stv.time||'09:30');
+      var mcap=Math.max(1,Math.min(99,parseInt(stv.cap,10)||8));
+      var added=0, dup=0;
+      dates.forEach(function(d){
+        if(db.meetings.some(function(m){ return m.date===d && m.time===mtime; })){ dup++; return; }
+        db.meetings.push({id:genId(),date:d,time:mtime,place:place,capacity:mcap,attendees:[]});
+        added++;
+      });
+      var msg=added+'건 등록'+(dup?' · 중복 '+dup+'건 건너뜀':'');
+      if(!added){ toast('0건 등록 · 중복 '+dup+'건 건너뜀'); break; }
+      ui.newMeet=null; ui.tab='admin';
+      if(!ui.openSec) ui.openSec={}; ui.openSec.meets=true;
+      commit(['meetings']);
+      toast(msg);
+      var nmEndSec=document.querySelector('details.card[data-sec=meets]');
+      if(nmEndSec) nmEndSec.scrollIntoView({block:'start'});
+      break;
+    }
     case 'menuUndefined': break;
     case 'menu': ui.sheet={type:'menu'}; renderSheet(); break;
     case 'closeSheet': closeSheet(); break;
@@ -1179,6 +1406,14 @@ document.addEventListener('click',function(e){
   var act=el.getAttribute('data-act');
   if(!confirmGate(act,el)) return;
   handleAct(act,el);
+});
+document.addEventListener('input',function(e){
+  var el=e.target, k=el.getAttribute&&el.getAttribute('data-nm');
+  if(!k) return;
+  var st=nmState();
+  if(k==='cap'||k==='weeks'||k==='days') st[k]=parseInt(el.value,10)||0;
+  else st[k]=el.value;
+  if(k==='weeks'||k==='days') nmRefresh();
 });
 document.addEventListener('change',function(e){
   var el=e.target, k=el.getAttribute&&el.getAttribute('data-change');
