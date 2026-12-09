@@ -461,6 +461,8 @@ function normalize(d){
   if(typeof d.settings.fbOff!=='boolean') d.settings.fbOff=false;
   if(typeof d.settings.backupEvery!=='string') d.settings.backupEvery='off';
   if(typeof d.settings.backupAt!=='number') d.settings.backupAt=0;
+  /* 서버 저장 모양 — 'v2' 면 레코드 단위(service/data/<컬렉션>/<id>), 비어 있으면 아직 예전 배열 모양 */
+  if(typeof d.settings.dataShape!=='string') d.settings.dataShape='';
   /* 매주 반복 일정 규칙 — skip 은 '이 주는 빼기' 날짜 목록 */
   if(!Array.isArray(d.recurring)) d.recurring=[];
   d.recurring.forEach(function(r){
@@ -558,21 +560,32 @@ function seedState(){
   });
 }
 
-/* ────────────────────────── 실시간 동기화 (Firebase RTDB REST) ────────────────────────── */
+/* ────────────────────────── 실시간 동기화 (Firebase RTDB REST · 레코드 단위 저장) ──────────────────────────
+   서버 모양: service/data/<컬렉션>/<레코드id> = 레코드 객체 하나
+     예) service/data/zones/z-1 = {id:'z-1',no:1,name:'효자동 남부',type:'호별',households:[…]}
+   · 레코드마다 따로 PUT 하므로 서로 다른 레코드를 동시에 고쳐도 서로 덮지 않는다
+     (같은 레코드를 동시에 고치면 마지막 저장이 이긴다 — 예전과 같다)
+   · 삭제는 PUT …/<id> 에 본문 null
+   · 예전 모양(service/data/<컬렉션> = 배열 전체)은 연결할 때 한 번 레코드 단위로 옮긴다(settings.dataShape='v2')
+*/
 var pushTimers={};
 var sync={
   base:'', on:false, state:'local', err:'', meta:{}, timer:null, busy:false, lastAt:0,
-  es:null, retry:0, retryTimer:null, fbTimer:null, applying:false, applyingAgain:null, localWrites:{}, wakeAt:0,
-  get:function(path){
-    return fetch(this.base+'/service/'+path+'.json',{cache:'no-store'}).then(function(r){
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      return r.text();
-    }).then(function(t){ return t?JSON.parse(t):null; });
-  },
-  put:function(path,val){
-    return fetch(this.base+'/service/'+path+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(val)})
-      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); });
-  }
+  es:null, retry:0, retryTimer:null, fbTimer:null,
+  sent:{},        /* {컬렉션:{id:JSON문자열}} — 서버에 있다고 아는 레코드. 이것과 달라진 것만 올린다 */
+  inflight:{},    /* '컬렉션/id' → 지금 올리는 중인 JSON. 내 변경이 메아리로 돌아온 것과 남의 변경을 가른다 */
+  queuedKeys:{},  /* 마이그레이션 중 미뤄 둔 컬렉션 */
+  migrating:false, applying:false, wakeAt:0
+};
+sync.get=function(path){
+  return fetch(this.base+'/service/'+path+'.json',{cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.text();
+  }).then(function(t){ return t?JSON.parse(t):null; });
+};
+sync.put=function(path,val){
+  return fetch(this.base+'/service/'+path+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(val)})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); });
 };
 function syncLabel(){
   if(!sync.base) return '로컬';
@@ -591,7 +604,7 @@ function renderSync(){
 }
 function syncStatusText(){
   if(!sync.base) return '지금은 이 기기(브라우저)에만 저장됩니다. Firebase 주소를 넣으면 여러 기기가 같은 자료를 봅니다.';
-  if(sync.state==='online') return '연결됨 · 실시간 수신 중'+(sync.lastAt?' · 최근 동기화 '+new Date(sync.lastAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'');
+  if(sync.state==='online') return '연결됨 · 레코드 단위로 주고받는 중'+(sync.lastAt?' · 최근 동기화 '+new Date(sync.lastAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'');
   if(sync.state==='error') return '연결 오류: '+sync.err+' — 로컬 저장은 계속 동작하며 자동으로 다시 시도합니다.';
   return '연결 중…';
 }
@@ -606,56 +619,268 @@ function normFbUrl(u){
     return s;
   }catch(e){ return ''; }
 }
-function applyRemoteMeta(meta){
-  meta=meta||{};
-  var keys=Object.keys(meta).filter(function(k){ return COLLS.indexOf(k)>=0; });
-  return keys.reduce(function(p,k){
-    return p.then(function(){
-      return sync.get('data/'+k).then(function(d){
-        if(Array.isArray(d)) db[k]=normalize({})[k].concat(d);
-        sync.meta[k]=Math.max(sync.meta[k]||0, Number(meta[k])||0);
-      });
-    });
-  },Promise.resolve()).then(function(){
-    try{ localStorage.setItem(LS_META,JSON.stringify(sync.meta)); }catch(e){}
-    saveLocal();
-    refreshMe();
+function saveMeta(){ try{ localStorage.setItem(LS_META,JSON.stringify(sync.meta)); }catch(e){} }
+function recJson(r){ return JSON.stringify(r); }
+function sentOf(coll){ if(!sync.sent[coll]) sync.sent[coll]={}; return sync.sent[coll]; }
+/* 서버 노드 → 레코드 배열. 배열이면 예전 모양, 객체면 새 모양(키=레코드 id) */
+function nodeRecords(node,coll){
+  var out=[], seen={};
+  function add(r,key){
+    if(!r||typeof r!=='object') return;
+    var id=r.id||key;
+    if(!id||seen[id]) return;
+    r.id=id; seen[id]=1; out.push(r);
+  }
+  if(Array.isArray(node)){ node.forEach(function(r,i){ add(r,String(i)); }); return out; }
+  if(!node||typeof node!=='object') return out;
+  Object.keys(node).forEach(function(k){ if(!/^\d+$/.test(k)) add(node[k],k); });
+  /* 마이그레이션 도중이면 예전 배열 자리(0,1,2…)가 남아 있다 — 그 안의 레코드도 읽는다 */
+  Object.keys(node).forEach(function(k){ if(/^\d+$/.test(k)) add(node[k],k); });
+  return out;
+}
+/* 예전 모양인지 — 배열이거나, 배열 자리(0,1,2…)가 남아 있는 객체 */
+function nodeIsLegacy(node){
+  if(Array.isArray(node)) return node.length>0;
+  if(!node||typeof node!=='object') return false;
+  return Object.keys(node).some(function(k){ return /^\d+$/.test(k); });
+}
+/* 레코드 하나 저장 — rec 가 null 이면 그 레코드를 지운다 */
+function writeRecord(coll,id,rec,force){
+  var j=(rec==null)?null:recJson(rec);
+  var kk=coll+'/'+id, S=sentOf(coll);
+  var cur=(id in S)?S[id]:null;
+  if(!force && cur===j && !(kk in sync.inflight)) return Promise.resolve(false);
+  sync.inflight[kk]=j;
+  return sync.put('data/'+coll+'/'+id, rec).then(function(){
+    if(sync.inflight[kk]===j) delete sync.inflight[kk];
+    if(j==null) delete S[id]; else S[id]=j;
+    return true;
+  }).catch(function(e){
+    if(sync.inflight[kk]===j) delete sync.inflight[kk];
+    throw e;
   });
 }
+/* meta/<컬렉션> — '이 컬렉션이 바뀌었다'를 알리는 신호(폴링 폴백용).
+   기기 시계가 섞여도 값이 줄지 않도록 Date.now() 와 (지금 값+1) 중 큰 수를 쓴다 */
+function bumpMeta(k){
+  var v=Math.max(Date.now(), (Number(sync.meta[k])||0)+1);
+  return sync.put('meta/'+k,v).then(function(){ sync.meta[k]=v; saveMeta(); });
+}
+/* 예전 배열 자리(0,1,2…) 비우기 — 레코드 자리(id)는 건드리지 않는다 */
+function clearLegacy(k,node){
+  var idx=[];
+  if(Array.isArray(node)){ for(var i=0;i<node.length;i++) idx.push(String(i)); }
+  else if(node&&typeof node==='object'){ idx=Object.keys(node).filter(function(x){ return /^\d+$/.test(x); }); }
+  if(!idx.length) return Promise.resolve();
+  return idx.reduce(function(p,i){
+    return p.then(function(){ return sync.put('data/'+k+'/'+i,null).catch(function(){}); });
+  },Promise.resolve());
+}
+/* 컬렉션 하나에서 이 기기 db 와 서버가 다른 레코드만 PUT (여러 레코드면 각각 PUT) */
+function flushColl(k){
+  if(!sync.on||!sync.base) return Promise.resolve(false);
+  if(sync.migrating){ sync.queuedKeys[k]=1; return Promise.resolve(false); }
+  var list=db[k]||[], S=sentOf(k), seen={}, jobs=[];
+  list.forEach(function(r){
+    if(!r||!r.id) return;
+    seen[r.id]=1;
+    if(S[r.id]!==recJson(r)) jobs.push([r.id,r]);
+  });
+  Object.keys(S).forEach(function(id){ if(!seen[id]) jobs.push([id,null]); });
+  if(!jobs.length) return Promise.resolve(false);
+  var put=0, fail=null;
+  return jobs.reduce(function(p,job){
+    return p.then(function(){
+      return writeRecord(k,job[0],job[1]).then(function(ch){ if(ch) put++; })
+        .catch(function(e){ fail=fail||e; });
+    });
+  },Promise.resolve()).then(function(){
+    if(fail){ sync.state='error'; sync.err=fail.message; renderSync(); return false; }
+    sync.state='online'; sync.err=''; sync.lastAt=Date.now(); renderSync();
+    return bumpMeta(k).then(function(){ return put>0; });
+  });
+}
+/* 이 기기 자료를 서버에 그대로 올린다 (⬆️ 서버에 전체 올리기) — 레코드 단위 */
 function pushAll(){
   return COLLS.reduce(function(p,k){
+    return p.then(function(){ return pushColl(k); });
+  },Promise.resolve()).then(function(){ saveMeta(); });
+}
+function pushColl(k){
+  return sync.get('data/'+k).catch(function(){ return null; }).then(function(node){
+    var onServer={};
+    nodeRecords(node,k).forEach(function(r){ onServer[r.id]=1; });
+    var localIds={};
+    (db[k]||[]).forEach(function(r){ if(r&&r.id) localIds[r.id]=1; });
+    var stale=Object.keys(onServer).filter(function(id){ return !localIds[id]; });
+    var steps=[];
+    if(nodeIsLegacy(node)) steps.push(function(){ return clearLegacy(k,node); });
+    (db[k]||[]).forEach(function(r){ if(r&&r.id) steps.push(function(){ return writeRecord(k,r.id,r,true); }); });
+    stale.forEach(function(id){ steps.push(function(){ return writeRecord(k,id,null,true); }); });
+    return steps.reduce(function(p,f){ return p.then(f); },Promise.resolve()).then(function(){
+      return bumpMeta(k);
+    });
+  });
+}
+/* 서버 자료를 컬렉션별로 받아 이 기기에 반영한다. 예전 배열이면 레코드 단위로 옮긴다 */
+function pullServer(progress){
+  var legacy=[], legacyNodes={};
+  return COLLS.reduce(function(p,k){
     return p.then(function(){
-      return sync.put('data/'+k,db[k]).then(function(){
-        var v=(sync.meta[k]||0)+1;
-        return sync.put('meta/'+k,v).then(function(){ sync.meta[k]=v; });
+      return sync.get('data/'+k).then(function(node){
+        if(node===null||node===undefined) return;
+        if(nodeIsLegacy(node)){ legacy.push(k); legacyNodes[k]=node; }
+        applyCollSnapshot(k,node,{whole:true});
+      }).catch(function(){});
+    });
+  },Promise.resolve()).then(function(){
+    if(legacy.length) return migrateLegacy(legacy,legacyNodes,progress);
+    markShape();
+    saveLocal(); refreshMe();
+  });
+}
+/* 예전 모양 → 레코드 단위로 한 번 옮긴다. 중간에 실패해도 다시 하면 이어서 된다(idempotent) */
+function migrateLegacy(colls,nodes,progress){
+  sync.migrating=true;
+  var done=0;
+  if(progress) progress(0,colls.length,'');
+  return colls.reduce(function(p,k){
+    return p.then(function(){
+      var node=nodes[k], ok=true;
+      var recs=nodeRecords(node,k);
+      return recs.reduce(function(q,r){
+        return q.then(function(){ return writeRecord(k,r.id,r,true).catch(function(){ ok=false; }); });
+      },Promise.resolve()).then(function(){
+        /* 하나라도 못 올렸으면 예전 배열 자리를 지우지 않는다 — 다시 하면 이어서 된다 */
+        if(!ok) throw new Error('레코드 저장 실패: '+k);
+        return clearLegacy(k,node);
+      }).then(function(){
+        return bumpMeta(k);
+      }).then(function(){
+        done++;
+        if(progress) progress(done,colls.length,k);
       });
     });
   },Promise.resolve()).then(function(){
-    try{ localStorage.setItem(LS_META,JSON.stringify(sync.meta)); }catch(e){}
+    sync.migrating=false; markShape();
+    saveLocal(); refreshMe();
+    sync.lastAt=Date.now();
+    var q=Object.keys(sync.queuedKeys); sync.queuedKeys={};
+    q.forEach(function(k){ flushColl(k); });
+  }).catch(function(e){
+    sync.migrating=false; sync.state='error'; sync.err=e.message; renderSync();
   });
+}
+function markShape(){
+  if(db.settings.dataShape==='v2') return;
+  db.settings.dataShape='v2'; saveLocal();
+  try{ localStorage.setItem(LS_META,JSON.stringify(sync.meta)); }catch(e){}
+}
+function migrateToast(done,total){
+  if(!total) return;
+  toast('예전 자료를 레코드 단위로 옮기는 중… '+done+'/'+total);
+}
+/* 컬렉션 하나의 서버 스냅숏 → 바뀐 레코드만 반영 (whole 이면 서버가 기준) */
+function applyCollSnapshot(k,node,opts){
+  opts=opts||{};
+  var recs=nodeRecords(node,k), inc={};
+  recs.forEach(function(r){ inc[r.id]=r; });
+  var S=sentOf(k), list=db[k]||[], kept=[], changed=0;
+  list.forEach(function(r){
+    if(!r||!r.id) return;
+    var id=r.id, kk=k+'/'+id, srv=inc[id];
+    if(srv){
+      var j=recJson(srv);
+      if((kk in sync.inflight) && sync.inflight[kk]!==j){ kept.push(r); return; }   /* 내가 올리는 중 */
+      if(j!==recJson(r)){ kept.push(srv); changed++; } else kept.push(r);
+      S[id]=j;
+    }else if(id in S){
+      delete S[id]; changed++;          /* 서버에서 지워진 레코드 */
+    }else{
+      kept.push(r);                     /* 이 기기에만 있는(아직 안 올린) 레코드 */
+    }
+  });
+  var have={}; kept.forEach(function(r){ have[r.id]=1; });
+  recs.forEach(function(r){
+    var kk=k+'/'+r.id, j=recJson(r);
+    if(!have[r.id]){
+      if((kk in sync.inflight) && sync.inflight[kk]!==j) return;
+      kept.push(r); have[r.id]=1; changed++;
+    }
+    S[r.id]=j;
+  });
+  db[k]=kept;
+  normalize(db);
+  if(opts.whole) saveLocal();
+  return changed;
+}
+/* 스트림 이벤트 — 바뀐 레코드 하나만 반영 */
+function applyRecordRemote(k,id,rec){
+  var kk=k+'/'+id, S=sentOf(k);
+  var j=(rec==null)?null:recJson(rec);
+  if(kk in sync.inflight){            /* 내가 올리는 중인 값이면 메아리 — 서버 상태만 맞춰 둔다 */
+    if(sync.inflight[kk]===j){ if(j==null) delete S[id]; else S[id]=j; }
+    return false;
+  }
+  var cur=(id in S)?S[id]:null;
+  if(cur===j) return false;
+  if(j==null){
+    delete S[id];
+    db[k]=(db[k]||[]).filter(function(r){ return r&&r.id!==id; });
+    return true;
+  }
+  if(!rec.id) rec.id=id;
+  var list=db[k]||[], hit=false;
+  for(var i=0;i<list.length;i++){ if(list[i]&&list[i].id===id){ list[i]=rec; hit=true; break; } }
+  if(!hit) list.push(rec);
+  db[k]=list; normalize(db); S[id]=j;
+  return true;
+}
+function applyFull(node){
+  if(!node||typeof node!=='object') return;
+  var any=0;
+  COLLS.forEach(function(k){ if(k in node) any+=applyCollSnapshot(k,node[k]); });
+  afterRemote(any>0);
+}
+function applyCollRemote(k,node){
+  var ch=applyCollSnapshot(k,node);
+  afterRemote(ch>0);
+}
+var remoteTimer=null;
+function softRenderSoon(){
+  if(remoteTimer) return;
+  remoteTimer=setTimeout(function(){ remoteTimer=null; softRender(); },200);
+}
+function afterRemote(changed){
+  if(!changed) return;
+  saveLocal(); refreshMe();
+  if(me) softRenderSoon();
+}
+function pushKey(k){
+  if(!sync.on) return;
+  if(sync.migrating){ sync.queuedKeys[k]=1; return; }
+  clearTimeout(pushTimers[k]);
+  pushTimers[k]=setTimeout(function(){ pushTimers[k]=null; flushColl(k); },400);
 }
 /* 폴링은 스트림이 막혔을 때의 비상 수단으로만 쓴다 (평소에는 EventSource 스트림) */
 function startPolling(){ stopPolling(); sync.timer=setInterval(pollOnce,4000); }
 function stopPolling(){ if(sync.timer){ clearInterval(sync.timer); sync.timer=null; } }
 function pollOnce(){
-  if(!sync.on||sync.busy) return;
+  if(!sync.on||sync.busy||sync.migrating) return;
   sync.busy=true;
   sync.get('meta').then(function(meta){
     meta=meta||{};
     var changed=COLLS.filter(function(k){ return (Number(meta[k])||0)>(sync.meta[k]||0); });
     return changed.reduce(function(p,k){
       return p.then(function(){
-        return sync.get('data/'+k).then(function(d){
-          if(Array.isArray(d)) db[k]=d;
-          sync.meta[k]=Number(meta[k])||0;
+        return sync.get('data/'+k).then(function(node){
+          /* 폴백 폴링은 컬렉션을 한 번만 받고(레코드 300개를 300번 부르지 않게)
+             그중 바뀐 레코드만 골라 반영한다 */
+          if(applyCollSnapshot(k,node||null)>0) afterRemote(true);
+          sync.meta[k]=Math.max(Number(sync.meta[k])||0, Number(meta[k])||0);
         });
       });
-    },Promise.resolve()).then(function(){
-      if(changed.length){
-        try{ localStorage.setItem(LS_META,JSON.stringify(sync.meta)); }catch(e){}
-        saveLocal(); refreshMe(); softRender(); toast('다른 기기 변경사항을 반영했습니다');
-      }
-    });
+    },Promise.resolve()).then(function(){ saveMeta(); });
   }).then(function(){
     sync.state='online'; sync.err=''; sync.lastAt=Date.now(); renderSync();
   }).catch(function(e){
@@ -689,13 +914,14 @@ function startStream(){
   if(!sync.on||!sync.base) return;
   if(typeof EventSource==='undefined'){ startFallback(); return; }
   var es;
-  try{ es=new EventSource(sync.base+'/service/meta.json'); }catch(e){ scheduleStream(); return; }
+  /* data 전체를 구독해야 '/zones/z-1' 처럼 바뀐 레코드 경로만 이벤트로 온다 */
+  try{ es=new EventSource(sync.base+'/service/data.json'); }catch(e){ scheduleStream(); return; }
   sync.es=es;
   es.onopen=function(){
     if(sync.es!==es) return;
     sync.retry=0; stopFallback();
     sync.state='online'; sync.err=''; sync.lastAt=Date.now(); renderSync();
-    pollOnce();
+    reconcile();          /* 끊긴 사이 놓친 변경을 한 번 맞춘다 */
   };
   es.addEventListener('put',function(ev){ streamEvent(es,ev); });
   es.addEventListener('patch',function(ev){ streamEvent(es,ev); });
@@ -714,67 +940,19 @@ function streamEvent(es,ev){
   try{ payload=JSON.parse(ev.data); }catch(e){ return; }
   if(!payload) return;
   sync.state='online'; sync.err=''; sync.lastAt=Date.now(); renderSync();
-  /* Firebase 는 루트면 {"path":"/","data":{전체 meta}}, 자식이면 {"path":"/stands","data":5} 로 보낸다 */
-  var pp=String(payload.path==null?'/':payload.path).replace(/^\//,'').replace(/\/$/,'');
-  if(!pp){
-    applyServerMeta(payload.data);
-    return;
-  }
-  var key=pp.split('/')[0];
-  if(COLLS.indexOf(key)<0) return;
-  var merged={};
-  for(var m in sync.meta) merged[m]=sync.meta[m];
-  merged[key]=payload.data;
-  applyServerMeta(merged);
+  if(sync.migrating) return;
+  /* Firebase 는 루트면 {"path":"/","data":{…}}, 자식이면 {"path":"/zones/z-1","data":{…}} 로 보낸다 */
+  var pp=String(payload.path==null?'/':payload.path).replace(/^\/+/,'').replace(/\/+$/,'');
+  if(!pp){ applyFull(payload.data); return; }
+  var parts=pp.split('/'), k=parts[0];
+  if(COLLS.indexOf(k)<0) return;
+  if(parts.length===1){ applyCollRemote(k,payload.data); return; }
+  if(applyRecordRemote(k,parts[1],payload.data)) afterRemote(true);
 }
-function applyServerMeta(meta){
-  meta=meta||{};
-  var now=Date.now();
-  var changed=COLLS.filter(function(k){
-    if(!((Number(meta[k])||0)>(sync.meta[k]||0))) return false;
-    var lw=sync.localWrites[k];
-    return !(lw && now-lw<2500);   /* 방금 내 기기에서 올린 변경은 되받지 않는다 */
-  });
-  if(!changed.length) return;
-  if(sync.applying){ sync.applyingAgain=meta; return; }
-  sync.applying=true;
-  var got=[];
-  changed.reduce(function(p,k){
-    return p.then(function(){
-      return sync.get('data/'+k).then(function(d){
-        if(Array.isArray(d)) db[k]=d;
-        sync.meta[k]=Math.max(sync.meta[k]||0, Number(meta[k])||0);
-        got.push(k);
-      }).catch(function(){});
-    });
-  },Promise.resolve()).then(function(){
-    sync.applying=false;
-    if(got.length){
-      try{ localStorage.setItem(LS_META,JSON.stringify(sync.meta)); }catch(e){}
-      saveLocal(); refreshMe();
-      if(me) softRender();
-      toast('다른 기기 변경사항을 반영했습니다');
-    }
-    if(sync.applyingAgain){ var nx=sync.applyingAgain; sync.applyingAgain=null; applyServerMeta(nx); }
-  });
-}
-function pushKey(k){
-  if(!sync.on) return;
-  clearTimeout(pushTimers[k]);
-  pushTimers[k]=setTimeout(function(){
-    sync.localWrites[k]=Date.now();
-    sync.put('data/'+k,db[k]).then(function(){
-      var v=(sync.meta[k]||0)+1;
-      return sync.put('meta/'+k,v).then(function(){
-        sync.meta[k]=v; sync.localWrites[k]=Date.now();
-        try{ localStorage.setItem(LS_META,JSON.stringify(sync.meta)); }catch(e){}
-      });
-    }).then(function(){
-      sync.state='online'; sync.err=''; sync.lastAt=Date.now(); renderSync();
-    }).catch(function(e){
-      sync.state='error'; sync.err=e.message; renderSync();
-    });
-  },400);
+/* 스트림이 다시 붙었을 때 한 번 — 바뀐 레코드만 골라 맞춘다 */
+function reconcile(){
+  if(!sync.on||sync.migrating) return;
+  sync.get('data').then(function(node){ applyFull(node); }).catch(function(){});
 }
 function refreshMe(){
   if(!me) return;
@@ -798,22 +976,6 @@ function syncWake(){
   pollOnce();
   if(sync.es) startStream(); else scheduleStream();
 }
-/* 서버에 data 는 있는데 meta 카운터가 비어 있는 예외 상황 — 그 자료를 그대로 받아온다 */
-function pullUnversioned(){
-  return COLLS.reduce(function(p,k){
-    return p.then(function(){
-      return sync.get('data/'+k).then(function(d){
-        if(Array.isArray(d)&&d.length){
-          db[k]=d;
-          sync.meta[k]=Math.max(sync.meta[k]||0,1);
-        }
-      }).catch(function(){});
-    });
-  },Promise.resolve()).then(function(){
-    try{ localStorage.setItem(LS_META,JSON.stringify(sync.meta)); }catch(e){}
-    saveLocal(); refreshMe();
-  });
-}
 /* 서버에 실제 자료가 있는지 — meta 가 비어 있어도 data 노드가 있으면 서버 우선 */
 function serverHasData(meta){
   meta=meta||{};
@@ -821,10 +983,15 @@ function serverHasData(meta){
   return COLLS.reduce(function(p,k){
     return p.then(function(found){
       if(found) return true;
-      return sync.get('data/'+k).then(function(d){ return Array.isArray(d)&&d.length>0; }).catch(function(){ return false; });
+      return sync.get('data/'+k).then(function(node){
+        if(Array.isArray(node)) return node.length>0;
+        return !!node && typeof node==='object' && Object.keys(node).length>0;
+      }).catch(function(){ return false; });
     });
   },Promise.resolve(false));
 }
+/* 예전 이름 유지 — 서버 자료를 그대로 받아 온다 */
+function applyRemoteMeta(){ return pullServer(migrateToast); }
 function connectFirebase(url,opts){
   opts=opts||{};
   var base=normFbUrl(url);
@@ -833,6 +1000,8 @@ function connectFirebase(url,opts){
   sync.base=base; sync.state='connecting'; sync.err=''; renderSync();
   return sync.get('meta').then(function(meta){
     meta=meta||{};
+    var counters={};
+    COLLS.forEach(function(k){ counters[k]=Number(meta[k])||0; });
     return serverHasData(meta).then(function(has){
       if(has && opts.ask!==false){
         sync.state='paused'; renderSync();
@@ -841,9 +1010,11 @@ function connectFirebase(url,opts){
       }
       if(has){
         /* 서버에 이미 자료가 있으면 이 기기의(샘플 포함) 자료를 올리지 않고 서버 자료를 먼저 받는다 */
-        var versioned=COLLS.some(function(k){ return Number(meta[k])>0; });
-        var job=versioned?applyRemoteMeta(meta):pullUnversioned();
-        return job.then(function(){ finishConnect('서버 자료를 불러왔습니다'); return true; });
+        return pullServer(migrateToast).then(function(){
+          COLLS.forEach(function(k){ sync.meta[k]=Math.max(Number(sync.meta[k])||0,counters[k]); });
+          saveMeta();
+          finishConnect('서버 자료를 불러왔습니다'); return true;
+        });
       }
       /* 서버가 완전히 빈 경우에만 이 기기 자료를 올린다 */
       sync.meta={};
@@ -3018,7 +3189,7 @@ function handleAct(act,el){
     case 'fbPull':
       ui.sheet=null;
       sync.meta={};
-      sync.get('meta').then(function(meta){ return applyRemoteMeta(meta); }).then(function(){
+      pullServer(migrateToast).then(function(){
         finishConnect('서버 자료를 불러왔습니다');
       }).catch(function(e){ sync.state='error'; sync.err=e.message; renderSync(); toast('불러오기 실패: '+e.message); });
       break;
@@ -3185,6 +3356,27 @@ function xlLoad(cb){
   document.head.appendChild(s);
 }
 function nextZoneNo(){ var n=0; db.zones.forEach(function(z){ n=Math.max(n,Number(z.no)||0); }); return n+1; }
+/* 파일 이름 → 구역 번호·이름·유형
+     `1_닥터힐_일반.xlsx`  → 번호 1 · 이름 닥터힐 · 일반구역
+     `12_더희망약국.xlsx`  → 번호 12 · 이름 더희망약국 · 일반구역(기본)
+   앞 숫자가 없거나 이미 같은 번호의 구역이 있으면 다음 번호를 제안한다(번호 칸에서 고칠 수 있다) */
+function xlNameParts(fileName){
+  var raw=String(fileName||'').replace(/\.(xlsx|xls|csv)$/i,'').replace(/-[0-9a-f]{16,}$/i,'');
+  var m=raw.match(/^\s*(\d{1,3})(?=[_\-.\s]|$)/);
+  var no=m?parseInt(m[1],10):0;
+  var base=m?raw.slice(m[0].length):raw;
+  var words=base.replace(/[_]+/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
+  var type='';
+  var last=words.length?words[words.length-1]:'';
+  if(/^(일반|전화|편지|격지)(구역)?$/.test(last)){
+    type=last.replace('구역','')+'구역';
+    words.pop();
+  }
+  var name=words.join(' ').slice(0,30);
+  if(!name) name=base.replace(/[_]+/g,' ').replace(/\s+/g,' ').trim().slice(0,30);
+  if(!no || db.zones.some(function(z){ return Number(z.no)===no; })) no=nextZoneNo();
+  return {no:no,name:name,type:type||'일반구역'};
+}
 /* 파일 선택 → 읽기 → 불러오기 화면. SheetJS 가 없으면 CSV 로 읽거나 붙여넣기 안내 */
 function xlFilePicked(input){
   var f=input&&input.files&&input.files[0];
@@ -3289,10 +3481,10 @@ function xlStart(rows,fileName,sheetName){
   }else{
     for(var j=0;j<pos.length;j++) map[pos[j]]=(j<maxc?j:-1);
   }
-  var base=String(fileName||'').replace(/^\d+[_\-.\s]*/,'').replace(/\.(xlsx|xls|csv)$/i,'').replace(/-[0-9a-f]{16,}$/i,'')
-    .replace(/[_]+/g,' ').replace(/\s+/g,' ').trim().slice(0,30);
+  /* 파일 이름 규칙 — 앞 숫자 = 구역 번호, 끝의 유형 낱말(일반·전화·편지·격지)은 유형으로, 나머지가 이름 */
+  var np=xlNameParts(fileName);
   ui.xl={fileName:fileName||'엑셀',sheetName:sheetName||'',rows:rows,header:header,start:start,map:map,
-    mode:'new',zoneId:(db.zones.length?db.zones.slice().sort(byZoneNo)[0].id:''),name:base,no:String(nextZoneNo()),type:'일반구역',err:''};
+    mode:'new',zoneId:(db.zones.length?db.zones.slice().sort(byZoneNo)[0].id:''),name:np.name,no:String(np.no),type:np.type,err:''};
   ui.sheet={type:'xl'};
   renderSheet();
 }
