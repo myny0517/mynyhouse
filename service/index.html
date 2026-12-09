@@ -204,6 +204,8 @@ nav.tabs button .tb{position:absolute;top:1px;left:50%;margin-left:6px;backgroun
 
 /* ────────────────────────── 상수 · 상태 ────────────────────────── */
 var LS_DATA='hj_service_v1', LS_META='hj_service_meta_v1', LS_SESS='hj_service_session_v1';
+/* 기본 실시간 연동 주소 — 링크만 열면 자동으로 연결된다 (관리 → 실시간 연동에서 변경/해제 가능) */
+var DEFAULT_FB_URL='https://myny-service-default-rtdb.asia-southeast1.firebasedatabase.app';
 var COLLS=['users','zones','meetings','assignments','stands','hours'];
 var ROLES=['전도인','인도자','관리자'];
 var ZTYPES=['일반구역','전화구역','편지구역','격지구역'];
@@ -325,7 +327,9 @@ function toast(msg){
 function normalize(d){
   d=d||{};
   for(var i=0;i<COLLS.length;i++) if(!Array.isArray(d[COLLS[i]])) d[COLLS[i]]=[];
-  d.settings=d.settings||{fbUrl:''};
+  d.settings=d.settings||{};
+  if(typeof d.settings.fbUrl!=='string') d.settings.fbUrl='';
+  if(typeof d.settings.fbOff!=='boolean') d.settings.fbOff=false;
   /* 마이그레이션: status 가 없던 기존 회원(샘플 포함)은 승인된 상태로 본다 */
   d.users.forEach(function(u){ if(!u.status) u.status='approved'; });
   /* 마이그레이션: 세대 방문 상태 '완료' → '만남' */
@@ -416,6 +420,7 @@ function seedState(){
 var pushTimers={};
 var sync={
   base:'', on:false, state:'local', err:'', meta:{}, timer:null, busy:false, lastAt:0,
+  es:null, retry:0, retryTimer:null, fbTimer:null, applying:false, applyingAgain:null, localWrites:{}, wakeAt:0,
   get:function(path){
     return fetch(this.base+'/service/'+path+'.json',{cache:'no-store'}).then(function(r){
       if(!r.ok) throw new Error('HTTP '+r.status);
@@ -444,8 +449,8 @@ function renderSync(){
 }
 function syncStatusText(){
   if(!sync.base) return '지금은 이 기기(브라우저)에만 저장됩니다. Firebase 주소를 넣으면 여러 기기가 같은 자료를 봅니다.';
-  if(sync.state==='online') return '연결됨 · '+(sync.lastAt?'최근 동기화 '+new Date(sync.lastAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'대기 중');
-  if(sync.state==='error') return '연결 오류: '+sync.err+' — 로컬 저장은 계속 동작합니다.';
+  if(sync.state==='online') return '연결됨 · 실시간 수신 중'+(sync.lastAt?' · 최근 동기화 '+new Date(sync.lastAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'');
+  if(sync.state==='error') return '연결 오류: '+sync.err+' — 로컬 저장은 계속 동작하며 자동으로 다시 시도합니다.';
   return '연결 중…';
 }
 function normFbUrl(u){
@@ -487,6 +492,7 @@ function pushAll(){
     try{ localStorage.setItem(LS_META,JSON.stringify(sync.meta)); }catch(e){}
   });
 }
+/* 폴링은 스트림이 막혔을 때의 비상 수단으로만 쓴다 (평소에는 EventSource 스트림) */
 function startPolling(){ stopPolling(); sync.timer=setInterval(pollOnce,4000); }
 function stopPolling(){ if(sync.timer){ clearInterval(sync.timer); sync.timer=null; } }
 function pollOnce(){
@@ -511,17 +517,111 @@ function pollOnce(){
   }).then(function(){
     sync.state='online'; sync.err=''; sync.lastAt=Date.now(); renderSync();
   }).catch(function(e){
+    /* 스트림이 살아 있으면 폴링 실패는 무시한다 */
+    if(sync.es && sync.es.readyState===1) return;
     sync.state='error'; sync.err=e.message; renderSync();
   }).then(function(){ sync.busy=false; });
+}
+
+/* ── 실시간 스트림 (Firebase RTDB REST Streaming) ── */
+var STREAM_BACKOFF=[2000,5000,10000,20000,40000,60000];
+function stopStream(){
+  if(sync.es){ try{ sync.es.close(); }catch(e){} sync.es=null; }
+  clearTimeout(sync.retryTimer); sync.retryTimer=null;
+}
+function startFallback(){
+  if(sync.fbTimer) return;
+  sync.fbTimer=setInterval(function(){ pollOnce(); },15000);
+}
+function stopFallback(){ if(sync.fbTimer){ clearInterval(sync.fbTimer); sync.fbTimer=null; } }
+function scheduleStream(){
+  if(!sync.on||!sync.base) return;
+  clearTimeout(sync.retryTimer);
+  var wait=STREAM_BACKOFF[Math.min(Math.max(sync.retry-1,0),STREAM_BACKOFF.length-1)];
+  sync.retry++;
+  sync.retryTimer=setTimeout(function(){ startStream(); },wait);
+  startFallback();
+}
+function startStream(){
+  stopStream();
+  if(!sync.on||!sync.base) return;
+  if(typeof EventSource==='undefined'){ startFallback(); return; }
+  var es;
+  try{ es=new EventSource(sync.base+'/service/meta.json'); }catch(e){ scheduleStream(); return; }
+  sync.es=es;
+  es.onopen=function(){
+    if(sync.es!==es) return;
+    sync.retry=0; stopFallback();
+    sync.state='online'; sync.err=''; sync.lastAt=Date.now(); renderSync();
+    pollOnce();
+  };
+  es.addEventListener('put',function(ev){ streamEvent(es,ev); });
+  es.addEventListener('patch',function(ev){ streamEvent(es,ev); });
+  es.onerror=function(){
+    if(sync.es!==es) return;
+    if(es.readyState===2){          /* CLOSED — 브라우저가 스스로 다시 붙지 않는다 */
+      sync.state='connecting'; renderSync(); scheduleStream();
+    }else{                          /* CONNECTING — 브라우저 재연결을 기다리며 폴링으로 비상 */
+      startFallback();
+    }
+  };
+}
+function streamEvent(es,ev){
+  if(sync.es!==es) return;
+  var payload=null;
+  try{ payload=JSON.parse(ev.data); }catch(e){ return; }
+  if(!payload) return;
+  sync.state='online'; sync.err=''; sync.lastAt=Date.now(); renderSync();
+  if(ev.type==='patch'){
+    var pp=String(payload.path||'/').replace(/^\//,'').split('/')[0];
+    var merged={};
+    for(var m in sync.meta) merged[m]=sync.meta[m];
+    if(pp){ merged[pp]=payload.data; } else { merged=payload.data||{}; }
+    applyServerMeta(merged);
+  }else{
+    applyServerMeta(payload.data);
+  }
+}
+function applyServerMeta(meta){
+  meta=meta||{};
+  var now=Date.now();
+  var changed=COLLS.filter(function(k){
+    if(!((Number(meta[k])||0)>(sync.meta[k]||0))) return false;
+    var lw=sync.localWrites[k];
+    return !(lw && now-lw<2500);   /* 방금 내 기기에서 올린 변경은 되받지 않는다 */
+  });
+  if(!changed.length) return;
+  if(sync.applying){ sync.applyingAgain=meta; return; }
+  sync.applying=true;
+  var got=[];
+  changed.reduce(function(p,k){
+    return p.then(function(){
+      return sync.get('data/'+k).then(function(d){
+        if(Array.isArray(d)) db[k]=d;
+        sync.meta[k]=Math.max(sync.meta[k]||0, Number(meta[k])||0);
+        got.push(k);
+      }).catch(function(){});
+    });
+  },Promise.resolve()).then(function(){
+    sync.applying=false;
+    if(got.length){
+      try{ localStorage.setItem(LS_META,JSON.stringify(sync.meta)); }catch(e){}
+      saveLocal(); refreshMe();
+      if(me) softRender();
+      toast('다른 기기 변경사항을 반영했습니다');
+    }
+    if(sync.applyingAgain){ var nx=sync.applyingAgain; sync.applyingAgain=null; applyServerMeta(nx); }
+  });
 }
 function pushKey(k){
   if(!sync.on) return;
   clearTimeout(pushTimers[k]);
   pushTimers[k]=setTimeout(function(){
+    sync.localWrites[k]=Date.now();
     sync.put('data/'+k,db[k]).then(function(){
       var v=(sync.meta[k]||0)+1;
       return sync.put('meta/'+k,v).then(function(){
-        sync.meta[k]=v;
+        sync.meta[k]=v; sync.localWrites[k]=Date.now();
         try{ localStorage.setItem(LS_META,JSON.stringify(sync.meta)); }catch(e){}
       });
     }).then(function(){
@@ -538,28 +638,74 @@ function refreshMe(){
   else { me=null; sessionClear(); }
 }
 function finishConnect(msg){
-  startPolling(); sync.on=true; sync.state='online'; sync.err=''; sync.lastAt=Date.now();
+  sync.on=true; sync.state='online'; sync.err=''; sync.lastAt=Date.now();
   saveLocal(); renderSync();
   if(me) render();
+  sync.retry=0;
+  startStream();
   toast(msg||'실시간 연동을 시작했습니다');
+}
+/* 스트림이 끊겼다 돌아오는 순간: 한 번 맞춘 뒤 스트림을 새로 붙인다 */
+function syncWake(){
+  if(!sync.on) return;
+  if(Date.now()-(sync.wakeAt||0)<800) return;
+  sync.wakeAt=Date.now();
+  pollOnce();
+  if(sync.es) startStream(); else scheduleStream();
+}
+/* 서버에 data 는 있는데 meta 카운터가 비어 있는 예외 상황 — 그 자료를 그대로 받아온다 */
+function pullUnversioned(){
+  return COLLS.reduce(function(p,k){
+    return p.then(function(){
+      return sync.get('data/'+k).then(function(d){
+        if(Array.isArray(d)&&d.length){
+          db[k]=d;
+          sync.meta[k]=Math.max(sync.meta[k]||0,1);
+        }
+      }).catch(function(){});
+    });
+  },Promise.resolve()).then(function(){
+    try{ localStorage.setItem(LS_META,JSON.stringify(sync.meta)); }catch(e){}
+    saveLocal(); refreshMe();
+  });
+}
+/* 서버에 실제 자료가 있는지 — meta 가 비어 있어도 data 노드가 있으면 서버 우선 */
+function serverHasData(meta){
+  meta=meta||{};
+  if(COLLS.some(function(k){ return Number(meta[k])>0; })) return Promise.resolve(true);
+  return COLLS.reduce(function(p,k){
+    return p.then(function(found){
+      if(found) return true;
+      return sync.get('data/'+k).then(function(d){ return Array.isArray(d)&&d.length>0; }).catch(function(){ return false; });
+    });
+  },Promise.resolve(false));
 }
 function connectFirebase(url,opts){
   opts=opts||{};
   var base=normFbUrl(url);
   if(!base){ toast('주소 형식을 확인해 주세요'); return Promise.resolve(false); }
+  stopStream(); stopFallback(); stopPolling();
   sync.base=base; sync.state='connecting'; sync.err=''; renderSync();
   return sync.get('meta').then(function(meta){
-    var has=meta && COLLS.some(function(k){ return Number(meta[k])>0; });
-    if(has && opts.ask!==false){
-      sync.state='paused'; renderSync();
-      ui.sheet={type:'fb'}; renderSheet();
-      return true;
-    }
-    sync.meta={};
-    if(has) return applyRemoteMeta(meta).then(function(){ finishConnect('서버 자료를 불러왔습니다'); return true; });
-    return pushAll().then(function(){ finishConnect('이 기기 자료를 올리고 연동을 시작했습니다'); return true; });
+    meta=meta||{};
+    return serverHasData(meta).then(function(has){
+      if(has && opts.ask!==false){
+        sync.state='paused'; renderSync();
+        ui.sheet={type:'fb'}; renderSheet();
+        return true;
+      }
+      if(has){
+        /* 서버에 이미 자료가 있으면 이 기기의(샘플 포함) 자료를 올리지 않고 서버 자료를 먼저 받는다 */
+        var versioned=COLLS.some(function(k){ return Number(meta[k])>0; });
+        var job=versioned?applyRemoteMeta(meta):pullUnversioned();
+        return job.then(function(){ finishConnect('서버 자료를 불러왔습니다'); return true; });
+      }
+      /* 서버가 완전히 빈 경우에만 이 기기 자료를 올린다 */
+      sync.meta={};
+      return pushAll().then(function(){ finishConnect('이 기기 자료를 올리고 연동을 시작했습니다'); return true; });
+    });
   }).catch(function(e){
-    sync.state='error'; sync.err=e.message; sync.on=false; stopPolling(); renderSync();
+    sync.state='error'; sync.err=e.message; sync.on=false; stopPolling(); stopStream(); stopFallback(); renderSync();
     if(me) render();
     toast('연동 실패: '+e.message);
     return false;
@@ -1071,7 +1217,7 @@ function viewAdminMeets(){
 function viewAdminFb(){
   return adminHead('☁️ 실시간 연동',fbStateLabel(),'fbSummary')
     +'<div class="card">'
-    +'<p class="hint" style="margin-top:0">Firebase Realtime Database 주소를 넣으면 여러 기기(성원 50명 이상)가 같은 자료를 봅니다. 비워 두면 이 브라우저에만 저장됩니다.</p>'
+    +'<p class="hint" style="margin-top:0">회중 앱에는 기본 연동 주소가 미리 들어 있습니다. 링크만 열면 자동으로 연결되어 여러 기기(성원 50명 이상)가 같은 자료를 보고, 바뀐 내용은 실시간으로 받습니다.</p>'
     +'<input class="inp" id="fbUrl" placeholder="https://내프로젝트-default-rtdb.firebaseio.com" value="'+esc(db.settings.fbUrl||'')+'" style="min-height:44px;font-size:14px">'
     +'<div class="row gap" style="margin-top:8px;flex-wrap:wrap">'
     +'<button class="btn sm primary" data-act="saveFb">저장·연결</button>'
@@ -1666,7 +1812,7 @@ function handleAct(act,el){
     case 'saveFb': {
       var url=normFbUrl(val('fbUrl'));
       if(!url){ toast('주소를 확인해 주세요 (https://…firebaseio.com)'); break; }
-      db.settings.fbUrl=url; saveLocal(); render();
+      db.settings.fbUrl=url; db.settings.fbOff=false; saveLocal(); render();
       connectFirebase(url,{ask:true}); break;
     }
     case 'testFb': {
@@ -1693,8 +1839,9 @@ function handleAct(act,el){
         .catch(function(e){ sync.state='error'; sync.err=e.message; renderSync(); toast('올리기 실패: '+e.message); });
       break;
     case 'offFb':
-      db.settings.fbUrl=''; sync.on=false; sync.base=''; sync.state='local'; stopPolling();
-      saveLocal(); render(); toast('로컬 모드로 전환했습니다'); break;
+      db.settings.fbUrl=''; db.settings.fbOff=true; sync.on=false; sync.base=''; sync.state='local';
+      stopPolling(); stopStream(); stopFallback();
+      saveLocal(); render(); toast('연동을 해제했습니다 (이 기기 저장만 사용)'); break;
   }
 }
 function parseBulk(text){
@@ -1785,11 +1932,28 @@ function start(){
     ui.date=todayYmd(); ui.leadDate=ui.date; ui.standDate=ui.date; ui.month=ui.date.slice(0,7);
     render();
     if(me) checkPinDefault(me);
+    /* 주소를 직접 지정하는 안전 장치: ?fb=off (이 기기만) 또는 ?fb=<주소> */
+    var mfb=/(?:^|[?&])fb=([^&]*)/.exec(String(location.search||''));
+    if(mfb){
+      var ov=decodeURIComponent(mfb[1]||'');
+      var ovu=normFbUrl(ov);
+      if(ov==='off'||ov==='none'){ db.settings.fbUrl=''; db.settings.fbOff=true; }
+      else if(ovu){ db.settings.fbUrl=ovu; db.settings.fbOff=false; }
+    }
+    /* 기본 주소가 코드에 들어 있어 성원은 따로 주소를 넣지 않아도 된다 */
+    if(db.settings.fbOff) db.settings.fbUrl='';
+    else if(!db.settings.fbUrl){ db.settings.fbUrl=DEFAULT_FB_URL; saveLocal(); }
     if(db.settings.fbUrl) connectFirebase(db.settings.fbUrl,{ask:false});
   }).catch(function(e){
     root.innerHTML='<div class="login"><div class="card"><div class="ttl">앱을 여는 중 오류</div><p class="hint">'+esc(e.message)+'</p></div></div>';
   });
 }
+/* 앱이 화면으로 돌아오거나 네트워크가 복구되면 한 번 맞추고 스트림을 다시 붙인다 */
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible') syncWake();
+});
+window.addEventListener('online',function(){ syncWake(); });
+window.addEventListener('pageshow',function(e){ if(e.persisted) syncWake(); });
 start();
 })();
 </script>
