@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f6fed">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="봉사 심플">
-<title>오늘의 봉사 심플</title>
+<meta name="apple-mobile-web-app-title" content="쉬운봉사">
+<title>쉬운봉사</title>
 <style>
 :root{
   --bg:#f4f6fa;--card:#fff;--line:#e5e9f0;--ink:#18202b;--muted:#7b8798;
@@ -214,6 +214,22 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .sg.on.warn{background:var(--warn-soft);color:var(--warn);border-color:#f2dcb8}
 .memo-edit{margin-top:8px}
 .memo-edit .inp{font-size:14px;min-height:70px}
+/* 엑셀 불러오기 시트 */
+.xlsec{margin-top:12px}
+.xl-grid{display:grid;grid-template-columns:58px minmax(0,1fr);gap:6px 8px;align-items:center;margin-top:6px}
+.xl-grid label{font-size:12px;font-weight:800;color:#5b687c;white-space:nowrap}
+.xl-grid select{min-height:38px;font-size:12.5px;padding:6px 26px 6px 8px}
+.xl-prev{margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.xl-prev .r{display:flex;gap:8px;padding:6px 9px;border-top:1px solid #eef1f6;font-size:11.5px;color:#46536a}
+.xl-prev .r:first-child{border-top:0;background:#f7f9fc;font-weight:800;color:#7b8798}
+.xl-prev .r span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xl-foot{position:sticky;bottom:-2px;margin-top:12px;padding:8px 0 2px;background:#fff}
+/* 관리자 백업 카드 */
+.bkcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:10px}
+.bk-when{font-size:11.5px;color:var(--muted);margin-top:8px}
+.bk-note{font-size:11px;color:#98a2b3;margin-top:8px;line-height:1.5}
+.bkbanner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--warn-soft);border:1px solid #f2dcb8;color:#8a5a12;
+  border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;margin-bottom:10px}
 /* admin */
 details.card>summary{cursor:pointer;font-weight:800;font-size:14.5px;list-style:none;display:flex;align-items:center;gap:6px}
 details.card>summary::-webkit-details-marker{display:none}
@@ -306,7 +322,7 @@ nav.tabs button .tb{position:absolute;top:1px;left:50%;margin-left:6px;backgroun
 var LS_DATA='hj_service_v1', LS_META='hj_service_meta_v1', LS_SESS='hj_service_session_v1';
 /* 기본 실시간 연동 주소 — 링크만 열면 자동으로 연결된다 (관리 → 실시간 연동에서 변경/해제 가능) */
 var DEFAULT_FB_URL='https://myny-service-default-rtdb.asia-southeast1.firebasedatabase.app';
-var COLLS=['users','zones','meetings','assignments','stands','hours'];
+var COLLS=['users','zones','meetings','assignments','stands','hours','recurring'];
 var ROLES=['전도인','인도자','관리자'];
 var ZTYPES=['일반구역','전화구역','편지구역','격지구역'];
 var KTYPES=[['all','전체'],['general','일반'],['phone','전화'],['letter','편지'],['remote','격지']];
@@ -443,6 +459,18 @@ function normalize(d){
   d.settings=d.settings||{};
   if(typeof d.settings.fbUrl!=='string') d.settings.fbUrl='';
   if(typeof d.settings.fbOff!=='boolean') d.settings.fbOff=false;
+  if(typeof d.settings.backupEvery!=='string') d.settings.backupEvery='off';
+  if(typeof d.settings.backupAt!=='number') d.settings.backupAt=0;
+  /* 매주 반복 일정 규칙 — skip 은 '이 주는 빼기' 날짜 목록 */
+  if(!Array.isArray(d.recurring)) d.recurring=[];
+  d.recurring.forEach(function(r){
+    if(!r.id) r.id=genId();
+    r.weekday=Number(r.weekday)||0;
+    r.time=r.time||'09:30';
+    r.capacity=Number(r.capacity)||8;
+    if(!Array.isArray(r.skip)) r.skip=[];
+    if(!r.startDate) r.startDate='';
+  });
   /* 마이그레이션: status 가 없던 기존 회원(샘플 포함)은 승인된 상태로 본다 */
   d.users.forEach(function(u){ if(!u.status) u.status='approved'; });
   /* 마이그레이션: 세대 방문 상태 '완료' → '만남' */
@@ -524,7 +552,8 @@ function seedState(){
         {id:'hr-1',userId:'u-admin',date:d7,minutes:135,studies:1,at:Date.now()},
         {id:'hr-2',userId:'u-admin',date:d1,minutes:90,studies:0,at:Date.now()}
       ],
-      settings:{fbUrl:''}
+      recurring:[],
+      settings:{fbUrl:'',backupEvery:'off',backupAt:0}
     };
   });
 }
@@ -836,7 +865,7 @@ function loginHTML(){
       +esc(u.name)+' <span class="pin">'+SEED_PINS[u.name]+'</span></button>';
   }).join('');
   return '<div class="login">'
-    +'<div class="brandbig">🕊️ <span style="color:var(--brand)">오늘의 봉사</span> 심플</div>'
+    +'<div class="brandbig">🕊️ <span style="color:var(--brand)">쉬운봉사</span></div>'
     +'<p class="sub">이름과 4자리 숫자만 있으면 바로 시작합니다.</p>'
     +(ui.loginNotice?('<div class="card" style="border-color:#f2dcb8;background:var(--warn-soft)">'
       +'<div class="ttl" style="color:#8a5a0c">가입 신청을 받았습니다</div>'
@@ -1437,7 +1466,7 @@ function headerHTML(){
   var onHome = (ui.tab==='home');
   return '<header class="top">'
     +'<div class="hgroup">'
-    +'<div class="brand">🕊️ 오늘의 <span>봉사</span></div>'
+    +'<div class="brand">🕊️ <span>쉬운봉사</span></div>'
     +(onHome?'<label class="hdate" title="날짜 고르기"><span>📅 '+esc(fmtDate(ui.date))+'</span>'
       +'<input type="date" value="'+esc(ui.date)+'" data-change="date" aria-label="날짜 고르기"></label>':'')
     +'</div>'
@@ -1491,7 +1520,7 @@ function dateCard(d,key){
 /* ── 오늘일정(홈): 모임 참석 ── */
 function viewHome(){
   var d=ui.date;
-  var ms=db.meetings.filter(function(m){ return m.date===d; }).sort(byTime);
+  var ms=meetingsOn(d);
   return '<div class="pad">'
     +'<div class="sechead">'+fmtDate(d)+' 봉사모임 <span class="muted sm">'+ms.length+'건</span>'
       +(d!==todayYmd()?'<button class="btn sm ghost" data-act="today" data-v="date" style="margin-left:auto;min-height:28px;font-size:11.5px;padding:0 9px">오늘로</button>':'')+'</div>'
@@ -1526,7 +1555,8 @@ function meetingCard(m){
   else btn='<button class="btn primary" data-act="attend" data-id="'+m.id+'">참석</button>';
   return '<article class="card">'
     +'<div class="row between"><div class="grow"><div class="ttl">'+esc(m.place)+'</div>'
-    +'<div class="meta">🕘 '+esc(m.time)+' · '+fmtDate(m.date)+'</div></div>'
+    +'<div class="meta">🕘 '+esc(m.time)+' · '+fmtDate(m.date)
+      +((m.virtual||m.ruleId)?' <span class="badge">🔁 매주</span>':'')+'</div></div>'
     +'<span class="pill'+(full?' full':'')+'">'+att.length+'/'+(m.capacity||0)+(full?' 마감':'')+'</span></div>'
     +'<div class="badges">'+(badges||'<span class="muted sm">아직 참석자가 없습니다</span>')+'</div>'
     +'<div class="row gap" style="margin-top:10px">'+btn+'</div>'
@@ -1536,7 +1566,7 @@ function meetingCard(m){
 /* ── 인도자: 구역 배정 ── */
 function viewLead(){
   var d=ui.leadDate;
-  var ms=db.meetings.filter(function(m){ return m.date===d; }).sort(byTime);
+  var ms=meetingsOn(d);
   var sel=null;
   for(var i=0;i<ms.length;i++) if(ms[i].id===ui.meetPick) sel=ms[i];
   if(!sel) sel=ms[0]||null;
@@ -1614,7 +1644,7 @@ function zoneCard(z,opt){
   var meta='세대 '+st.total+'곳 · 만남 '+st.done+' · 부재 '+st.absent;
   if(!opt.label){
     var ms=myAssignments().filter(function(a){ return a.zoneId===z.id; })
-      .map(function(a){ return db.meetings.filter(function(m){ return m.id===a.meetingId; })[0]; })
+      .map(function(a){ return meetingById(a.meetingId); })
       .filter(Boolean).sort(function(a,b){ return (a.date+a.time).localeCompare(b.date+b.time); });
     var next=ms[ms.length-1];
     if(next) meta+=' · '+fmtDate(next.date)+' '+esc(next.time);
@@ -1865,9 +1895,11 @@ function viewAdmin(){
     ['adminMeets','📅','봉사모임','봉사모임 '+db.meetings.length+'건',0],
     ['adminStands','🪧','전시대','전시대 '+db.stands.length+'건',0],
     ['adminFb','☁️','실시간 연동',fbStateLabel(),0],
-    ['adminInfo','ℹ️','앱 정보','오늘의 봉사 심플 · v1',0]
+    ['adminInfo','ℹ️','앱 정보','쉬운봉사 · v1',0]
   ];
   return '<div class="pad">'
+    +(backupDue()?'<div class="bkbanner"><span>⏰ 자동 백업할 시간이에요</span>'
+      +'<button class="btn sm primary" data-act="backupNow" style="margin-left:auto">지금 백업</button></div>':'')
     +'<div class="sechead">관리자 설정</div>'
     +rows.map(function(r){
       return '<button class="setrow" data-act="adminGo" data-v="'+r[0]+'">'
@@ -1876,6 +1908,23 @@ function viewAdmin(){
         +'<span class="ssub">'+esc(r[3])+'</span></span>'
         +'<span class="schev">›</span></button>';
     }).join('')
+    +backupCardHTML()
+    +'</div>';
+}
+/* 데이터 백업 — 이 기기에서 JSON 내려받기 · 서버에 전체 올리기 · 자동 백업 주기 */
+function backupCardHTML(){
+  var p=backupPeriod(), at=Number(db.settings.backupAt)||0;
+  var opts=[['off','끔'],['day','매일'],['week','매주'],['month','매월']];
+  return '<div class="bkcard"><div class="ttl" style="font-size:14px">💾 데이터 백업</div>'
+    +'<div class="row gap" style="margin-top:8px;flex-wrap:wrap">'
+    +'<button class="btn sm primary" data-act="backupNow">💾 지금 백업</button>'
+    +'<button class="btn sm ghost" data-act="backupUpload">⬆️ 서버에 전체 올리기</button></div>'
+    +'<label class="lbl">자동 백업 주기</label>'
+    +'<div class="chips">'+opts.map(function(o){
+        return '<button class="chip '+(p===o[0]?'on':'')+'" data-act="backupEvery" data-v="'+o[0]+'">'+o[1]+'</button>';
+      }).join('')+'</div>'
+    +'<div class="bk-when">'+(at?'마지막 백업: '+backupStamp(at):'아직 백업한 적이 없습니다')+'</div>'
+    +'<div class="bk-note">백업 파일은 JSON으로 내려받아 드라이브 등에 두시면 됩니다. 자동 백업은 브라우저에서 도는 기능이라 앱을 열 때만 확인합니다(서버 쪽 주간 백업은 따로 돌고 있습니다).</div>'
     +'</div>';
 }
 /* 회원 관리 — 가입 승인 대기 + 회원 목록 */
@@ -1936,6 +1985,13 @@ function viewAdminZones(){
       +t[1]+' '+counts[t[0]]+'</button>';
   }).join('')+'</div>';
   return adminHead('🗺 구역·세대 관리','구역 '+db.zones.length+'개 · 세대 '+totalHouseholds()+'곳','zonesSummary')
+    +'<div class="card"><div class="ttl" style="font-size:14px">📥 엑셀 파일</div>'
+      +'<div class="row gap" style="margin-top:8px;flex-wrap:wrap">'
+      +'<label class="btn sm ghost" style="position:relative;overflow:hidden">📥 엑셀 불러오기'
+      +'<input type="file" id="xlFile" accept=".xlsx,.xls,.csv" aria-label="엑셀 파일 고르기" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer">'
+      +'</label>'
+      +'<button class="btn sm ghost" data-act="xlExport">📤 엑셀로 내보내기</button></div>'
+      +'<p class="hint">엑셀(.xlsx) 파일의 구역·세대를 한꺼번에 등록합니다. 빈 도로명·번지는 위 건물로 채우고, 헤더 이름이 다르면 불러오기 화면에서 열을 고를 수 있습니다.</p></div>'
     +'<div class="card"><div class="ttl" style="font-size:14px">구역 추가</div>'
       +'<div class="row gap" style="margin-top:6px">'
       +'<input class="inp" id="zNo" type="number" inputmode="numeric" placeholder="번호" style="width:72px;min-height:40px;font-size:14px">'
@@ -1952,9 +2008,18 @@ function viewAdminZones(){
 }
 /* 모임·전시대 */
 function viewAdminMeets(){
+  var list=meetsForAdmin();
+  var rec=db.recurring;
   return adminHead('📅 봉사모임','봉사모임 '+db.meetings.length+'건','meetsSummary')
     +'<div class="stack" style="margin-top:0">'
-    +'<button class="btn primary full" data-act="meetNew">📅 봉사모임 일정 등록 <span style="font-weight:600;opacity:.9;font-size:12.5px">여러 날·반복</span></button>'
+    +'<button class="btn primary full" data-act="meetNew">📅 봉사모임 일정 등록 <span style="font-weight:600;opacity:.9;font-size:12.5px">여러 날·매주 반복</span></button>'
+    +(rec.length?'<div class="card"><div class="ttl" style="font-size:14px">🔁 매주 반복 일정 <span class="muted sm">'+rec.length+'건</span></div>'
+      +'<div class="stack" style="gap:6px;margin-top:8px">'+rec.map(function(r){
+        return '<div class="row between hh-row"><span class="sm">매주 '+WEEK.charAt(Number(r.weekday)||0)+'요일 '+esc(r.time)+' · '+esc(r.place)
+          +' <span class="muted">정원 '+(r.capacity||0)+(r.skip&&r.skip.length?' · 뺀 주 '+r.skip.length:'')+'</span></span>'
+          +'<button class="btn sm danger" data-act="delRecurring" data-id="'+r.id+'" data-confirm="1">반복 끄기</button></div>';
+      }).join('')+'</div>'
+      +'<p class="hint">끝없이 매주 반복합니다. 위 목록에는 앞으로 4주 일정이 🔁로 보이고, 한 주만 지우면 그 주는 다시 생기지 않습니다.</p></div>':'')
     +'<div class="card"><div class="ttl" style="font-size:14px">봉사모임 추가</div>'
     +'<div class="row gap" style="margin-top:6px;align-items:flex-end">'
     +'<input class="inp" type="date" id="mDate" value="'+todayYmd()+'" style="flex:1;min-height:40px;font-size:14px">'
@@ -1962,10 +2027,12 @@ function viewAdminMeets(){
     +'<input class="inp" type="number" id="mCap" inputmode="numeric" placeholder="정원" value="8" style="width:68px;min-height:40px;font-size:14px"></div>'
     +'<div class="row gap" style="margin-top:6px"><input class="inp" id="mPlace" placeholder="장소 (예: 효자동 남부 구역 봉사)" style="flex:1;min-height:40px;font-size:14px">'
     +'<button class="btn sm primary" data-act="addMeeting">추가</button></div>'
-    +'<div class="stack" style="gap:6px;margin-top:8px">'+(db.meetings.slice().sort(function(a,b){ return (a.date+a.time).localeCompare(b.date+b.time); }).map(function(m){
-        return '<div class="row between hh-row"><span class="sm">'+fmtDate(m.date)+' '+esc(m.time)+' · '+esc(m.place)
+    +'<div class="stack" style="gap:6px;margin-top:8px">'+(list.map(function(it){
+        var m=it.m;
+        return '<div class="row between hh-row"><span class="sm grow">'+fmtDate(m.date)+' '+esc(m.time)+' · '+esc(m.place)
+          +((it.virtual||m.ruleId)?' <span class="badge">🔁</span>':'')
           +' <span class="muted">'+(m.attendees||[]).length+'/'+(m.capacity||0)+'</span></span>'
-          +'<button class="btn sm danger" data-act="delMeeting" data-id="'+m.id+'" data-confirm="1">삭제</button></div>';
+          +'<button class="btn sm danger" data-act="delMeeting" data-id="'+m.id+'" data-confirm="1">'+(it.virtual?'이 주 빼기':'삭제')+'</button></div>';
       }).join('')||'<div class="muted sm">봉사모임 없음</div>')+'</div></div>'
     +'</div></div>';
 }
@@ -2007,11 +2074,13 @@ function viewAdminFb(){
 }
 function viewAdminInfo(){
   return adminHead('ℹ️ 앱 정보','')
-    +'<div class="card"><div class="ttl" style="font-size:14px">오늘의 봉사 심플</div>'
+    +'<div class="card"><div class="ttl" style="font-size:14px">쉬운봉사</div>'
     +'<p class="hint" style="margin-top:6px">회중 봉사 일정·구역·전시대·봉사시간을 한 화면에서 관리하는 앱입니다. 만든 사람: 정현진 · v1</p>'
+    +'<p class="hint">입력한 구역·세대 주소와 봉사 기록은 서버에 저장되며, 회중 봉사 목적으로만 사용합니다.</p>'
     +'<div class="badges"><span class="badge">회원 '+approvedUsers().length+'명</span>'
     +'<span class="badge">구역 '+db.zones.length+'개</span><span class="badge">세대 '+totalHouseholds()+'곳</span>'
     +'<span class="badge">봉사모임 '+db.meetings.length+'</span><span class="badge">전시대 '+db.stands.length+'</span>'
+    +(db.recurring.length?'<span class="badge">매주 반복 '+db.recurring.length+'</span>':'')
     +'<span class="badge">'+fbStateLabel()+'</span></div>'
     +'<p class="hint">'+esc(syncStatusText())+'</p></div></div>';
 }
@@ -2075,8 +2144,12 @@ function nmDates(){
   var st=nmState(), sel=nmSelList(), map={};
   if(!sel.length) return [];
   if(st.repeat==='weekly'){
-    var n=Math.max(1,Math.min(12,st.weeks||1));
-    sel.forEach(function(d){ for(var k=0;k<n;k++) map[ymdAdd(d,7*k)]=1; });
+    /* 끝없이 매주 — 고른 날짜의 요일마다 반복. 달력에는 오늘 기준 지난 4주~앞 12주를 점선으로 보여 준다 */
+    var wds={};
+    sel.forEach(function(d){ wds[dowOf(d)]=1; });
+    var ww=recurWindow();
+    var from=(sel[0]>ww.from?sel[0]:ww.from), dd=from, guard=0;
+    while(dd<=ww.to && guard++<400){ if(wds[dowOf(dd)]) map[dd]=1; dd=ymdAdd(dd,1); }
   }else if(st.repeat==='daily'){
     if(sel.length>=2){
       var cur=sel[0], end=sel[sel.length-1], g=0;
@@ -2118,11 +2191,20 @@ function nmPlanHTML(){
   return '<div class="sechead" style="margin-top:10px">등록 예정 <span class="muted sm">'+ds.length+'건</span></div>'
     +'<div class="nm-sum">'+show+more+'</div>';
 }
-function nmBtnText(){ var n=nmDates().length; return n?(n+'건 등록'):'날짜를 선택하세요'; }
+function nmBtnText(){
+  var st=nmState(), n=nmDates().length;
+  if(st.repeat==='weekly' && nmSelList().length) return '매주 반복 등록';
+  return n?(n+'건 등록'):'날짜를 선택하세요';
+}
 function nmFootText(){
   var st=nmState(), n=nmDates().length;
-  if(!n) return '등록할 날짜가 아직 없습니다';
-  var pre=st.repeat==='weekly'?('매주 같은 요일 · '):(st.repeat==='daily'?'매일 · ':'');
+  if(!nmSelList().length) return '등록할 날짜가 아직 없습니다';
+  if(st.repeat==='weekly'){
+    var ws=[];
+    nmSelList().forEach(function(d){ var w=dowOf(d); if(ws.indexOf(w)<0) ws.push(w); });
+    return '매주 '+ws.map(function(w){ return WEEK.charAt(w); }).join('·')+'요일 · 끝없이 반복';
+  }
+  var pre=(st.repeat==='daily'?'매일 · ':'');
   return pre+n+'건 등록 예정';
 }
 function nmRefresh(){
@@ -2145,10 +2227,8 @@ function viewMeetNew(){
     return '<button class="chip '+(st.repeat===md[0]?'on':'')+'" data-act="nmRepeat" data-v="'+md[0]+'">'+md[1]+'</button>';
   }).join('')+'</div>';
   if(st.repeat==='weekly'){
-    rep+='<div class="row gap" style="margin-top:10px"><span class="sm">반복</span>'
-      +'<input class="inp" id="nmWeeks" data-nm="weeks" type="number" inputmode="numeric" min="1" max="12" value="'+(st.weeks||4)+'" style="width:82px;min-height:42px;font-size:14px;text-align:center">'
-      +'<span class="sm">주</span></div>'
-      +'<p class="hint">고른 날짜의 요일 그대로 1주 간격으로 반복합니다. (1~12주)</p>';
+    rep+='<div class="row gap" style="margin-top:10px;align-items:center"><span class="sm">반복</span><span class="badge me">끝없이 매주</span></div>'
+      +'<p class="hint">고른 날짜의 요일 그대로 매주 계속 반복합니다. 끝나는 날은 없고, 특정 주만 지우면 그 주는 다시 생기지 않습니다.</p>';
   }else if(st.repeat==='daily'){
     if(nmSelList().length>=2){
       rep+='<p class="hint">처음 고른 날부터 마지막 고른 날까지 <b>매일</b> 등록합니다.</p>';
@@ -2201,6 +2281,8 @@ function renderSheet(){
   sheetBack.hidden=false;
   var t=ui.sheet.type, html='';
   if(t==='zone') html=zoneSheetHTML(ui.sheet.id);
+  else if(t==='xl') html=xlSheetHTML();
+  else if(t==='xlexport') html=xlExportSheetHTML();
   else if(t==='fb') html=fbSheetHTML();
   else if(t==='nav') html=navSheetHTML(ui.sheet.z,ui.sheet.h);
   else if(t==='hour') html=hourSheetHTML(ui.sheet.date);
@@ -2209,6 +2291,85 @@ function renderSheet(){
   sheetEl.innerHTML=html;
 }
 function closeSheet(){ ui.sheet=null; ui.memoEdit=null; ui.hourDraft=null; renderSheet(); }
+/* ── 엑셀 불러오기 시트 ── */
+function xlSheetHTML(){
+  var st=ui.xl;
+  var head='<div class="sheet-head"><div style="min-width:0"><div class="ttl">📥 엑셀 불러오기</div>'
+    +'<div class="meta" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'
+    +esc(st?((st.fileName.length>26?st.fileName.slice(0,25)+'…':st.fileName)):'')
+    +(st&&st.sheetName?' · '+esc(st.sheetName):'')+(st&&st.rows?' · '+st.rows.length+'줄':'')+'</div></div>'
+    +'<button class="xbtn" data-act="closeSheet" aria-label="닫기">✕</button></div>';
+  if(!st) return head;
+  if(st.err){
+    return head+'<div class="err">'+esc(st.err)+'</div>'
+      +'<p class="hint">엑셀에서 <b>CSV(쉼표로 분리)</b>로 저장했거나, 엑셀에서 표를 복사해 아래에 붙여넣으면 같은 방식으로 등록됩니다.</p>'
+      +'<textarea class="inp" id="xlCsv" placeholder="도로명,번지,건물명,세부주소,금지,메모&#10;건지로,12,,2층 카페,N,"></textarea>'
+      +'<button class="btn primary full" style="margin-top:8px" data-act="xlCsvGo">붙여넣은 내용으로 불러오기</button>';
+  }
+  var kind=xlKind();
+  var res=xlBuild(kind,xlTargetZone());
+  var modes=[['new','새 구역으로 만들기'],['exist','기존 구역에 추가']];
+  var zoneSel;
+  if(st.mode==='new'){
+    zoneSel='<div class="row gap" style="margin-top:8px">'
+      +'<input class="inp" id="xlNo" data-xl="no" type="number" inputmode="numeric" value="'+esc(st.no)+'" placeholder="번호" style="width:74px;min-height:40px;font-size:14px">'
+      +'<input class="inp" id="xlName" data-xl="name" value="'+esc(st.name)+'" placeholder="구역 이름" style="flex:1;min-width:0;min-height:40px;font-size:14px"></div>'
+      +'<select class="inp" id="xlType" data-xlsel="type" style="margin-top:6px;min-height:40px;font-size:13px">'
+      +ZTYPES.map(function(tp){ return '<option'+(tp===st.type?' selected':'')+'>'+tp+'</option>'; }).join('')+'</select>';
+  }else if(db.zones.length){
+    zoneSel='<select class="inp" id="xlZone" data-xlsel="zone" style="margin-top:8px;min-height:40px;font-size:13px">'
+      +db.zones.slice().sort(byZoneNo).map(function(z){
+          return '<option value="'+z.id+'"'+(z.id===st.zoneId?' selected':'')+'>'+esc(String(z.no))+'구역 '+esc(z.name)+' · '+esc(z.type)+' · '+(z.households||[]).length+'세대</option>';
+        }).join('')+'</select>';
+  }else{
+    zoneSel='<p class="hint">추가할 구역이 없습니다. ‘새 구역으로 만들기’를 골라 주세요.</p>';
+  }
+  var cols=(kind==='phone')?['phone','detail','ban','memo']
+    :(kind==='letter'?['zip','name','detail','ban','memo']:['road','building','bname','detail','ban','memo']);
+  var mapHTML='<div class="xl-grid">'+cols.map(function(f){
+    var cur=(st.map[f]==null?-1:st.map[f]);
+    var label=(XFIELDS.filter(function(x){ return x[0]===f; })[0]||[f,f])[1];
+    var opts='<option value="-1"'+(cur<0?' selected':'')+'>(없음)</option>';
+    var maxc=0; (st.rows||[]).forEach(function(r){ if(r.length>maxc) maxc=r.length; });
+    for(var i=0;i<maxc;i++) opts+='<option value="'+i+'"'+(i===cur?' selected':'')+'>'+esc(xlColLabel(st,i))+'</option>';
+    return '<label>'+label+'</label><select class="inp" data-xlsel="map:'+f+'">'+opts+'</select>';
+  }).join('')+'</div>';
+  var rowsPrev=res.items.slice(0,5).map(function(h){
+    var a=(kind==='phone')?(h.phone||''):(kind==='letter'?((h.zip?h.zip+' ':'')+(h.name||'')):((h.road||'')+' '+(h.building||'')));
+    return '<div class="r"><span style="flex:1">'+esc(a.trim())+'</span><span style="flex:1.4">'+esc(h.detail||'')+'</span></div>';
+  }).join('');
+  var sum='세대 '+res.items.length+'곳'
+    +((kind==='general'||kind==='remote')?' · 건물 '+res.buildings+'동':'')
+    +' · 중복 '+res.dup+'곳 건너뜀'
+    +(res.bad?' · 주소 없는 '+res.bad+'줄 제외':'');
+  return head
+    +'<div class="xlsec"><div class="ttl" style="font-size:13.5px">대상 구역</div>'
+    +'<div class="chips" style="margin-top:6px">'+modes.map(function(md){
+        return '<button class="chip '+(st.mode===md[0]?'on':'')+'" data-act="xlMode" data-v="'+md[0]+'">'+md[1]+'</button>';
+      }).join('')+'</div>'+zoneSel+'</div>'
+    +'<div class="xlsec"><div class="row between"><div class="ttl" style="font-size:13.5px">열 맞추기</div>'
+      +'<span class="muted sm">헤더가 다르면 바꾸세요</span></div>'+mapHTML+'</div>'
+    +'<div class="xlsec"><div class="ttl" style="font-size:13.5px">미리보기</div>'
+    +'<div class="meta" id="xlSummary">'+esc(sum)+'</div>'
+    +'<div class="xl-prev"><div class="r"><span style="flex:1">주소</span><span style="flex:1.4">세부</span></div>'
+    +(rowsPrev||'<div class="r"><span class="muted">읽을 세대가 없습니다</span></div>')+'</div>'
+    +'<p class="hint">빈 도로명·번지는 바로 위 건물로 채우고, 금지 Y는 주소 앞에 ⛔, 메모는 주소 뒤에 · 로 붙입니다.</p></div>'
+    +'<div class="xl-foot"><button class="btn primary full" data-act="xlApply"'+(res.items.length?'':' disabled')+'>'
+    +(res.items.length?(res.items.length+'세대 불러오기'):'불러올 세대가 없습니다')+'</button></div>';
+}
+/* ── 엑셀 내보내기 시트 ── */
+function xlExportSheetHTML(){
+  var zs=db.zones.slice().sort(byZoneNo);
+  return '<div class="sheet-head"><div><div class="ttl">📤 엑셀로 내보내기</div>'
+    +'<div class="meta">구역 '+zs.length+'개 · 세대 '+totalHouseholds()+'곳</div></div>'
+    +'<button class="xbtn" data-act="closeSheet" aria-label="닫기">✕</button></div>'
+    +'<select class="inp" id="xlxZone" style="margin-top:10px;min-height:44px;font-size:14px">'
+    +'<option value="all">전체 구역 (구역번호·이름·유형 포함)</option>'
+    +zs.map(function(z){ return '<option value="'+z.id+'">'+esc(String(z.no))+'구역 '+esc(z.name)+' · '+esc(z.type)+' · '+(z.households||[]).length+'세대</option>'; }).join('')
+    +'</select>'
+    +'<p class="hint">한 구역만 고르면 불러오기와 같은 헤더(도로명·번지·건물명·세부주소·금지·메모)로 저장해 다시 불러올 수 있습니다.</p>'
+    +'<button class="btn primary full" style="margin-top:10px" data-act="xlExportGo">📤 엑셀 파일로 내려받기</button>';
+}
 function zoneSheetHTML(zid){
   var z=zoneById(zid);
   if(!z) return '<div class="sheet-head"><div class="ttl">구역을 찾을 수 없습니다</div><button class="xbtn" data-act="closeSheet">✕</button></div>';
@@ -2407,9 +2568,30 @@ function handleAct(act,el){
       if(!place){ toast('장소를 입력해 주세요'); break; }
       var mtime=String(stv.time||'09:30');
       var mcap=Math.max(1,Math.min(99,parseInt(stv.cap,10)||8));
+      /* 매주 같은 요일 — 개별 일정 대신 ‘끝없는 반복 규칙’으로 저장 */
+      if(stv.repeat==='weekly'){
+        var wds=[], firstOf={};
+        nmSelList().forEach(function(d){
+          var w=dowOf(d);
+          if(wds.indexOf(w)<0){ wds.push(w); firstOf[w]=d; }
+          else if(d<firstOf[w]) firstOf[w]=d;
+        });
+        var rAdded=0, rDup=0, made=[];
+        wds.forEach(function(w){
+          if(db.recurring.some(function(r){ return Number(r.weekday)===w && r.time===mtime; })){ rDup++; return; }
+          db.recurring.push({id:genId(),weekday:w,time:mtime,place:place,capacity:mcap,startDate:firstOf[w],skip:[]});
+          rAdded++; made.push(WEEK.charAt(w));
+        });
+        if(!rAdded){ toast('0건 등록 · 중복 '+rDup+'건 건너뜀'); break; }
+        ui.newMeet=null; ui.tab='adminMeets';
+        commit(['recurring']);
+        toast('매주 '+made.join('·')+'요일 반복으로 등록했습니다'+(rDup?' · 중복 '+rDup+'건 건너뜀':''));
+        var nmEndMain2=document.querySelector('main'); if(nmEndMain2) nmEndMain2.scrollTop=0;
+        break;
+      }
       var added=0, dup=0;
       dates.forEach(function(d){
-        if(db.meetings.some(function(m){ return m.date===d && m.time===mtime; })){ dup++; return; }
+        if(meetingsOn(d).some(function(m){ return m.time===mtime; })){ dup++; return; }
         db.meetings.push({id:genId(),date:d,time:mtime,place:place,capacity:mcap,attendees:[]});
         added++;
       });
@@ -2419,6 +2601,13 @@ function handleAct(act,el){
       commit(['meetings']);
       toast(msg);
       var nmEndMain=document.querySelector('main'); if(nmEndMain) nmEndMain.scrollTop=0;
+      break;
+    }
+    case 'delRecurring': {
+      var dr=ruleById(id); if(!dr) break;
+      db.recurring=db.recurring.filter(function(r){ return r.id!==id; });
+      commit(['recurring']);
+      toast('매주 '+WEEK.charAt(Number(dr.weekday)||0)+'요일 반복을 껐습니다 · 이미 참석·배정한 날짜는 그대로 남습니다');
       break;
     }
     case 'menuUndefined': break;
@@ -2459,7 +2648,7 @@ function handleAct(act,el){
       break;
     }
     case 'attend': {
-      var m=db.meetings.filter(function(x){ return x.id===id; })[0];
+      var m=meetingEnsure(id);
       if(!m) break;
       m.attendees=m.attendees||[];
       if(m.attendees.indexOf(me.id)>=0) break;
@@ -2467,10 +2656,10 @@ function handleAct(act,el){
       m.attendees.push(me.id); commit(['meetings']); toast('참석으로 등록했습니다'); break;
     }
     case 'unattend': {
-      var m2=db.meetings.filter(function(x){ return x.id===id; })[0];
+      var m2=meetingEnsure(id);
       if(!m2) break;
       m2.attendees=(m2.attendees||[]).filter(function(u){ return u!==me.id; });
-      db.assignments=db.assignments.filter(function(a){ return !(a.meetingId===id&&a.userId===me.id); });
+      db.assignments=db.assignments.filter(function(a){ return !(a.meetingId===m2.id&&a.userId===me.id); });
       commit(['meetings','assignments']); toast('참석을 취소했습니다'); break;
     }
     case 'pickMeeting': ui.meetPick=id; ui.leadMapZone=''; render(); break;
@@ -2478,11 +2667,14 @@ function handleAct(act,el){
       var mid=el.getAttribute('data-mid');
       var uid=el.getAttribute('data-uid');
       var sel=document.getElementById('sel-'+mid+'-'+uid);
-      var zone=sel?sel.value:'';
-      if(!zone){ toast('구역을 선택해 주세요'); break; }
-      var mm=db.meetings.filter(function(x){ return x.id===mid; })[0];
-      db.assignments.push({id:genId(),meetingId:mid,userId:uid,zoneId:zone,date:mm?mm.date:todayYmd(),by:me.id,at:Date.now()});
-      commit(['assignments']); toast('구역을 배정했습니다'); break;
+      var zidPick=sel?sel.value:'';
+      if(!zidPick){ toast('구역을 선택해 주세요'); break; }
+      var mm=meetingEnsure(mid);
+      if(!mm){ toast('봉사모임을 찾을 수 없습니다'); break; }
+      db.assignments.push({id:genId(),meetingId:mm.id,userId:uid,zoneId:zidPick,date:mm.date,by:me.id,at:Date.now()});
+      commit(['assignments']);
+      ui.meetPick=mm.id;
+      toast('구역을 배정했습니다'); break;
     }
     case 'unassign':
       db.assignments=db.assignments.filter(function(a){ return a.id!==id; });
@@ -2697,9 +2889,102 @@ function handleAct(act,el){
       commit(['meetings']); toast('봉사모임을 추가했습니다'); break;
     }
     case 'delMeeting': {
+      var dm=meetingById(id); if(!dm) break;
+      if(dm.virtual){
+        var rv=ruleById(dm.ruleId);
+        if(rv){ if(!Array.isArray(rv.skip)) rv.skip=[]; if(rv.skip.indexOf(dm.date)<0) rv.skip.push(dm.date); }
+        commit(['recurring']); toast(fmtDate(dm.date)+' 일정을 뺐습니다 · 이 주는 다시 생기지 않습니다'); break;
+      }
+      var dr2=dm.ruleId?ruleById(dm.ruleId):null;
+      if(dr2){ if(!Array.isArray(dr2.skip)) dr2.skip=[]; if(dr2.skip.indexOf(dm.date)<0) dr2.skip.push(dm.date); }
       db.meetings=db.meetings.filter(function(m){ return m.id!==id; });
       db.assignments=db.assignments.filter(function(a){ return a.meetingId!==id; });
-      commit(['meetings','assignments']); toast('봉사모임을 삭제했습니다'); break;
+      commit(dr2?['meetings','assignments','recurring']:['meetings','assignments']);
+      toast('봉사모임을 삭제했습니다'); break;
+    }
+    /* 데이터 백업 */
+    case 'backupNow': doBackup(); break;
+    case 'backupEvery': {
+      var bp=(v==='day'||v==='week'||v==='month')?v:'off';
+      db.settings.backupEvery=bp;
+      if(bp!=='off' && !Number(db.settings.backupAt)) db.settings.backupAt=Date.now();
+      saveLocal(); render();
+      toast(bp==='off'?'자동 백업을 껐습니다':'자동 백업을 '+({day:'매일',week:'매주',month:'매월'}[bp])+'로 했습니다');
+      break;
+    }
+    case 'backupUpload': {
+      if(!sync.base || !sync.on){ toast('서버에 연결되어 있지 않습니다 · 실시간 연동을 먼저 확인해 주세요'); break; }
+      toast('서버에 올리는 중…');
+      pushAll().then(function(){
+        toast('전체 올리기 완료 · 구역·일정·봉사기록까지 서버에 저장했습니다');
+      }).catch(function(e){
+        sync.state='error'; sync.err=e.message; renderSync();
+        toast('전체 올리기 실패: '+e.message);
+      });
+      break;
+    }
+    /* 엑셀 */
+    case 'xlMode': xlSync(); ui.xl.mode=v; renderSheet(); break;
+    case 'xlCsvGo': {
+      var csvTxt=String(val('xlCsv')||'');
+      if(!csvTxt.trim()){ toast('붙여넣은 내용이 없습니다'); break; }
+      xlStart(parseDelimited(csvTxt),'붙여넣기','CSV');
+      break;
+    }
+    case 'xlApply': {
+      xlSync();
+      var xs=ui.xl; if(!xs) break;
+      var xz=null, xCreated=false;
+      if(xs.mode==='exist'){
+        xz=zoneById(xs.zoneId);
+        if(!xz){ toast('추가할 구역을 골라 주세요'); break; }
+      }else{
+        var xName=String(xs.name||'').trim();
+        if(!xName){ toast('구역 이름을 입력해 주세요'); break; }
+        var xNo=parseInt(xs.no,10)||0;
+        if(xNo && db.zones.some(function(z){ return Number(z.no)===xNo; })){ toast('같은 번호의 구역이 있습니다'); break; }
+        xz={id:genId(),no:xNo||nextZoneNo(),name:xName,type:xs.type||'일반구역',households:[]};
+        db.zones.push(xz); xCreated=true;
+      }
+      var xres=xlBuild(zoneKind(xz),xz);
+      if(!xres.items.length){
+        if(xCreated) db.zones=db.zones.filter(function(z){ return z.id!==xz.id; });
+        toast('등록할 세대가 없습니다'); break;
+      }
+      xz.households=(xz.households||[]).concat(xres.items);
+      ui.xl=null; ui.sheet=null;
+      commit(['zones']);
+      toast(xres.items.length+'세대를 '+(String(xz.no))+'구역 '+xz.name+'에 등록했습니다'+(xres.dup?' · 중복 '+xres.dup+'곳 건너뜀':''));
+      var xlMain=document.querySelector('main'); if(xlMain) xlMain.scrollTop=0;
+      break;
+    }
+    case 'xlExport': ui.sheet={type:'xlexport'}; renderSheet(); break;
+    case 'xlExportGo': {
+      var exSel=val('xlxZone')||'all';
+      xlLoad(function(err){
+        if(err){ toast('엑셀 내보내기를 할 수 없습니다 · 인터넷 연결을 확인해 주세요'); return; }
+        var zs=(exSel==='all')?db.zones.slice().sort(byZoneNo):[zoneById(exSel)].filter(Boolean);
+        if(!zs.length){ toast('내보낼 구역이 없습니다'); return; }
+        try{
+          var wb=XLSX.utils.book_new();
+          if(exSel==='all'){
+            var aoa=[['구역번호','구역이름','유형','도로명','번지','건물명','세부주소','금지','메모','전화번호','우편번호','이름']];
+            zs.forEach(function(z){ (z.households||[]).forEach(function(h){ aoa.push(xlExportRow(z,h,true)); }); });
+            XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'전체 구역');
+          }else{
+            var ez=zs[0], ek=zoneKind(ez);
+            var ehead=ek==='phone'?['전화번호','세부주소','금지','메모']
+              :(ek==='letter'?['우편번호','이름','세부주소','금지','메모']:['도로명','번지','건물명','세부주소','금지','메모']);
+            var a2=[ehead];
+            (ez.households||[]).forEach(function(h){ a2.push(xlExportRow(ez,h,false)); });
+            XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a2),xlSheetName(ez));
+          }
+          XLSX.writeFile(wb,'봉사_구역_'+todayYmd()+'.xlsx');
+          ui.sheet=null; renderSheet();
+          toast('엑셀 파일로 내려받았습니다');
+        }catch(e){ toast('엑셀 만들기 실패: '+e.message); }
+      });
+      break;
     }
     case 'addStand': {
       var sd=val('sDate'), sf=val('sFrom'), st2=val('sTo'), sp=String(val('sPlace')||'').trim(), scap=num('sCap');
@@ -2756,6 +3041,342 @@ function parseBulk(text){
   return out.slice(0,500);
 }
 
+/* ────────────────────────── 매주 반복 일정 ──────────────────────────
+   규칙(db.recurring)만 저장하고, 화면에는 오늘 기준 지난 4주~앞 12주의 날짜를
+   가상 일정으로 만들어 보여 준다. 참석·배정처럼 손대는 순간 실제 meetings 레코드로 승격한다. */
+var RECUR_PAST=28, RECUR_FUTURE=84;
+function ruleById(id){ for(var i=0;i<db.recurring.length;i++) if(db.recurring[i].id===id) return db.recurring[i]; return null; }
+function dowOf(ds){ return new Date(ds+'T12:00:00').getDay(); }
+function recurWindow(){ return {from:ymdAdd(todayYmd(),-RECUR_PAST),to:ymdAdd(todayYmd(),RECUR_FUTURE)}; }
+function ruleDates(r,from,to){
+  var out=[], start=(r.startDate&&r.startDate>from)?r.startDate:from, d=start, guard=0, skip=r.skip||[];
+  while(d<=to && guard++<400){
+    if(dowOf(d)===Number(r.weekday) && skip.indexOf(d)<0) out.push(d);
+    d=ymdAdd(d,1);
+  }
+  return out;
+}
+function virtualMeeting(r,d){
+  return {id:'v.'+r.id+'.'+d,virtual:true,ruleId:r.id,date:d,time:r.time,place:r.place,capacity:r.capacity||8,attendees:[]};
+}
+/* 그 날짜의 일정 — 실제 레코드 + 반복 규칙에서 생긴 가상 일정(같은 시각이 실제로 있으면 가상은 안 만든다) */
+function meetingsOn(date){
+  var real=db.meetings.filter(function(m){ return m.date===date; });
+  var out=real.slice(), usedTime={};
+  real.forEach(function(m){ usedTime[String(m.time)]=1; });
+  var w=recurWindow();
+  if(date>=w.from && date<=w.to){
+    db.recurring.forEach(function(r){
+      if(dowOf(date)!==Number(r.weekday)) return;
+      if(r.startDate && date<r.startDate) return;
+      if((r.skip||[]).indexOf(date)>=0) return;
+      if(usedTime[String(r.time)]) return;
+      usedTime[String(r.time)]=1;
+      out.push(virtualMeeting(r,date));
+    });
+  }
+  return out.sort(byTime);
+}
+function meetingById(id){
+  for(var i=0;i<db.meetings.length;i++) if(db.meetings[i].id===id) return db.meetings[i];
+  var m=/^v\.([^.]+)\.(\d{4}-\d{2}-\d{2})$/.exec(String(id||''));
+  if(m){ var r=ruleById(m[1]); if(r && (r.skip||[]).indexOf(m[2])<0) return virtualMeeting(r,m[2]); }
+  return null;
+}
+/* 가상 일정을 처음 건드릴 때 실제 레코드로 승격 (참석·배정 기록이 그대로 쌓이게) */
+function meetingEnsure(id){
+  var m=meetingById(id);
+  if(!m) return null;
+  if(!m.virtual) return m;
+  for(var i=0;i<db.meetings.length;i++){
+    if(db.meetings[i].ruleId===m.ruleId && db.meetings[i].date===m.date) return db.meetings[i];
+  }
+  var rec={id:genId(),date:m.date,time:m.time,place:m.place,capacity:m.capacity,attendees:[],ruleId:m.ruleId};
+  db.meetings.push(rec);
+  return rec;
+}
+/* 관리 목록 — 실제 일정 + 앞으로 4주 반복 예정(가상) */
+function meetsForAdmin(){
+  var list=db.meetings.map(function(m){ return {m:m,virtual:false}; });
+  var from=todayYmd(), to=ymdAdd(from,28), seen={};
+  db.meetings.forEach(function(m){ if(m.ruleId) seen[m.ruleId+'|'+m.date]=1; });
+  db.recurring.forEach(function(r){
+    ruleDates(r,from,to).forEach(function(d){
+      if(seen[r.id+'|'+d]) return;
+      if(db.meetings.some(function(m){ return m.date===d && m.time===r.time; })) return;
+      list.push({m:virtualMeeting(r,d),virtual:true});
+    });
+  });
+  return list.sort(function(a,b){ return (a.m.date+a.m.time).localeCompare(b.m.date+b.m.time); });
+}
+
+/* ────────────────────────── 백업 ────────────────────────── */
+var BACKUP_LABEL={off:'끔',day:'매일',week:'매주',month:'매월'};
+function backupPeriod(){ var v=db.settings.backupEvery; return BACKUP_LABEL[v]?v:'off'; }
+function backupGapMs(p){ return p==='day'?86400000:(p==='week'?7*86400000:(p==='month'?30*86400000:0)); }
+function backupDue(){
+  var p=backupPeriod();
+  if(p==='off') return false;
+  var at=Number(db.settings.backupAt)||0;
+  if(!at) return false;
+  return Date.now()-at>=backupGapMs(p);
+}
+function backupStamp(ms){
+  var d=new Date(Number(ms)||Date.now());
+  var h=d.getHours();
+  return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+(h<12?'오전':'오후')+' '+(h%12||12)+':'+pad2(d.getMinutes());
+}
+function backupFileName(){ return '봉사앱-백업-'+todayYmd()+'.json'; }
+function doBackup(){
+  var payload={app:'hj-service',ver:1,at:Date.now(),settings:db.settings,collections:{}};
+  COLLS.forEach(function(k){ payload.collections[k]=db[k]; });
+  var blob=new Blob([JSON.stringify(payload,null,1)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url; a.download=backupFileName(); a.rel='noopener'; a.style.display='none';
+  document.body.appendChild(a);
+  try{ a.click(); }catch(e){}
+  setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} try{ URL.revokeObjectURL(url); }catch(e){} },6000);
+  db.settings.backupAt=Date.now();
+  saveLocal(); render();
+  toast('백업 파일을 내려받았습니다 · '+backupFileName());
+}
+
+/* ────────────────────────── 엑셀(.xlsx) 불러오기·내보내기 ──────────────────────────
+   SheetJS 는 엑셀을 쓰는 순간에만 CDN 에서 동적으로 불러온다. 못 불러오면
+   CSV 로 붙여넣어 등록하는 길을 안내하고, 앱의 다른 기능은 그대로 동작한다. */
+var XL_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+var XFIELDS=[['road','도로명'],['building','번지'],['bname','건물명'],['detail','세부주소'],['ban','금지'],['memo','메모'],['phone','전화번호'],['zip','우편번호'],['name','이름']];
+var XALIAS={
+  road:['도로명','도로','도로명주소','길'],
+  building:['번지','건물번호','번지수','건물번호번지'],
+  bname:['건물명','건물','빌딩명'],
+  detail:['세부주소','상세주소','상세','호수','호'],
+  ban:['금지','방문금지','금지여부'],
+  memo:['메모','비고','참고','특이사항'],
+  phone:['전화번호','전화','연락처','휴대폰','핸드폰'],
+  zip:['우편번호','우편'],
+  name:['이름','성명','상호','이름상호','수취인']
+};
+var xlLib={state:'idle',err:null,waiters:[]};
+function xlLoad(cb){
+  if(window.XLSX){ cb(null); return; }
+  if(xlLib.state==='fail'){ cb(xlLib.err||new Error('엑셀 라이브러리를 불러오지 못했습니다')); return; }
+  xlLib.waiters.push(cb);
+  if(xlLib.state==='loading') return;
+  xlLib.state='loading';
+  var done=false;
+  function finish(err){
+    if(done) return;
+    done=true;
+    xlLib.state=err?'fail':'ready';
+    xlLib.err=err||null;
+    var ws=xlLib.waiters.slice(); xlLib.waiters=[];
+    ws.forEach(function(f){ try{ f(xlLib.err); }catch(e){} });
+  }
+  var s=document.createElement('script');
+  s.src=XL_URL; s.async=true;
+  s.onload=function(){ if(window.XLSX) finish(null); else finish(new Error('엑셀 라이브러리 응답이 없습니다')); };
+  s.onerror=function(){ finish(new Error('엑셀 라이브러리를 불러오지 못했습니다 (인터넷 연결 확인)')); };
+  document.head.appendChild(s);
+}
+function nextZoneNo(){ var n=0; db.zones.forEach(function(z){ n=Math.max(n,Number(z.no)||0); }); return n+1; }
+/* 파일 선택 → 읽기 → 불러오기 화면. SheetJS 가 없으면 CSV 로 읽거나 붙여넣기 안내 */
+function xlFilePicked(input){
+  var f=input&&input.files&&input.files[0];
+  if(!f) return;
+  var fname=f.name||'엑셀';
+  var isCsv=/\.csv$/i.test(fname);
+  function fail(msg){
+    ui.xl={fileName:fname,sheetName:'',rows:[],header:[],start:0,map:{},mode:'new',zoneId:'',name:'',no:String(nextZoneNo()),type:'일반구역',err:msg};
+    ui.sheet={type:'xl'};
+    renderSheet();
+  }
+  function fromText(txt,sheet){
+    xlStart(parseDelimited(txt),fname,sheet);
+  }
+  function readCsv(){
+    var rd=new FileReader();
+    rd.onload=function(){
+      var txt=String(rd.result||'');
+      if(txt.indexOf('\uFFFD')>=0){       /* CP949 로 저장한 CSV 구제 */
+        var rd2=new FileReader();
+        rd2.onload=function(){ fromText(String(rd2.result||''),'CSV'); };
+        try{ rd2.readAsText(f,'euc-kr'); }catch(e){ fromText(txt,'CSV'); }
+        return;
+      }
+      fromText(txt,'CSV');
+    };
+    rd.onerror=function(){ fail('파일을 읽지 못했습니다'); };
+    rd.readAsText(f,'utf-8');
+  }
+  function readXlsx(){
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var wb=XLSX.read(new Uint8Array(rd.result),{type:'array'});
+        var sh=wb.SheetNames[0];
+        if(!sh) throw new Error('시트가 없습니다');
+        var rows=XLSX.utils.sheet_to_json(wb.Sheets[sh],{header:1,raw:false,defval:''});
+        xlStart(rows,fname,sh);
+      }catch(e){ fail('엑셀 파일을 읽지 못했습니다: '+e.message); }
+    };
+    rd.onerror=function(){ fail('파일을 읽지 못했습니다'); };
+    rd.readAsArrayBuffer(f);
+  }
+  if(window.XLSX){ readXlsx(); return; }
+  xlLoad(function(err){
+    if(!err){ readXlsx(); return; }
+    if(isCsv){ readCsv(); return; }
+    fail('엑셀을 읽는 기능을 불러오지 못했습니다 (인터넷 연결을 확인해 주세요).');
+  });
+}
+function xlNorm(s){ return String(s==null?'':s).replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim(); }
+/* 텍스트(CSV·엑셀 복사) → 2차원 배열. 쉼표/탭 구분을 알아서 고른다 */
+function parseDelimited(text){
+  var s=String(text||'').replace(/^\uFEFF/,'');
+  var first=s.split(/\r?\n/)[0]||'';
+  var delim=(first.indexOf('\t')>=0 && first.indexOf(',')<0)?'\t':',';
+  var rows=[],row=[],cur='',q=false,i,c;
+  for(i=0;i<s.length;i++){
+    c=s.charAt(i);
+    if(q){
+      if(c==='"'){ if(s.charAt(i+1)==='"'){ cur+='"'; i++; } else q=false; }
+      else cur+=c;
+    }else if(c==='"') q=true;
+    else if(c===delim){ row.push(cur); cur=''; }
+    else if(c==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; }
+    else if(c==='\r'){ /* skip */ }
+    else cur+=c;
+  }
+  row.push(cur); rows.push(row);
+  return rows.filter(function(r){ return r.some(function(x){ return String(x).trim()!==''; }); });
+}
+function xlHeadIndex(row,f){
+  var al=XALIAS[f]||[];
+  for(var i=0;i<row.length;i++){
+    var h=xlNorm(row[i]).replace(/\s+/g,'');
+    if(!h) continue;
+    for(var j=0;j<al.length;j++) if(h===al[j].replace(/\s+/g,'')) return i;
+  }
+  return -1;
+}
+function xlColLabel(st,i){
+  var h=(st.header&&st.header[i])?xlNorm(st.header[i]):'';
+  return (i+1)+'번째'+(h?' · '+h:'');
+}
+/* 파일 읽기 결과(2차원 배열) → 불러오기 상태 */
+function xlStart(rows,fileName,sheetName){
+  rows=(rows||[]).map(function(r){
+    return (Array.isArray(r)?r:[]).map(function(c){ return xlNorm(c); });
+  }).filter(function(r){ return r.some(function(c){ return c!==''; }); });
+  var hi=-1, best=0;
+  for(var i=0;i<Math.min(6,rows.length);i++){
+    var n=0;
+    XFIELDS.forEach(function(f){ if(xlHeadIndex(rows[i],f[0])>=0) n++; });
+    if(n>best){ best=n; hi=i; }
+  }
+  var map={}, header=[], start=0, pos=['road','building','bname','detail','ban','memo','phone','zip','name'], maxc=0;
+  rows.forEach(function(r){ if(r.length>maxc) maxc=r.length; });
+  if(best>=2){
+    header=rows[hi].slice();
+    start=hi+1;
+    XFIELDS.forEach(function(f){ map[f[0]]=xlHeadIndex(header,f[0]); });
+  }else{
+    for(var j=0;j<pos.length;j++) map[pos[j]]=(j<maxc?j:-1);
+  }
+  var base=String(fileName||'').replace(/^\d+[_\-.\s]*/,'').replace(/\.(xlsx|xls|csv)$/i,'').replace(/-[0-9a-f]{16,}$/i,'')
+    .replace(/[_]+/g,' ').replace(/\s+/g,' ').trim().slice(0,30);
+  ui.xl={fileName:fileName||'엑셀',sheetName:sheetName||'',rows:rows,header:header,start:start,map:map,
+    mode:'new',zoneId:(db.zones.length?db.zones.slice().sort(byZoneNo)[0].id:''),name:base,no:String(nextZoneNo()),type:'일반구역',err:''};
+  ui.sheet={type:'xl'};
+  renderSheet();
+}
+function xlSync(){
+  var st=ui.xl; if(!st) return;
+  var n=document.getElementById('xlNo'), nm=document.getElementById('xlName'), t=document.getElementById('xlType'), z=document.getElementById('xlZone');
+  if(n) st.no=n.value;
+  if(nm) st.name=nm.value;
+  if(t) st.type=t.value;
+  if(z) st.zoneId=z.value;
+}
+function xlKindOf(type){
+  if(type==='전화구역') return 'phone';
+  if(type==='편지구역') return 'letter';
+  if(type==='격지구역') return 'remote';
+  return 'general';
+}
+function xlTargetZone(){ return (ui.xl&&ui.xl.mode==='exist')?zoneById(ui.xl.zoneId):null; }
+function xlKind(){ var z=xlTargetZone(); return z?zoneKind(z):xlKindOf(ui.xl?ui.xl.type:'일반구역'); }
+function xlDetailText(bname,det,ban,memo){
+  var s=[bname,det].filter(function(x){ return x; }).join(' ');
+  if(memo) s=s?(s+' · '+memo):memo;
+  if(/^(y|yes|예|네|o|true|1)$/i.test(xlNorm(ban))) s=(s?('⛔ '+s):'⛔');
+  return s;
+}
+function xlKey(kind,h){
+  if(kind==='phone') return 'p|'+xlNorm(h.phone);
+  if(kind==='letter') return 'l|'+xlNorm(h.zip)+'|'+xlNorm(h.name);
+  return 'g|'+xlNorm(h.road)+'|'+xlNorm(h.building)+'|'+xlNorm(h.detail);
+}
+/* 파싱된 행 → 세대 목록(빈 도로명·번지는 위 건물로 채움, 중복·불량 행 제외) */
+function xlBuild(kind,zone){
+  var st=ui.xl||{}, rows=st.rows||[], map=st.map||{};
+  var out=[], dup=0, bad=0, seen={}, bset={}, existing={};
+  ((zone&&zone.households)||[]).forEach(function(h){ existing[xlKey(kind,h)]=1; });
+  var last={road:'',building:'',bname:'',zip:'',name:''};
+  function get(r,f){ var ix=map[f]; if(ix==null||ix<0||ix>=r.length) return ''; return xlNorm(r[ix]); }
+  for(var i=(st.start||0);i<rows.length;i++){
+    var r=rows[i]||[];
+    var road=get(r,'road'), bld=get(r,'building'), bname=get(r,'bname'), det=get(r,'detail');
+    var ban=get(r,'ban'), memo=get(r,'memo'), phone=get(r,'phone'), zip=get(r,'zip'), nm=get(r,'name');
+    if(!road&&!bld&&!bname&&!det&&!ban&&!memo&&!phone&&!zip&&!nm) continue;   /* 완전히 빈 행 */
+    if(!road&&!bld){ road=last.road; bld=last.building; if(!bname) bname=last.bname; }
+    else{ if(!road) road=last.road; last.road=road; last.building=bld; last.bname=bname; }
+    if(!zip) zip=last.zip; else last.zip=zip;
+    if(!nm) nm=last.name; else last.name=nm;
+    var detail=xlDetailText(bname,det,ban,memo), hh=null;
+    if(kind==='phone'){
+      if(!phone){ bad++; continue; }
+      hh={id:genId(),phone:phone,detail:detail,status:'',memo:''};
+    }else if(kind==='letter'){
+      if(!nm){ bad++; continue; }
+      hh={id:genId(),zip:zip,name:nm,detail:detail,status:'',memo:''};
+    }else{
+      if(!road||!bld){ bad++; continue; }
+      hh={id:genId(),road:road,building:bld,detail:detail,status:'',memo:''};
+    }
+    var kk=xlKey(kind,hh);
+    if(existing[kk]||seen[kk]){ dup++; continue; }
+    seen[kk]=1; out.push(hh);
+    if(kind==='general'||kind==='remote') bset[xlNorm(road)+'|'+xlNorm(bld)]=1;
+  }
+  return {items:out,dup:dup,bad:bad,buildings:Object.keys(bset).length};
+}
+/* 세부주소에 합쳐 둔 ⛔(금지)·메모를 다시 나눈다 */
+function xlSplitDetail(detail){
+  var d=String(detail==null?'':detail), ban='N', memo='';
+  if(/^⛔\s*/.test(d)){ ban='Y'; d=d.replace(/^⛔\s*/,''); }
+  var ix=d.lastIndexOf(' · ');
+  if(ix>=0){ memo=d.slice(ix+3); d=d.slice(0,ix); }
+  return {detail:d,ban:ban,memo:memo};
+}
+function xlExportRow(z,h,withZone){
+  var k=zoneKind(z), sp=xlSplitDetail(h.detail);
+  var road='', bld='', bname='', phone='', zip='', nm='';
+  if(k==='phone') phone=h.phone||'';
+  else if(k==='letter'){ zip=h.zip||''; nm=h.name||''; }
+  else { road=h.road||''; bld=h.building||''; }
+  if(withZone) return [z.no||'',z.name||'',z.type||'',road,bld,bname,sp.detail,sp.ban,sp.memo,phone,zip,nm];
+  if(k==='phone') return [phone,sp.detail,sp.ban,sp.memo];
+  if(k==='letter') return [zip,nm,sp.detail,sp.ban,sp.memo];
+  return [road,bld,bname,sp.detail,sp.ban,sp.memo];
+}
+function xlSheetName(z){
+  var s=(String(z.no)+'구역 '+String(z.name||'')).replace(/[\[\]:*?\/\\]/g,' ').replace(/\s+/g,' ').trim();
+  return (s||'구역').slice(0,31);
+}
+
 /* ────────────────────────── 이벤트 ────────────────────────── */
 document.addEventListener('click',function(e){
   var el=e.target.closest?e.target.closest('[data-act]'):null;
@@ -2767,6 +3388,8 @@ document.addEventListener('click',function(e){
 document.addEventListener('input',function(e){
   var el=e.target, hk=el.getAttribute&&el.getAttribute('data-hf');
   if(hk){ if(!ui.hourDraft) ui.hourDraft={}; ui.hourDraft[hk]=el.value; return; }
+  var xlk=el.getAttribute&&el.getAttribute('data-xl');
+  if(xlk){ if(ui.xl) ui.xl[xlk]=el.value; return; }
   var k=el.getAttribute&&el.getAttribute('data-nm');
   if(!k) return;
   var st=nmState();
@@ -2776,6 +3399,15 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){
   var el=e.target;
+  if(el && el.id==='xlFile'){ xlFilePicked(el); return; }
+  var xls=el.getAttribute&&el.getAttribute('data-xlsel');
+  if(xls){
+    xlSync();
+    if(xls==='type') ui.xl.type=el.value;
+    else if(xls==='zone') ui.xl.zoneId=el.value;
+    else if(xls.indexOf('map:')===0) ui.xl.map[xls.slice(4)]=parseInt(el.value,10);
+    renderSheet(); return;
+  }
   var ms=el.getAttribute&&el.getAttribute('data-mapsel');
   if(ms){
     ui.mapZone=el.value||'all';
