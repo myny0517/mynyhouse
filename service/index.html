@@ -253,7 +253,10 @@ nav.tabs button .tb{position:absolute;top:1px;left:50%;margin-left:6px;backgroun
 .setrow .ssub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .setrow .schev{color:#b7c0cf;font-size:16px;margin-left:auto;flex:0 0 auto}
 .cnt{font-size:10.5px;font-weight:800;background:var(--danger);color:#fff;border-radius:999px;padding:1px 6px;line-height:15px}
-.backrow{display:flex;align-items:center;gap:8px}
+.backrow{display:flex;align-items:center;gap:8px;min-width:0}
+.ahtitle{font-weight:800;font-size:14.5px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.ahsum{margin-left:auto;flex:0 100 auto;min-width:0;font-size:12px;font-weight:600;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-left:8px}
 .prow{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .prow:first-child{border-top:0;margin-top:0;padding-top:0}
 .hh-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
@@ -277,7 +280,12 @@ nav.tabs button .tb{position:absolute;top:1px;left:50%;margin-left:6px;backgroun
 .mapacts .btn{flex:1 1 auto}
 .mapdrawbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--warn-soft);color:#8a5a10;font-size:12px;font-weight:700;line-height:1.45}
 .mapdrawbar b{color:#7a4d08}
-.maplist{display:flex;flex-direction:column;gap:6px}
+.maplist{display:flex;flex-direction:column;gap:6px;max-height:200px;
+  max-height:clamp(160px, calc(100dvh - 680px), 260px);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;padding:1px 1px 2px;margin:0 -1px}
+.maplist::-webkit-scrollbar{width:4px}
+.maplist::-webkit-scrollbar-thumb{background:#cdd5e1;border-radius:999px}
 .maprow{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px}
 .maprow:active{background:#f7faff}
 .maprow.on{border-color:#b9cdfb;background:#f3f8ff;box-shadow:inset 0 0 0 1px #dbe7ff}
@@ -466,6 +474,7 @@ function normalize(d){
     r.time=r.time||'09:30';
     r.capacity=Number(r.capacity)||8;
     if(!Array.isArray(r.skip)) r.skip=[];
+    if(r.types && !Array.isArray(r.types)) r.types=[];   /* 일정 대상 구역 유형(없으면 전체) */
     if(!r.startDate) r.startDate='';
   });
   /* 마이그레이션: status 가 없던 기존 회원(샘플 포함)은 승인된 상태로 본다 */
@@ -1848,9 +1857,12 @@ function render(){
   if(!me){ root.innerHTML=loginHTML(); renderSheet(); return; }
   var mainEl=document.querySelector('main');
   var sc=mainEl?mainEl.scrollTop:0;
+  var lst=document.querySelector('main .maplist');
+  var lsc=lst?lst.scrollTop:0;   /* 지도 목록은 자기 안에서 스크롤한다 — 다시 그려도 보던 자리를 지킨다 */
   root.innerHTML='<div id="app">'+headerHTML()+'<main>'+viewHTML()+'</main>'+tabsHTML()+'</div>';
   var m2=document.querySelector('main');
   if(m2) m2.scrollTop=sc;
+  if(lsc){ var l2=document.querySelector('main .maplist'); if(l2) l2.scrollTop=lsc; }
   renderSheet();
   renderSync();
   try{ mapAfter(); }catch(e){}   /* 지도 화면이면 그린다 — 지도 오류가 화면 전체를 막지 않게 */
@@ -1954,7 +1966,8 @@ function meetingCard(m){
   return '<article class="card">'
     +'<div class="row between"><div class="grow"><div class="ttl">'+esc(m.place)+'</div>'
     +'<div class="meta">🕘 '+esc(m.time)+' · '+fmtDate(m.date)
-      +((m.virtual||m.ruleId)?' <span class="badge">🔁 매주</span>':'')+'</div></div>'
+      +((m.virtual||m.ruleId)?' <span class="badge">🔁 매주</span>':'')
+      +(meetTypeBadge(m)?' '+meetTypeBadge(m):'')+'</div></div>'
     +'<span class="pill'+(full?' full':'')+'">'+att.length+'/'+(m.capacity||0)+(full?' 마감':'')+'</span></div>'
     +'<div class="badges">'+(badges||'<span class="muted sm">아직 참석자가 없습니다</span>')+'</div>'
     +'<div class="row gap" style="margin-top:10px">'+btn+'</div>'
@@ -2275,10 +2288,9 @@ function secOpen(key,def){
 }
 function adminHead(title,summary,sumId){
   return '<div class="pad">'
-    +'<div class="backrow"><button class="btn sm ghost" data-act="adminBack">← 관리</button>'
-    +'<span class="muted sm" style="margin-left:auto">관리자 설정</span></div>'
-    +'<div class="sechead" style="font-size:15px;margin:2px 2px 0">'+title
-      +(summary?' <span class="muted sm"'+(sumId?' id="'+sumId+'"':'')+'>'+summary+'</span>':'')
+    +'<div class="backrow" id="adminHeadRow"><button class="btn sm ghost" data-act="adminBack">← 관리</button>'
+    +'<b class="ahtitle">'+title+'</b>'
+    +(summary?'<span class="ahsum"'+(sumId?' id="'+sumId+'"':'')+'>'+summary+'</span>':'')
     +'</div>';
 }
 function totalHouseholds(){ return db.zones.reduce(function(s,z){ return s+(z.households||[]).length; },0); }
@@ -2416,6 +2428,7 @@ function viewAdminMeets(){
     +(rec.length?'<div class="card"><div class="ttl" style="font-size:14px">🔁 매주 반복 일정 <span class="muted sm">'+rec.length+'건</span></div>'
       +'<div class="stack" style="gap:6px;margin-top:8px">'+rec.map(function(r){
         return '<div class="row between hh-row"><span class="sm">매주 '+WEEK.charAt(Number(r.weekday)||0)+'요일 '+esc(r.time)+' · '+esc(r.place)
+          +' '+meetTypeBadge(r)
           +' <span class="muted">정원 '+(r.capacity||0)+(r.skip&&r.skip.length?' · 뺀 주 '+r.skip.length:'')+'</span></span>'
           +'<button class="btn sm danger" data-act="delRecurring" data-id="'+r.id+'" data-confirm="1">반복 끄기</button></div>';
       }).join('')+'</div>'
@@ -2431,6 +2444,7 @@ function viewAdminMeets(){
         var m=it.m;
         return '<div class="row between hh-row"><span class="sm grow">'+fmtDate(m.date)+' '+esc(m.time)+' · '+esc(m.place)
           +((it.virtual||m.ruleId)?' <span class="badge">🔁</span>':'')
+          +(meetTypeBadge(m)?' '+meetTypeBadge(m):'')
           +' <span class="muted">'+(m.attendees||[]).length+'/'+(m.capacity||0)+'</span></span>'
           +'<button class="btn sm danger" data-act="delMeeting" data-id="'+m.id+'" data-confirm="1">'+(it.virtual?'이 주 빼기':'삭제')+'</button></div>';
       }).join('')||'<div class="muted sm">봉사모임 없음</div>')+'</div></div>'
@@ -2530,9 +2544,22 @@ function zoneAdminCard(z){
 }
 
 /* ── 모임 일정 등록 (전체 화면 · 다중 날짜 · 반복) ── */
+/* 일정의 대상 구역 유형 — 여러 개 고를 수 있고, 비어 있으면 전체(제한 없음) */
+var MEET_KINDS=[['general','일반'],['phone','전화'],['letter','편지'],['remote','격지']];
+function meetTypes(m){
+  var t=(m&&m.types)||[];
+  if(!Array.isArray(t)) return [];
+  return MEET_KINDS.map(function(k){ return k[0]; }).filter(function(k){ return t.indexOf(k)>=0; });
+}
+function meetTypeBadge(m){
+  var lab={}, t=meetTypes(m);
+  MEET_KINDS.forEach(function(k){ lab[k[0]]=k[1]; });
+  if(!t.length) return '';
+  return '<span class="badge">'+esc(t.map(function(k){ return lab[k]; }).join('·'))+'</span>';
+}
 function nmState(){
   if(!ui.newMeet){
-    ui.newMeet={ym:todayYmd().slice(0,7),sel:{},repeat:'none',weeks:4,days:4,time:'09:30',place:'',cap:8};
+    ui.newMeet={ym:todayYmd().slice(0,7),sel:{},repeat:'none',weeks:4,days:4,time:'09:30',place:'',cap:8,types:[]};
   }
   return ui.newMeet;
 }
@@ -2623,6 +2650,7 @@ function viewMeetNew(){
     if(p && !seenP[p] && recent.length<5){ seenP[p]=1; recent.push(p); }
   });
   var modes=[['none','반복 없음'],['weekly','매주 같은 요일'],['daily','매일']];
+  var mt=meetTypes(st);
   var rep='<div class="chips" style="margin-top:8px">'+modes.map(function(md){
     return '<button class="chip '+(st.repeat===md[0]?'on':'')+'" data-act="nmRepeat" data-v="'+md[0]+'">'+md[1]+'</button>';
   }).join('')+'</div>';
@@ -2664,6 +2692,14 @@ function viewMeetNew(){
       +(recent.length?'<div class="chips" style="margin-top:8px">'+recent.map(function(p){
           return '<button class="chip" data-act="nmPlace" data-v="'+esc(p)+'">'+esc(p)+'</button>';
         }).join('')+'</div><p class="hint">최근 쓴 장소를 누르면 바로 채워집니다.</p>':'')
+    +'</article>'
+    +'<article class="card"><div class="ttl" style="font-size:14px">구역 유형 '
+      +(mt.length?'<span class="muted sm">'+mt.length+'개 선택</span>':'<span class="muted sm">전체</span>')+'</div>'
+      +'<div class="chips" style="margin-top:8px">'+MEET_KINDS.map(function(k){
+        var on=mt.indexOf(k[0])>=0;
+        return '<button class="chip '+(on?'on':'')+'" data-act="nmType" data-v="'+k[0]+'" aria-pressed="'+(on?'true':'false')+'">'+k[1]+'</button>';
+      }).join('')+'</div>'
+      +'<p class="hint">이 일정이 대상으로 하는 구역 유형입니다. 여러 개를 고를 수 있고, 아무것도 안 고르면 전체(제한 없음)입니다.</p>'
     +'</article>'
     +'<div id="nmPlan">'+nmPlanHTML()+'</div>'
     +'<div style="height:6px"></div>'
@@ -2992,6 +3028,12 @@ function handleAct(act,el){
       render(); break;
     }
     case 'nmRepeat': nmState().repeat=v; render(); break;
+    case 'nmType': {
+      var stt=nmState(), tarr=meetTypes(stt);
+      var ix=tarr.indexOf(v);
+      if(ix>=0) tarr.splice(ix,1); else tarr.push(v);
+      stt.types=tarr; render(); break;
+    }
     case 'nmClear': nmState().sel={}; render(); break;
     case 'nmPlace':
       nmState().place=v; render(); break;
@@ -3002,6 +3044,7 @@ function handleAct(act,el){
       if(!place){ toast('장소를 입력해 주세요'); break; }
       var mtime=String(stv.time||'09:30');
       var mcap=Math.max(1,Math.min(99,parseInt(stv.cap,10)||8));
+      var mtypes=meetTypes(stv);   /* 고른 구역 유형 — 비어 있으면 전체(필드 없음) */
       /* 매주 같은 요일 — 개별 일정 대신 ‘끝없는 반복 규칙’으로 저장 */
       if(stv.repeat==='weekly'){
         var wds=[], firstOf={};
@@ -3013,7 +3056,9 @@ function handleAct(act,el){
         var rAdded=0, rDup=0, made=[];
         wds.forEach(function(w){
           if(db.recurring.some(function(r){ return Number(r.weekday)===w && r.time===mtime; })){ rDup++; return; }
-          db.recurring.push({id:genId(),weekday:w,time:mtime,place:place,capacity:mcap,startDate:firstOf[w],skip:[]});
+          var rec={id:genId(),weekday:w,time:mtime,place:place,capacity:mcap,startDate:firstOf[w],skip:[]};
+          if(mtypes.length) rec.types=mtypes.slice();
+          db.recurring.push(rec);
           rAdded++; made.push(WEEK.charAt(w));
         });
         if(!rAdded){ toast('0건 등록 · 중복 '+rDup+'건 건너뜀'); break; }
@@ -3026,7 +3071,9 @@ function handleAct(act,el){
       var added=0, dup=0;
       dates.forEach(function(d){
         if(meetingsOn(d).some(function(m){ return m.time===mtime; })){ dup++; return; }
-        db.meetings.push({id:genId(),date:d,time:mtime,place:place,capacity:mcap,attendees:[]});
+        var rec2={id:genId(),date:d,time:mtime,place:place,capacity:mcap,attendees:[]};
+        if(mtypes.length) rec2.types=mtypes.slice();
+        db.meetings.push(rec2);
         added++;
       });
       var msg=added+'건 등록'+(dup?' · 중복 '+dup+'건 건너뜀':'');
@@ -3504,7 +3551,8 @@ function ruleDates(r,from,to){
   return out;
 }
 function virtualMeeting(r,d){
-  return {id:'v.'+r.id+'.'+d,virtual:true,ruleId:r.id,date:d,time:r.time,place:r.place,capacity:r.capacity||8,attendees:[]};
+  return {id:'v.'+r.id+'.'+d,virtual:true,ruleId:r.id,date:d,time:r.time,place:r.place,capacity:r.capacity||8,attendees:[],
+    types:(Array.isArray(r.types)?r.types.slice():[])};
 }
 /* 그 날짜의 일정 — 실제 레코드 + 반복 규칙에서 생긴 가상 일정(같은 시각이 실제로 있으면 가상은 안 만든다) */
 function meetingsOn(date){
@@ -3539,6 +3587,7 @@ function meetingEnsure(id){
     if(db.meetings[i].ruleId===m.ruleId && db.meetings[i].date===m.date) return db.meetings[i];
   }
   var rec={id:genId(),date:m.date,time:m.time,place:m.place,capacity:m.capacity,attendees:[],ruleId:m.ruleId};
+  if(m.types&&m.types.length) rec.types=m.types.slice();
   db.meetings.push(rec);
   return rec;
 }
