@@ -1146,7 +1146,7 @@ function mapPaint(kind,spec){
 }
 function mapZoneTag(c,ct,z,col,strong,isPin){
   var html='<button class="zpin'+(strong?' on':'')+'" data-act="mapPick" data-v="'+z.id+'" title="'+esc(z.name)+'">'
-    +'<i style="background:'+col+'"></i><span>'+esc(String(z.no))+(isPin?'구역 '+esc(z.name):'')+'</span>'
+    +'<i style="background:'+col+'"></i><span>'+esc(String(z.no))+'구역 '+esc(z.name)+'</span>'
     +'<em>'+((z.households||[]).length)+'</em></button>';
   return new kakao.maps.CustomOverlay({map:c.map,position:new kakao.maps.LatLng(ct.lat,ct.lng),content:html,xAnchor:0.5,yAnchor:0.5,zIndex:2,clickable:true});
 }
@@ -1388,12 +1388,15 @@ function viewAdminMap(){
 function zoneMapCardHTML(zs){
   var open=!!ui.zoneMapOpen;
   var todayIds=myAssignments().filter(function(a){ return a.date===todayYmd(); }).map(function(a){ return a.zoneId; });
-  var drawn=0; zs.forEach(function(z){ if(zoneHasPath(z)) drawn++; });
+  var drawn=0, located=0;
+  zs.forEach(function(z){ if(zoneHasPath(z)) drawn++; if(zoneHasPath(z)||zoneCenter(z)) located++; });
+  var note=located?'색이 진한 구역이 오늘 배정받은 구역입니다. 세대 점을 누르면 방문 체크·길찾기로 이어집니다.'
+                  :'배정 구역에 아직 지도에 표시할 위치가 없습니다 — 관리 → 🗺 지도에서 경계를 그리거나 📍 세대 좌표 찾기로 주소를 바꿔 주세요.';
   return '<article class="card mapcard">'
     +'<div class="row between"><div class="grow"><div class="ttl" style="font-size:14px">🗺 배정 구역 지도</div>'
     +'<div class="meta">'+(todayIds.length?'오늘 배정 '+todayIds.length+'곳 강조':'오늘 배정 없음')+' · 경계 '+drawn+'/'+zs.length+'</div></div>'
     +'<button class="btn sm '+(open?'ghost':'primary')+'" data-act="zoneMapToggle">'+(open?'접기':'지도로 보기')+'</button></div>'
-    +(open?mapBoxHTML('zone','zone')+'<p class="hint">색이 진한 구역이 오늘 배정받은 구역입니다. 세대 점을 누르면 방문 체크·길찾기로 이어집니다.</p>':'')
+    +(open?mapBoxHTML('zone','zone')+'<p class="hint"'+(located?'':' style="color:var(--warn)"')+'>'+esc(note)+'</p>':'')
     +'</article>';
 }
 /* ── 인도자: 구역 배정 화면 상단 지도 (높이 220px) ── */
