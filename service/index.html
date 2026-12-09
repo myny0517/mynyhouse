@@ -2307,6 +2307,10 @@ function xlSheetHTML(){
       +'<button class="btn primary full" style="margin-top:8px" data-act="xlCsvGo">붙여넣은 내용으로 불러오기</button>';
   }
   var kind=xlKind();
+  if(st.mode==='exist' && !zoneById(st.zoneId) && db.zones.length){
+    st.zoneId=db.zones.slice().sort(byZoneNo)[0].id;
+    kind=xlKind();
+  }
   var res=xlBuild(kind,xlTargetZone());
   var modes=[['new','새 구역으로 만들기'],['exist','기존 구역에 추가']];
   var zoneSel;
