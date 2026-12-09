@@ -1339,13 +1339,14 @@ function mapAfter(){
 
 /* ── 지도 화면(관리 → 🗺 지도) ── */
 function mapRowHTML(z){
-  var hh=(z.households||[]).length, has=zoneHasPath(z);
+  var hh=(z.households||[]).length, has=zoneHasPath(z), loc=has||!!zoneCenter(z);
   var on=(ui.mapZone===z.id)||(ui.mapFocus===z.id);
   return '<button class="maprow'+(on?' on':'')+'" data-act="mapPick" data-v="'+z.id+'">'
     +'<span class="mno" style="background:'+zoneColor(z)+'">'+esc(String(z.no))+'</span>'
     +'<span class="grow"><span class="mnm">'+esc(z.name)+'</span>'
     +'<span class="mmeta">'+esc(z.type||'')+' · 세대 '+hh+'곳</span></span>'
-    +'<span class="badge'+(has?' me':'')+'">'+(has?'경계':'중심 핀')+'</span>'
+    +'<span class="badge'+(has?' me':'')+'"'+(loc?'':' style="background:var(--warn-soft);color:var(--warn)"')+'>'
+    +(has?'경계':(loc?'중심 핀':'위치 없음'))+'</span>'
     +'</button>';
 }
 function viewAdminMap(){
@@ -1355,6 +1356,8 @@ function viewAdminMap(){
   if(sel!=='all' && !zoneById(sel)){ sel='all'; ui.mapZone='all'; }
   var drawing=!!(ui.mapDraw && ui.mapDraw.zoneId===sel);
   var dz=drawing?zoneById(sel):null;
+  var selZone=(sel==='all')?null:zoneById(sel);
+  var noLoc=!!(selZone && !zoneHasPath(selZone) && !zoneCenter(selZone));
   var st=coordStats(sel==='all'?'all':sel);
   var opts='<option value="all"'+(sel==='all'?' selected':'')+'>전체 구역 ('+zs.length+')</option>';
   zs.forEach(function(z){
@@ -1374,6 +1377,7 @@ function viewAdminMap(){
        +'<button class="btn sm ghost" data-act="mapGeocode">📍 세대 좌표 찾기</button>')
     +'</div>'
     +'<p class="hint" id="mapGeoHint">세대 좌표 '+st.got+'/'+st.total+'곳'+(st.miss?' · 좌표 없는 세대 '+st.miss+'곳':'')+'</p>'
+    +(noLoc?'<p class="hint" id="mapNoLoc">이 구역은 아직 지도에 표시할 위치가 없습니다 — 📍 세대 좌표 찾기로 주소를 바꾸거나 ✏️ 경계 그리기로 영역을 그려 주세요.</p>':'')
     +'</div>'
     +'<div class="sechead">구역 목록 <span class="muted sm">번호순</span></div>'
     +'<div class="maplist">'+(zs.length?zs.map(mapRowHTML).join('')
@@ -1393,11 +1397,19 @@ function zoneMapCardHTML(zs){
     +'</article>';
 }
 /* ── 인도자: 구역 배정 화면 상단 지도 (높이 220px) ── */
+function leadMapNote(){
+  var z=ui.leadMapZone?zoneById(ui.leadMapZone):null;
+  if(!z || zoneHasPath(z) || zoneCenter(z)) return '';
+  return String(z.no)+'구역 '+z.name+'은(는) 아직 지도에 위치가 없습니다 — 관리 → 🗺 지도에서 경계를 그려 주세요.';
+}
 function leadMapHTML(){
   if(!db.zones.length) return '';
+  var note=leadMapNote();
   return '<article class="card mapcard"><div class="row between"><div class="ttl" style="font-size:13.5px">🗺 구역 지도</div>'
     +'<span class="muted sm">배정할 구역을 고르면 강조</span></div>'
-    +mapBoxHTML('lead','lead')+'</article>';
+    +mapBoxHTML('lead','lead')
+    +'<p class="hint" id="leadMapNote"'+(note?'':' hidden')+'>'+esc(note)+'</p>'
+    +'</article>';
 }
 
 /* ────────────────────────── 렌더 ────────────────────────── */
@@ -2768,7 +2780,13 @@ document.addEventListener('change',function(e){
     render(); return;
   }
   var lz=el.getAttribute&&el.getAttribute('data-mapzone');
-  if(lz){ ui.leadMapZone=el.value||''; try{ mapEnsure('lead',mapSpecLead()); }catch(e){} return; }
+  if(lz){
+    ui.leadMapZone=el.value||'';
+    try{ mapEnsure('lead',mapSpecLead()); }catch(e){}
+    var noteEl=document.getElementById('leadMapNote');
+    if(noteEl){ var nt=leadMapNote(); noteEl.textContent=nt; noteEl.hidden=!nt; }
+    return;
+  }
   var k=el.getAttribute&&el.getAttribute('data-change');
   if(!k) return;
   var v=el.value||todayYmd();
