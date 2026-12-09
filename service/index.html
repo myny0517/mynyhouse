@@ -2325,6 +2325,7 @@ function handleAct(act,el){
     case 'mapRetry':
       mapSdk.state='idle'; mapSdk.err=null; render(); toast('지도를 다시 불러옵니다'); break;
     case 'mapDrawStart': {
+      if(mapSdk.state==='fail'){ toast('지도를 불러오지 못해 경계를 그릴 수 없습니다 · 다시 시도해 주세요'); break; }
       var dz=zoneById(ui.mapZone||'all');
       if(!dz){ toast('경계를 그릴 구역을 먼저 골라 주세요'); break; }
       ui.mapDraw={zoneId:dz.id,points:[]}; ui.mapFocus=dz.id;
