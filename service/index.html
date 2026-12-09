@@ -1240,30 +1240,44 @@ function coordStats(sel){
   return {total:total,got:got,miss:total-got};
 }
 function geoHintLabel(t){ var el=document.getElementById('mapGeoHint'); if(el) el.textContent=t; }
+function distKm(a,b){
+  var R=6371, rad=Math.PI/180;
+  var dLa=(b.lat-a.lat)*rad, dLn=(b.lng-a.lng)*rad;
+  var s=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLn/2)*Math.sin(dLn/2);
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(s)));
+}
 function geoAddress(z,h,cb){
   var geo=new kakao.maps.services.Geocoder();
   var full=hhAddress(z,h);
   var road=[(h.road||''),(h.building||'')].join(' ').replace(/\s+/g,' ').trim();
+  var roadOnly=String(h.road||'').trim();
   /* 회중 생활권(전주)을 붙여 먼저 찾는다 — '효자로 15' 같은 주소는 다른 지방의 같은 도로명으로도 잡히기 때문.
-     전주에 없는 도로명(격지구역 등)이면 붙이지 않은 주소로 다시 찾는다. */
+     전주에 그 도로·번지가 없으면 도로명만으로, 그래도 없으면 붙이지 않은 주소로 찾되
+     생활권에서 너무 먼 결과(다른 지방의 같은 도로명)는 버린다. */
   var tries=[];
-  if(road) tries.push(MAP_AREA+' '+road);
-  if(full && full!==road) tries.push(MAP_AREA+' '+full);
-  if(road) tries.push(road);
-  if(full && full!==road) tries.push(full);
-  function take(res){
+  if(road) tries.push({q:MAP_AREA+' '+road,area:true});
+  if(roadOnly) tries.push({q:MAP_AREA+' '+roadOnly,area:true});
+  if(full && full!==road) tries.push({q:MAP_AREA+' '+full,area:true});
+  if(road) tries.push({q:road,area:false});
+  if(roadOnly) tries.push({q:roadOnly,area:false});
+  if(full && full!==road) tries.push({q:full,area:false});
+  function take(res,area){
     if(res && res[0]){
       var la=parseFloat(res[0].y), ln=parseFloat(res[0].x);
-      if(isFinite(la)&&isFinite(ln)){ h.lat=+la.toFixed(6); h.lng=+ln.toFixed(6); return true; }
+      if(!isFinite(la)||!isFinite(ln)) return false;
+      var p={lat:la,lng:ln};
+      if(!area && distKm(MAP_HOME,p)>60) return false;    /* 다른 지방의 같은 도로명 — 버린다 */
+      h.lat=+la.toFixed(6); h.lng=+ln.toFixed(6); return true;
     }
     return false;
   }
   var i=0;
   function next(){
     if(i>=tries.length){ cb(false); return; }
-    var q=tries[i++];
-    geo.addressSearch(q,function(res,st){
-      if(st===kakao.maps.services.Status.OK && take(res)){ cb(true); return; }
+    var t=tries[i++];
+    if(!t.q){ next(); return; }
+    geo.addressSearch(t.q,function(res,st){
+      if(st===kakao.maps.services.Status.OK && take(res,t.area)){ cb(true); return; }
       next();
     });
   }
