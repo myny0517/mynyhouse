@@ -127,12 +127,6 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .brandbig{font-size:22px;font-weight:900;display:flex;align-items:center;gap:8px;letter-spacing:-.5px}
 .sub{color:var(--muted);font-size:13.5px;margin:-4px 0 2px}
 .sample summary{cursor:pointer;font-size:13px;font-weight:800;color:#46536a;list-style:none}
-.sample summary::-webkit-details-marker{display:none}
-.sample summary::before{content:"▸ "}
-.sample[open] summary::before{content:"▾ "}
-.sample-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.sample .chip{font-size:12px;padding:7px 11px}
-.sample .pin{color:var(--brand);font-weight:900;margin-left:2px}
 /* 가입 성별 — 글자 없는 작은 아이콘 칸 */
 .gpick{display:flex;gap:8px;margin-top:8px}
 .gchip{width:46px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fbfcfe;
@@ -328,7 +322,8 @@ var ZTYPES=['일반구역','전화구역','편지구역','격지구역'];
 var KTYPES=[['all','전체'],['general','일반'],['phone','전화'],['letter','편지'],['remote','격지']];
 var VISIT_DONE='만남';   /* 방문 상태 — 예전 '완료' 값은 만남으로 마이그레이션 */
 function normVisit(s){ return s==='완료'?'만남':String(s||''); }
-var SEED_PINS={'정현진':'1234','김성민':'2345','박지훈':'3456','박은영':'4567','이준호':'5678','최미라':'6789'};
+/* 기본 샘플 자료는 두지 않는다 — 처음 열면 빈 상태에서 시작하고, 첫 가입자가 관리자가 된다.
+   (예전 버전이 기기에 남겨 둔 샘플 레코드는 isSeedRecord() 로 알아보아 서버에 없으면 지운다) */
 var WEEK='일월화수목금토';
 /* 카카오맵 — JavaScript 키. 도메인 https://myny0517.github.io 등록됨. 지도 화면을 처음 열 때만 SDK 를 동적으로 불러온다. */
 var MAP_KEY='67c1e2e7c712b68c84bd9f2984fd9229';
@@ -340,7 +335,7 @@ var sheetEl=document.getElementById('sheet');
 var toastEl=document.getElementById('toast');
 
 var db=null, me=null, pendingRender=false;
-var ui={tab:'home',date:'',leadDate:'',meetPick:null,standDate:'',month:'',sheet:null,memoEdit:null,confirm:null,openSec:{},newMeet:null,zoneFilter:'all',loginNotice:null,gender:'',
+var ui={tab:'home',date:'',leadDate:'',meetPick:null,standDate:'',month:'',sheet:null,memoEdit:null,confirm:null,openSec:{},newMeet:null,zoneFilter:'all',loginNotice:null,gender:'',auth:'login',
   mapZone:'all',mapFocus:null,mapDraw:null,zoneMapOpen:false,leadMapZone:''};
 
 /* ────────────────────────── 유틸 ────────────────────────── */
@@ -497,68 +492,17 @@ function commit(keys){
   (keys||COLLS).forEach(pushKey);
 }
 
-/* ────────────────────────── 샘플 데이터 ────────────────────────── */
-function seedState(){
-  var t=todayYmd(), d1=ymdAdd(t,-1), d7=ymdAdd(t,-7);
-  var names=[
-    ['u-admin','정현진','관리자','1234','M'],
-    ['u-lead1','김성민','인도자','2345','M'],
-    ['u-lead2','박지훈','인도자','3456','M'],
-    ['u-pub1','박은영','전도인','4567','F'],
-    ['u-pub2','이준호','전도인','5678','M'],
-    ['u-pub3','최미라','전도인','6789','F']
-  ];
-  return Promise.all(names.map(function(n){
-    return hashPin(n[1],n[3]).then(function(h){
-      return {id:n[0],name:n[1],role:n[2],pinHash:h,gender:n[4]||'',createdAt:Date.now()};
-    });
-  })).then(function(users){
-    return {
-      users:users,
-      zones:[
-        {id:'z-1',no:1,name:'효자동 남부',type:'호별',households:[
-          {id:'h-11',road:'효자로',building:'15',detail:'101호',status:'만남',memo:''},
-          {id:'h-12',road:'효자로',building:'17',detail:'102호',status:'부재',memo:'낮에는 아무도 없음'},
-          {id:'h-13',road:'효자로',building:'19',detail:'201호',status:'',memo:''},
-          {id:'h-14',road:'효자로',building:'21',detail:'202호',status:'',memo:''},
-          {id:'h-15',road:'효자로',building:'23',detail:'상가 1층',status:'',memo:''}
-        ]},
-        {id:'z-2',no:2,name:'효자동 북부 상가',type:'상가',households:[
-          {id:'h-21',road:'홍산로',building:'100',detail:'1층 커피숍',status:'만남',memo:''},
-          {id:'h-22',road:'홍산로',building:'102',detail:'2층 학원',status:'',memo:''},
-          {id:'h-23',road:'홍산로',building:'104',detail:'미용실',status:'부재',memo:'월요일 휴무'},
-          {id:'h-24',road:'홍산로',building:'106',detail:'',status:'',memo:''}
-        ]},
-        {id:'z-3',no:3,name:'금암동 아파트',type:'아파트',households:[
-          {id:'h-31',road:'금암로',building:'55',detail:'101동 302호',status:'',memo:''},
-          {id:'h-32',road:'금암로',building:'57',detail:'102동 1101호',status:'',memo:''},
-          {id:'h-33',road:'금암로',building:'59',detail:'103동 505호',status:'',memo:''}
-        ]}
-      ],
-      meetings:[
-        {id:'m-1',date:t,time:'09:30',place:'효자동 남부 구역 봉사',capacity:8,attendees:['u-lead1','u-pub1','u-pub2']},
-        {id:'m-2',date:t,time:'14:00',place:'금암동 아파트 봉사',capacity:6,attendees:['u-lead2','u-pub3','u-admin']}
-      ],
-      assignments:[
-        {id:'a-1',meetingId:'m-1',userId:'u-lead1',zoneId:'z-1',date:t},
-        {id:'a-2',meetingId:'m-1',userId:'u-pub1',zoneId:'z-1',date:t},
-        {id:'a-3',meetingId:'m-1',userId:'u-pub2',zoneId:'z-2',date:t},
-        {id:'a-4',meetingId:'m-2',userId:'u-lead2',zoneId:'z-3',date:t},
-        {id:'a-5',meetingId:'m-2',userId:'u-admin',zoneId:'z-3',date:t}
-      ],
-      stands:[
-        {id:'s-1',date:t,place:'전주역 광장',from:'10:00',to:'12:00',capacity:3,participants:['u-pub1','u-pub2']},
-        {id:'s-2',date:t,place:'객사길 입구',from:'14:00',to:'16:00',capacity:4,participants:[]}
-      ],
-      hours:[
-        {id:'hr-1',userId:'u-admin',date:d7,minutes:135,studies:1,at:Date.now()},
-        {id:'hr-2',userId:'u-admin',date:d1,minutes:90,studies:0,at:Date.now()}
-      ],
-      recurring:[],
-      settings:{fbUrl:'',backupEvery:'off',backupAt:0}
-    };
-  });
+/* ────────────────────────── 처음 상태 (샘플 없음) ──────────────────────────
+   처음 여는 기기는 빈 자료로 시작한다. 회원이 하나도 없을 때 첫 가입자가 관리자가 된다.
+   예전 버전이 기기에 남겨 둔 샘플 레코드(사용자·구역·모임·전시대·배정·봉사시간)는
+   isSeedRecord() 로 알아보아, 서버에 없는 것만 지운다(아래 dropSeedLeftovers). */
+function emptyState(){
+  return {
+    users:[], zones:[], meetings:[], assignments:[], stands:[], hours:[], recurring:[],
+    settings:{fbUrl:'',fbOff:false,backupEvery:'off',backupAt:0,dataShape:''}
+  };
 }
+function seedState(){ return Promise.resolve(emptyState()); }
 
 /* ────────────────────────── 실시간 동기화 (Firebase RTDB REST · 레코드 단위 저장) ──────────────────────────
    서버 모양: service/data/<컬렉션>/<레코드id> = 레코드 객체 하나
@@ -723,14 +667,20 @@ function pushColl(k){
   });
 }
 /* 서버 자료를 컬렉션별로 받아 이 기기에 반영한다. 예전 배열이면 레코드 단위로 옮긴다 */
-function pullServer(progress){
+function pullServer(progress,opts){
+  opts=opts||{};
   var legacy=[], legacyNodes={};
   return COLLS.reduce(function(p,k){
     return p.then(function(){
       return sync.get('data/'+k).then(function(node){
-        if(node===null||node===undefined) return;
+        if(node===null||node===undefined){
+          /* 서버에 없는 컬렉션 — 이 기기에도 샘플만 있으면 빈 배열로 맞춘다 */
+          applyCollSnapshot(k,null,{whole:true,replace:!!opts.replace});
+          return;
+        }
         if(nodeIsLegacy(node)){ legacy.push(k); legacyNodes[k]=node; }
-        applyCollSnapshot(k,node,{whole:true});
+        if(opts.srvIds){ var sm={}; nodeRecords(node,k).forEach(function(r){ sm[r.id]=1; }); opts.srvIds[k]=sm; }
+        applyCollSnapshot(k,node,{whole:true,replace:!!opts.replace});
       }).catch(function(){});
     });
   },Promise.resolve()).then(function(){
@@ -786,6 +736,15 @@ function applyCollSnapshot(k,node,opts){
   var recs=nodeRecords(node,k), inc={};
   recs.forEach(function(r){ inc[r.id]=r; });
   var S=sentOf(k), list=db[k]||[], kept=[], changed=0;
+  /* 이 기기에만 있는 자료(직접 만든·고친 레코드)가 하나도 없으면 서버 자료로 갈아끼운다.
+     — 새 기기, 또는 예전 버전이 심어 둔 샘플만 남은 기기. 서버에 없는 컬렉션은 빈 배열이 된다.
+     직접 만든 자료나 아직 안 올린 수정이 하나라도 있으면 지금처럼 미전송 레코드를 남긴다. */
+  var serverWins=(!!opts.replace)||(!!opts.whole&&!collLocalOnly(k,inc));
+  if(serverWins){
+    Object.keys(S).forEach(function(id){ delete S[id]; });
+    list=[];
+    changed=1;
+  }
   list.forEach(function(r){
     if(!r||!r.id) return;
     var id=r.id, kk=k+'/'+id, srv=inc[id];
@@ -979,6 +938,57 @@ function syncWake(){
   pollOnce();
   if(sync.es) startStream(); else scheduleStream();
 }
+/* ── 예전 버전이 기기에 심어 두었던 샘플 레코드 알아보기 ──
+   서버에 없는 샘플 레코드는 새 기기에서도, 이미 쓰던 기기에서도 지운다(서버 자료는 건드리지 않는다).
+   id 와 이름(장소)까지 같을 때만 샘플로 본다 — 이름을 바꾸거나 실제로 만든 자료는 남는다. */
+var SEED_IDS={
+  users:['u-lead1','u-lead2','u-pub1','u-pub2','u-pub3'],
+  zones:['z-1','z-2','z-3'],
+  meetings:['m-1','m-2'],
+  stands:['s-1','s-2'],
+  assignments:['a-1','a-2','a-3','a-4','a-5'],
+  hours:['hr-1','hr-2']
+};
+function isSeedRecord(k,r){
+  if(!r||!r.id) return false;
+  var ids=SEED_IDS[k]||[];
+  if(ids.indexOf(r.id)<0) return false;
+  if(k==='users') return ['김성민','박지훈','박은영','이준호','최미라'].indexOf(r.name)>=0;
+  if(k==='zones') return ['효자동 남부','효자동 북부 상가','금암동 아파트'].indexOf(r.name)>=0;
+  if(k==='meetings') return ['효자동 남부 구역 봉사','금암동 아파트 봉사'].indexOf(r.place)>=0;
+  if(k==='stands') return ['전주역 광장','객사길 입구'].indexOf(r.place)>=0;
+  if(k==='assignments') return ['m-1','m-2'].indexOf(r.meetingId)>=0;
+  if(k==='hours') return r.userId==='u-admin' && ((Number(r.minutes)===135&&Number(r.studies)===1)||(Number(r.minutes)===90&&Number(r.studies)===0));
+  return false;
+}
+/* 서버에 없는 샘플 레코드를 이 기기에서 지운다(서버 자료는 건드리지 않는다).
+   srvIds: {컬렉션:{레코드id:1}} — 서버에 있는 레코드 */
+function dropSeedLeftovers(srvIds){
+  var changed=false;
+  COLLS.forEach(function(k){
+    var have=(srvIds&&srvIds[k])||{}, list=db[k]||[], kept=[];
+    list.forEach(function(r){
+      if(r&&r.id&&!have[r.id]&&isSeedRecord(k,r)){ changed=true; return; }
+      kept.push(r);
+    });
+    if(kept.length!==list.length) db[k]=kept;
+  });
+  return changed;
+}
+/* 이 기기에만 있는 자료가 있는가 —
+   서버에 없는 레코드 중 샘플이 아닌 것, 또는 서버 사본과 내용이 다른(아직 안 올린) 레코드.
+   inc: {레코드id: 서버 레코드}.  하나라도 있으면 서버 자료로 갈아끼우지 않는다. */
+function collLocalOnly(k,inc){
+  inc=inc||{};
+  var list=db[k]||[];
+  for(var i=0;i<list.length;i++){
+    var r=list[i];
+    if(!r||!r.id) continue;
+    if(inc[r.id]){ if(recJson(r)!==recJson(inc[r.id])) return true; }
+    else if(!isSeedRecord(k,r)) return true;
+  }
+  return false;
+}
 /* 서버에 실제 자료가 있는지 — meta 가 비어 있어도 data 노드가 있으면 서버 우선 */
 function serverHasData(meta){
   meta=meta||{};
@@ -1012,8 +1022,13 @@ function connectFirebase(url,opts){
         return true;
       }
       if(has){
-        /* 서버에 이미 자료가 있으면 이 기기의(샘플 포함) 자료를 올리지 않고 서버 자료를 먼저 받는다 */
-        return pullServer(migrateToast).then(function(){
+        /* 서버에 이미 자료가 있으면 이 기기의 자료를 올리지 않고 서버 자료를 먼저 받는다.
+           이 기기에만 있는 자료(직접 만들었거나 아직 안 올린 수정)가 없으면 — 새 기기이거나 샘플만 남은 기기 —
+           서버 자료로 갈아끼우고, 서버에 없는 샘플 레코드는 지운다. */
+        var srvIds={};
+        return pullServer(migrateToast,{srvIds:srvIds}).then(function(){
+          /* 예전 버전이 이 기기에 남겨 둔 샘플 레코드 중 서버에 없는 것은 지운다 */
+          if(dropSeedLeftovers(srvIds)){ saveLocal(); if(me) render(); }
           COLLS.forEach(function(k){ sync.meta[k]=Math.max(Number(sync.meta[k])||0,counters[k]); });
           saveMeta();
           finishConnect('서버 자료를 불러왔습니다'); return true;
@@ -1031,35 +1046,39 @@ function connectFirebase(url,opts){
   });
 }
 
-/* ────────────────────────── 로그인 ────────────────────────── */
+/* ────────────────────────── 로그인 · 가입 ──────────────────────────
+   로그인 화면(기본): 이름 + 4자리 숫자 + [들어가기] · 아래 [가입하기] · [비밀번호를 잊어버리셨나요?]
+   가입 화면: 이름 + 성별 아이콘 + 4자리 숫자 + [가입 신청] · [← 로그인으로 돌아가기] */
 function loginHTML(){
-  var users=(db&&db.users)||[];
-  var samples=users.filter(function(u){ return SEED_PINS[u.name] && uStatus(u)==='approved'; }).map(function(u){
-    return '<button class="chip" data-act="fillLogin" data-name="'+esc(u.name)+'" data-pin="'+SEED_PINS[u.name]+'">'
-      +esc(u.name)+' <span class="pin">'+SEED_PINS[u.name]+'</span></button>';
-  }).join('');
-  return '<div class="login">'
-    +'<div class="brandbig">🕊️ <span style="color:var(--brand)">쉬운봉사</span></div>'
-    +'<p class="sub">이름과 4자리 숫자만 있으면 바로 시작합니다.</p>'
-    +(ui.loginNotice?('<div class="card" style="border-color:#f2dcb8;background:var(--warn-soft)">'
+  var signup=(ui.auth==='signup');
+  var notice=ui.loginNotice?('<div class="card" style="border-color:#f2dcb8;background:var(--warn-soft)">'
       +'<div class="ttl" style="color:#8a5a0c">가입 신청을 받았습니다</div>'
-      +'<p class="hint" style="margin-top:4px;color:#7a5a1e">'+esc(ui.loginNotice)+' 님 — <b>관리자 승인을 기다리는 중입니다.</b> 승인되면 같은 이름과 숫자로 들어올 수 있습니다.</p></div>'):'')
-    +'<form id="loginForm" class="card" autocomplete="off">'
-    +'<label class="lbl">이름</label>'
-    +'<input id="inName" class="inp" placeholder="예: 정현진" autocomplete="off" autocapitalize="off" spellcheck="false">'
-    +'<div class="gpick" role="group" aria-label="성별">'
+      +'<p class="hint" style="margin-top:4px;color:#7a5a1e">'+esc(ui.loginNotice)+' 님 — <b>관리자 승인을 기다리는 중입니다.</b> 승인되면 같은 이름과 숫자로 들어올 수 있습니다.</p></div>'):'';
+  var genderPick='<div class="gpick" role="group" aria-label="성별">'
     +'<button type="button" class="gchip'+(ui.gender==='M'?' on':'')+'" data-act="pickGender" data-v="M" aria-label="남자" title="남자">🙋‍♂️</button>'
     +'<button type="button" class="gchip'+(ui.gender==='F'?' on':'')+'" data-act="pickGender" data-v="F" aria-label="여자" title="여자">🙋‍♀️</button>'
-    +'</div>'
+    +'</div>';
+  var form='<form id="loginForm" class="card" autocomplete="off">'
+    +'<label class="lbl">이름</label>'
+    +'<input id="inName" class="inp" placeholder="예: 정현진" autocomplete="off" autocapitalize="off" spellcheck="false">'
+    +(signup?genderPick:'')
     +'<label class="lbl">4자리 숫자</label>'
     +'<input id="inPin" class="inp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••">'
     +'<div id="loginErr" class="err" hidden></div>'
-    +'<button class="btn primary full" type="submit" style="margin-top:14px">들어가기</button>'
-    +'<p class="hint">처음이시면 이름과 성별 아이콘, 원하는 숫자 4자리로 가입을 신청합니다.<br>관리자가 수락하면 들어올 수 있습니다. 회원이 하나도 없을 때 첫 가입자는 관리자가 됩니다.</p>'
-    +'</form>'
-    +(samples?('<details class="card sample"><summary>샘플 계정으로 둘러보기</summary>'
-      +'<div class="sample-list">'+samples+'</div>'
-      +'<p class="hint">샘플용입니다. 실제 사용 전에 관리자 탭에서 PIN을 바꾸거나 계정을 정리하세요.</p></details>'):'')
+    +'<button class="btn primary full" type="submit" style="margin-top:14px">'+(signup?'가입 신청':'들어가기')+'</button>'
+    +(signup
+      ?'<p class="hint">처음 가입이면 <b>🙋 아이콘으로 성별을 고르고</b> 원하는 숫자 4자리를 정해 주세요.<br>관리자가 수락하면 들어올 수 있습니다. 회원이 하나도 없을 때 첫 가입자는 관리자가 됩니다.</p>'
+      :'<p class="hint">처음이시면 아래 [가입하기]를 눌러 주세요.<br>비밀번호(4자리 숫자)를 잊었으면 [비밀번호를 잊어버리셨나요?]를 눌러 관리자에게 확인하세요.</p>')
+    +'</form>';
+  return '<div class="login">'
+    +'<div class="brandbig">🕊️ <span style="color:var(--brand)">쉬운봉사</span></div>'
+    +'<p class="sub">'+(signup?'처음 오셨나요? 이름과 4자리 숫자로 가입을 신청합니다.':'이름과 4자리 숫자만 있으면 바로 시작합니다.')+'</p>'
+    +notice
+    +form
+    +(signup
+      ?'<button class="btn ghost full" type="button" data-act="authLogin">← 로그인으로 돌아가기</button>'
+      :('<button class="btn ghost full" type="button" data-act="authSignup">가입하기</button>'
+        +'<button type="button" data-act="forgotPin" style="background:none;border:0;padding:12px 0 0;font:inherit;font-size:13.5px;font-weight:700;color:var(--brand);text-decoration:underline;width:100%">비밀번호를 잊어버리셨나요?</button>'))
     +'<p class="hint" style="text-align:center;margin-top:auto">만든 사람: 정현진 · v1</p>'
     +'</div>';
 }
@@ -1084,44 +1103,65 @@ function checkPinDefault(u){
     }
   }).catch(function(){});
 }
-function doLogin(name,pin,gender){
+function doLogin(name,pin,gender,mode){
   name=String(name||'').trim().replace(/\s+/g,' ');
   if(!name) { showLoginError('이름을 입력해 주세요.'); return; }
   if(!/^\d{4}$/.test(String(pin||''))) { showLoginError('4자리 숫자를 입력해 주세요.'); return; }
   var g=(gender==='M'||gender==='F')?gender:'';
-  var known=false;
-  for(var k=0;k<db.users.length;k++) if(db.users[k].name===name) known=true;
-  if(!known && !g){ showLoginError('처음 가입이면 🙋 아이콘으로 성별을 골라 주세요.'); return; }
-  hashPin(name,pin).then(function(h){
-    var u=null;
-    for(var i=0;i<db.users.length;i++) if(db.users[i].name===name) u=db.users[i];
-    if(!u){
-      var first=(approvedUsers().length===0);
-      var nu={id:genId(),name:name,pinHash:h,gender:g||'M',role:first?'관리자':'전도인',status:first?'approved':'pending',createdAt:Date.now()};
-      db.users.push(nu);
-      if(nu.status==='pending'){
-        ui.loginNotice=nu.name;
-        ui.tab='home';
-        commit(['users']);
-        toast('가입 신청을 받았습니다 · 관리자 승인을 기다리는 중입니다');
+  var hit=null;
+  for(var i=0;i<db.users.length;i++) if(db.users[i].name===name) hit=db.users[i];
+  /* ── 로그인 화면: 이미 가입한 회원만 들어온다 (모르는 이름이면 가입으로 넘어가지 않고 안내) */
+  if(mode!=='signup'){
+    if(!hit){ showLoginError('등록된 회원이 아닙니다 · 아래 [가입하기]를 눌러 주세요.'); return; }
+    hashPin(name,pin).then(function(h){
+      if(hit.pinHash!==h){ showLoginError('이름 또는 숫자가 맞지 않습니다.'); return; }
+      if(uStatus(hit)!=='approved'){
+        ui.loginNotice=hit.name;
+        render();
+        toast('아직 관리자 승인 전입니다');
         return;
       }
-      enterAs(nu);
-      commit(['users']);
-      toast(nu.name+' 님, '+nu.role+'로 가입했습니다');
-      return;
-    }
-    if(u.pinHash!==h){ showLoginError('이름 또는 숫자가 맞지 않습니다.'); return; }
-    if(uStatus(u)!=='approved'){
-      ui.loginNotice=u.name;
+      enterAs(hit);
       render();
-      toast('아직 관리자 승인 전입니다');
+      checkPinDefault(hit);
+      toast(hit.name+' 님 반갑습니다');
+    });
+    return;
+  }
+  /* ── 가입 화면 */
+  if(!g){ showLoginError('처음 가입이면 🙋 아이콘으로 성별을 골라 주세요.'); return; }
+  if(hit){
+    /* 이미 있는 이름 — 숫자까지 같으면 대기 안내(또는 로그인으로), 다르면 안내만 */
+    hashPin(name,pin).then(function(h){
+      if(hit.pinHash!==h){ showLoginError('이미 등록된 이름입니다 · 다른 숫자를 쓰거나 [← 로그인으로 돌아가기]를 눌러 주세요.'); return; }
+      if(uStatus(hit)!=='approved'){
+        ui.loginNotice=hit.name; ui.auth='login'; ui.gender='';
+        render();
+        toast('이미 가입 신청한 이름입니다 · 관리자 승인을 기다리는 중입니다');
+        return;
+      }
+      ui.auth='login'; ui.gender='';
+      render();
+      showLoginError('이미 가입된 이름입니다 · [들어가기]로 로그인해 주세요.');
+    });
+    return;
+  }
+  hashPin(name,pin).then(function(h){
+    var first=(approvedUsers().length===0);
+    var nu={id:genId(),name:name,pinHash:h,gender:g,role:first?'관리자':'전도인',status:first?'approved':'pending',createdAt:Date.now()};
+    db.users.push(nu);
+    if(nu.status==='pending'){
+      ui.loginNotice=nu.name;
+      ui.auth='login';
+      ui.tab='home';
+      commit(['users']);
+      toast('가입 신청을 받았습니다 · 관리자 승인을 기다리는 중입니다');
       return;
     }
-    enterAs(u);
-    render();
-    checkPinDefault(u);
-    toast(u.name+' 님 반갑습니다');
+    ui.auth='login';
+    enterAs(nu);
+    commit(['users']);
+    toast(nu.name+' 님, '+nu.role+'로 가입했습니다');
   });
 }
 
@@ -2462,6 +2502,7 @@ function renderSheet(){
   else if(t==='nav') html=navSheetHTML(ui.sheet.z,ui.sheet.h);
   else if(t==='hour') html=hourSheetHTML(ui.sheet.date);
   else if(t==='goal') html=goalSheetHTML();
+  else if(t==='forgotPin') html=forgotPinSheetHTML();
   else html=menuSheetHTML();
   sheetEl.innerHTML=html;
 }
@@ -2600,6 +2641,24 @@ function fbSheetHTML(){
     +'<button class="btn primary full" style="margin-top:8px" data-act="fbPull">서버 자료 불러오기</button>'
     +'<button class="btn ghost full" style="margin-top:8px" data-act="fbPush">이 기기 자료 올리기</button>'
     +'<p class="hint">불러오면 이 브라우저의 기존 자료가 서버 자료로 바뀝니다.</p>';
+}
+/* 비밀번호(PIN) 안내 — 승인된 관리자 명단 + 초기화 안내 (로그인 화면에서 연다) */
+function forgotPinSheetHTML(){
+  var admins=((db&&db.users)||[]).filter(function(u){ return u.role==='관리자' && uStatus(u)==='approved'; });
+  var list=admins.length
+    ? '<div class="chips" style="margin-top:8px">'+admins.map(function(u){
+        return '<span class="chip" style="cursor:default">'+nameBadge(u)+'</span>';
+      }).join('')+'</div>'
+    : '<p class="hint" style="margin-top:8px">아직 등록된 관리자가 없습니다.</p>';
+  return '<div class="sheet-head"><div><div class="ttl">🔑 비밀번호(PIN) 안내</div>'
+    +'<div class="meta">관리자 '+admins.length+'명</div></div>'
+    +'<button class="xbtn" data-act="closeSheet" aria-label="닫기">✕</button></div>'
+    +'<div class="card" style="padding:12px;margin-top:10px">'
+      +'<div class="ttl" style="font-size:13.5px">관리자 명단</div>'
+      +list
+      +'<p class="hint" style="margin-top:10px;line-height:1.6">위 관리자에게 비밀번호 초기화 요청을 하시기 바랍니다. 초기화후 비밀번호는 0000 입니다. 로그인후 우측상단 본인 이름 클릭후 변경하시기 바랍니다.</p>'
+    +'</div>'
+    +'<button class="btn ghost full" style="margin-top:10px" data-act="closeSheet">닫기</button>';
 }
 function menuSheetHTML(){
   return '<div class="sheet-head"><div><div class="ttl">'+esc(me.name)+' 님</div>'
@@ -2803,20 +2862,22 @@ function handleAct(act,el){
     case 'menu': ui.sheet={type:'menu'}; renderSheet(); break;
     case 'closeSheet': closeSheet(); break;
     case 'logout':
-      me=null; sessionClear(); ui.sheet=null; ui.tab='home'; ui.gender=''; render(); break;
+      me=null; sessionClear(); ui.sheet=null; ui.tab='home'; ui.gender=''; ui.auth='login'; ui.loginNotice=null; render(); break;
     case 'today':
       if(v==='leadDate'){ ui.leadDate=todayYmd(); ui.meetPick=null; }
       else if(v==='standDate'){ ui.standDate=todayYmd(); }
       else { ui.date=todayYmd(); }
       render(); break;
-    case 'fillLogin': {
-      var n=document.getElementById('inName'), p=document.getElementById('inPin');
-      if(n) n.value=el.getAttribute('data-name');
-      if(p) p.value=el.getAttribute('data-pin');
-      var e2=document.getElementById('loginErr'); if(e2) e2.hidden=true;
-      if(n) n.focus();
+    /* 로그인 화면 ↔ 가입 화면 */
+    case 'authSignup':
+      ui.auth='signup'; ui.gender=''; ui.loginNotice=null;
+      ui.sheet=null; render();
+      var bn=document.getElementById('inName'); if(bn) bn.focus();
       break;
-    }
+    case 'authLogin':
+      ui.auth='login'; ui.gender=''; ui.sheet=null; render(); break;
+    /* 비밀번호(PIN)를 잊어버렸을 때 — 관리자 명단 안내 */
+    case 'forgotPin': ui.sheet={type:'forgotPin'}; renderSheet(); break;
     /* 가입 성별 아이콘 — 입력한 이름·숫자를 지우지 않도록 화면을 다시 그리지 않고 칸만 바꾼다 */
     case 'pickGender': {
       if(v!=='M'&&v!=='F') break;
@@ -3200,13 +3261,16 @@ function handleAct(act,el){
       }).catch(function(e){ toast('연결 실패: '+e.message+' (규칙을 확인하세요)'); });
       break;
     }
-    case 'fbPull':
+    case 'fbPull': {
       ui.sheet=null;
       sync.meta={};
-      pullServer(migrateToast).then(function(){
+      var fSrv={};
+      pullServer(migrateToast,{srvIds:fSrv}).then(function(){
+        if(dropSeedLeftovers(fSrv)){ saveLocal(); if(me) render(); }
         finishConnect('서버 자료를 불러왔습니다');
       }).catch(function(e){ sync.state='error'; sync.err=e.message; renderSync(); toast('불러오기 실패: '+e.message); });
       break;
+    }
     case 'fbPush':
       ui.sheet=null;
       sync.meta={};
@@ -3645,7 +3709,7 @@ document.addEventListener('submit',function(e){
   var f=e.target;
   if(f.id==='loginForm'){
     e.preventDefault();
-    doLogin(f.querySelector('#inName').value,f.querySelector('#inPin').value,ui.gender);
+    doLogin(f.querySelector('#inName').value,f.querySelector('#inPin').value,ui.gender,ui.auth);
     return;
   }
 });
