@@ -2291,7 +2291,7 @@ function zoneAdminCard(z){
     :('<div class="row between" style="margin-top:10px"><span class="muted sm">'+(k==='phone'?'전화번호 한 칸':'우편번호·이름/상호')+'로 등록합니다</span>'
       +'<button class="btn sm danger" data-act="delZone" data-id="'+z.id+'" data-confirm="1">구역 삭제</button></div>');
   return '<details class="inner zcard" data-sec="zone-'+z.id+'" '+secOpen('zone-'+z.id)+'>'
-    +'<summary>'+esc(String(z.no))+'구역 '+esc(z.name)+' · '+esc(z.type)+' · '+hhs.length+'세대</summary>'
+    +'<summary>'+esc(String(z.no))+' '+esc(z.name)+' · '+esc(z.type)+' · '+hhs.length+'세대</summary>'
     +'<div class="hhlist">'+(hhs.map(function(h){
         var sub=hhSubLine(z,h), addr=hhAddress(z,h);
         return '<div class="row between hh-row"><span>'+hhMainLine(z,h)
@@ -3132,7 +3132,7 @@ function handleAct(act,el){
       xz.households=(xz.households||[]).concat(xres.items);
       ui.xl=null; ui.sheet=null;
       commit(['zones']);
-      toast(xres.items.length+'세대를 '+(String(xz.no))+'구역 '+xz.name+'에 등록했습니다'+(xres.dup?' · 중복 '+xres.dup+'곳 건너뜀':''));
+      toast(xres.items.length+'세대를 '+(String(xz.no))+' '+xz.name+'에 등록했습니다'+(xres.dup?' · 중복 '+xres.dup+'곳 건너뜀':''));
       var xlMain=document.querySelector('main'); if(xlMain) xlMain.scrollTop=0;
       break;
     }
