@@ -572,15 +572,18 @@ function streamEvent(es,ev){
   try{ payload=JSON.parse(ev.data); }catch(e){ return; }
   if(!payload) return;
   sync.state='online'; sync.err=''; sync.lastAt=Date.now(); renderSync();
-  if(ev.type==='patch'){
-    var pp=String(payload.path||'/').replace(/^\//,'').split('/')[0];
-    var merged={};
-    for(var m in sync.meta) merged[m]=sync.meta[m];
-    if(pp){ merged[pp]=payload.data; } else { merged=payload.data||{}; }
-    applyServerMeta(merged);
-  }else{
+  /* Firebase 는 루트면 {"path":"/","data":{전체 meta}}, 자식이면 {"path":"/stands","data":5} 로 보낸다 */
+  var pp=String(payload.path==null?'/':payload.path).replace(/^\//,'').replace(/\/$/,'');
+  if(!pp){
     applyServerMeta(payload.data);
+    return;
   }
+  var key=pp.split('/')[0];
+  if(COLLS.indexOf(key)<0) return;
+  var merged={};
+  for(var m in sync.meta) merged[m]=sync.meta[m];
+  merged[key]=payload.data;
+  applyServerMeta(merged);
 }
 function applyServerMeta(meta){
   meta=meta||{};
