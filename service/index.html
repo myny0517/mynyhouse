@@ -253,6 +253,45 @@ nav.tabs button .tb{position:absolute;top:1px;left:50%;margin-left:6px;backgroun
 .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,12px);background:#1d2633;color:#fff;font-size:13px;font-weight:600;
   padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+/* 지도 (카카오맵) */
+.mapcard{padding:10px 10px 12px}
+.mapbar{display:flex;align-items:center;gap:8px}
+.mapbar .mapsel{flex:1 1 auto;min-width:0;min-height:40px;font-size:13px}
+.mapcanvas{position:relative;width:100%;height:320px;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#e9eef5}
+.mapcanvas.zone{height:260px}
+.mapcanvas.lead{height:220px}
+.mapmsg{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px;background:#f6f8fc;color:var(--muted);font-size:12.5px;line-height:1.5}
+.mapmsg[hidden]{display:none}
+.mapmsg b{display:block;color:#39424f;font-size:13px;font-weight:800}
+.mapacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mapacts .btn{flex:1 1 auto}
+.mapdrawbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--warn-soft);color:#8a5a10;font-size:12px;font-weight:700;line-height:1.45}
+.mapdrawbar b{color:#7a4d08}
+.maplist{display:flex;flex-direction:column;gap:6px}
+.maprow{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px}
+.maprow:active{background:#f7faff}
+.maprow.on{border-color:#b9cdfb;background:#f3f8ff;box-shadow:inset 0 0 0 1px #dbe7ff}
+.maprow .mno{width:26px;height:26px;flex:0 0 auto;border-radius:8px;color:#fff;font-size:12.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;letter-spacing:-.3px}
+.maprow .mnm{display:block;font-weight:800;font-size:13.5px;letter-spacing:-.2px}
+.maprow .mmeta{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.maprow .badge{flex:0 0 auto}
+/* 지도 위 — 구역 이름표 · 세대 점 · 인포윈도우 */
+.zpin{display:inline-flex;align-items:center;gap:4px;padding:2px 7px 2px 3px;border-radius:999px;background:rgba(255,255,255,.95);border:1px solid #e2e7ef;box-shadow:0 1px 4px rgba(20,30,60,.18);white-space:nowrap;cursor:pointer}
+.zpin i{display:block;width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.zpin span{font-size:10.5px;font-weight:800;color:#2a3442;letter-spacing:-.3px}
+.zpin em{font-style:normal;font-size:9.5px;font-weight:800;color:#7b8798}
+.zpin.on{box-shadow:0 2px 8px rgba(20,60,140,.28);border-color:#b9cdfb}
+.hdot{display:block;width:15px;height:15px;border-radius:50%;background:#fff;border:4px solid var(--hc,#2f6fed);box-shadow:0 1px 3px rgba(20,30,60,.35);cursor:pointer;padding:0}
+.hdot.done{border-color:var(--ok)}
+.hdot.absent{border-color:var(--warn)}
+.ddot{display:block;width:18px;height:18px;border-radius:50%;background:#d94a4a;color:#fff;font-size:10px;font-weight:900;line-height:14px;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.iw{padding:9px 10px;min-width:170px;max-width:238px;font-size:12px;line-height:1.4;background:#fff;border:1px solid #e2e7ef;border-radius:10px;box-shadow:0 2px 10px rgba(20,30,60,.16)}
+.iw-t{font-weight:800;font-size:12.5px;color:#18202b}
+.iw-s{color:#7b8798;margin-top:2px}
+.iw-acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.iwb{min-height:28px;padding:0 8px;border-radius:8px;background:#eef1f6;color:#2a3442;font-size:11.5px;font-weight:800}
+.iwb.ok{background:var(--ok-soft);color:var(--ok)}
+.iwb.warn{background:var(--warn-soft);color:var(--warn)}
 </style>
 </head>
 <body>
@@ -275,6 +314,9 @@ var VISIT_DONE='만남';   /* 방문 상태 — 예전 '완료' 값은 만남으
 function normVisit(s){ return s==='완료'?'만남':String(s||''); }
 var SEED_PINS={'정현진':'1234','김성민':'2345','박지훈':'3456','박은영':'4567','이준호':'5678','최미라':'6789'};
 var WEEK='일월화수목금토';
+/* 카카오맵 — JavaScript 키. 도메인 https://myny0517.github.io 등록됨. 지도 화면을 처음 열 때만 SDK 를 동적으로 불러온다. */
+var MAP_KEY='67c1e2e7c712b68c84bd9f2984fd9229';
+var MAP_SDK_URL='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+MAP_KEY+'&libraries=services&autoload=false';
 
 var root=document.getElementById('root');
 var sheetBack=document.getElementById('sheetBack');
@@ -282,7 +324,8 @@ var sheetEl=document.getElementById('sheet');
 var toastEl=document.getElementById('toast');
 
 var db=null, me=null, pendingRender=false;
-var ui={tab:'home',date:'',leadDate:'',meetPick:null,standDate:'',month:'',sheet:null,memoEdit:null,confirm:null,openSec:{},newMeet:null,zoneFilter:'all',loginNotice:null,gender:''};
+var ui={tab:'home',date:'',leadDate:'',meetPick:null,standDate:'',month:'',sheet:null,memoEdit:null,confirm:null,openSec:{},newMeet:null,zoneFilter:'all',loginNotice:null,gender:'',
+  mapZone:'all',mapFocus:null,mapDraw:null,zoneMapOpen:false,leadMapZone:''};
 
 /* ────────────────────────── 유틸 ────────────────────────── */
 function esc(s){
@@ -879,6 +922,464 @@ function doLogin(name,pin,gender){
   });
 }
 
+/* ────────────────────────── 지도 (카카오맵) ──────────────────────────
+   데이터는 기존 zones 에 path(경계)·households 에 lat/lng(좌표)만 더한다.
+   SDK 는 지도 화면을 처음 열 때만 붙고, 실패해도 다른 기능은 그대로 동작한다. */
+var MAP_PALETTE=['#2f6fed','#e05a5f','#0f9d58','#c98a0e','#7a5bd3','#0e9aa7','#d4568d','#5d6b80','#8a9c1f','#b4552a','#3a86c8','#9a5b2a'];
+var MAP_HOME={lat:35.8242,lng:127.148};   /* 전주시청 근처 — 좌표가 하나도 없을 때 */
+var mapSdk={state:'idle',err:null,waiters:[]};
+var maps={}, mapView={};
+var mapGeoRun={busy:false,auto:false,done:0,total:0};
+
+function byZoneNo(a,b){ return (Number(a&&a.no)||0)-(Number(b&&b.no)||0); }
+function hhCoord(h){
+  var la=parseFloat(h&&h.lat), ln=parseFloat(h&&h.lng);
+  return (isFinite(la)&&isFinite(ln))?{lat:la,lng:ln}:null;
+}
+function zonePathPts(z){
+  var out=[], src=(z&&Array.isArray(z.path))?z.path:[], i, la, ln;
+  for(i=0;i<src.length;i++){
+    la=parseFloat(src[i]&&src[i].lat); ln=parseFloat(src[i]&&src[i].lng);
+    if(isFinite(la)&&isFinite(ln)) out.push({lat:la,lng:ln});
+  }
+  return out;
+}
+function zoneHasPath(z){ return zonePathPts(z).length>=3; }
+function zoneCenter(z){
+  var pts=zonePathPts(z), i;
+  if(pts.length){
+    var sl=0, sn=0;
+    for(i=0;i<pts.length;i++){ sl+=pts[i].lat; sn+=pts[i].lng; }
+    return {lat:sl/pts.length,lng:sn/pts.length};
+  }
+  var hs=(z&&z.households)||[], n=0, la=0, ln=0, c;
+  for(i=0;i<hs.length;i++){ c=hhCoord(hs[i]); if(c){ la+=c.lat; ln+=c.lng; n++; } }
+  return n?{lat:la/n,lng:ln/n}:null;
+}
+/* 구역 색 — zones[].color 가 있으면 그것, 없으면 번호(없으면 배열 차례) 기준 팔레트 12색 순환 */
+function zoneColor(z){
+  if(z && /^#[0-9a-fA-F]{6}$/.test(String(z.color||''))) return z.color;
+  var i=(Number(z&&z.no)||0)-1;
+  if(!(i>=0)) i=db.zones.indexOf(z);
+  if(!(i>=0)) i=0;
+  return MAP_PALETTE[i%MAP_PALETTE.length];
+}
+function pathVer(){ return db.zones.map(function(z){ return z.id+':'+zonePathPts(z).length+':'+zoneCoordCount(z); }).join(','); }
+function zoneCoordCount(z){
+  var n=0;
+  (z&&z.households||[]).forEach(function(h){ if(hhCoord(h)) n++; });
+  return n;
+}
+function myZones(){
+  var ids=[], seen={};
+  myAssignments().forEach(function(a){ if(!seen[a.zoneId]){ seen[a.zoneId]=1; ids.push(a.zoneId); } });
+  return ids.map(zoneById).filter(Boolean).sort(byZoneNo);
+}
+function zoneInSel(sel,z){
+  if(sel==null||sel==='all') return true;
+  if(typeof sel==='string') return z.id===sel;
+  if(typeof sel.length==='number') return sel.indexOf(z.id)>=0;
+  return true;
+}
+
+/* ── SDK 동적 로드 (autoload=false → kakao.maps.load) ── */
+function mapSdkLoad(cb){
+  if(mapSdk.state==='ready'){ cb(null); return; }
+  if(mapSdk.state==='fail'){ cb(mapSdk.err||new Error('지도 스크립트를 불러오지 못했습니다')); return; }
+  if(window.kakao && window.kakao.maps && typeof window.kakao.maps.Map==='function'){
+    mapSdk.state='ready'; cb(null); return;
+  }
+  mapSdk.waiters.push(cb);
+  if(mapSdk.state==='loading') return;
+  mapSdk.state='loading';
+  var done=false;
+  function finish(err){
+    if(done) return;
+    done=true;
+    mapSdk.state=err?'fail':'ready';
+    mapSdk.err=err||null;
+    var ws=mapSdk.waiters.slice(); mapSdk.waiters=[];
+    ws.forEach(function(f){ try{ f(mapSdk.err); }catch(e){} });
+  }
+  var s=document.createElement('script');
+  s.src=MAP_SDK_URL; s.async=true;
+  s.onload=function(){
+    try{
+      if(!window.kakao || !window.kakao.maps) throw new Error('지도 스크립트 응답이 없습니다');
+      if(typeof window.kakao.maps.load==='function') window.kakao.maps.load(function(){ finish(null); });
+      else finish(null);
+    }catch(e){ finish(e); }
+  };
+  s.onerror=function(){ finish(new Error('지도 스크립트를 불러오지 못했습니다')); };
+  document.head.appendChild(s);
+  setTimeout(function(){ if(!done && mapSdk.state==='loading') finish(new Error('지도 스크립트 응답이 늦습니다')); },8000);
+}
+function mapFailText(){
+  return '<b>지도를 불러오지 못했습니다</b>'
+    +'<span>인터넷 연결이나 차단 설정을 확인해 주세요.<br>지도 없이도 다른 기능은 그대로 쓸 수 있습니다.</span>'
+    +'<button class="btn sm ghost" data-act="mapRetry">다시 시도</button>';
+}
+function mapMsg(kind,html){
+  var el=document.getElementById('mapMsg-'+kind);
+  if(!el) return;
+  el.innerHTML=html; el.hidden=false;
+}
+function mapBoxHTML(kind,cls){
+  return '<div class="mapcanvas'+(cls?' '+cls:'')+'" id="map-'+kind+'">'
+    +'<div class="mapmsg" id="mapMsg-'+kind+'">지도를 불러오는 중…</div>'
+    +'</div>';
+}
+
+/* ── 화면별로 그릴 대상 ── */
+function mapSpecAdmin(){
+  var all=db.zones.slice().sort(byZoneNo);
+  var sel=ui.mapZone||'all';
+  var show=(sel==='all')?all:all.filter(function(z){ return z.id===sel; });
+  return {zones:show,houses:true,focus:(sel==='all'?(ui.mapFocus||''):sel),draw:(ui.mapDraw||null),
+    key:'a|'+sel+'|'+(ui.mapFocus||'')+'|'+pathVer(),fitZones:show};
+}
+function mapSpecZone(){
+  var zs=myZones();
+  var today=myAssignments().filter(function(a){ return a.date===todayYmd(); }).map(function(a){ return a.zoneId; });
+  return {zones:zs,houses:true,focus:'',strong:today,
+    key:'z|'+zs.map(function(z){ return z.id; }).join(',')+'|'+today.join(',')+'|'+pathVer(),fitZones:zs};
+}
+function mapSpecLead(){
+  var zs=db.zones.slice().sort(byZoneNo);
+  var f=ui.leadMapZone||'';
+  return {zones:zs,houses:false,focus:f,
+    key:'l|'+f+'|'+pathVer(),fitZones:(f?zs.filter(function(z){ return z.id===f; }):zs)};
+}
+
+/* ── 지도 만들기 · 다시 붙이기(렌더로 DOM 이 바뀌어도 보던 위치 유지) ── */
+function mapEnsure(kind,spec){
+  var el=document.getElementById('map-'+kind);
+  if(!el) return;
+  var c=maps[kind];
+  if(c && c.map && c.container!==el){
+    try{
+      if(el.className) c.container.className=el.className;
+      el.parentNode.replaceChild(c.container, el);
+      try{ c.map.relayout(); }catch(e){}
+    }catch(e){ maps[kind]=null; c=null; }
+  }
+  if(!c || !c.map){
+    if(mapSdk.state==='fail'){ mapMsg(kind,mapFailText()); return; }
+    if(mapSdk.state!=='ready'){
+      mapMsg(kind,'지도를 불러오는 중…');
+      mapSdkLoad(function(err){
+        if(err){ mapMsg(kind,mapFailText()); return; }
+        mapEnsure(kind,spec);
+      });
+      return;
+    }
+    var host=document.getElementById('map-'+kind)||el;
+    var view=mapView[kind]||MAP_HOME;
+    var m=null;
+    try{
+      m=new kakao.maps.Map(host,{center:new kakao.maps.LatLng(view.lat,view.lng),level:view.level||6});
+    }catch(e){ mapSdk.state='fail'; mapSdk.err=e; mapMsg(kind,mapFailText()); return; }
+    c=maps[kind]={map:m,container:host,objs:[],info:null,fitKey:''};
+    try{
+      kakao.maps.event.addListener(m,'idle',function(){
+        try{ var ct=m.getCenter(); mapView[kind]={lat:ct.getLat(),lng:ct.getLng(),level:m.getLevel()}; }catch(e){}
+      });
+      kakao.maps.event.addListener(m,'click',function(ev){ mapClick(kind,ev); });
+    }catch(e){}
+  }
+  var box=document.getElementById('mapMsg-'+kind);
+  if(box) box.hidden=true;
+  mapPaint(kind,spec);
+  if(spec.key!==c.fitKey){ c.fitKey=spec.key; mapFit(c,spec.fitZones||spec.zones); }
+}
+function mapFit(c,zones){
+  var pts=[], i, j, p, ct, hs;
+  for(i=0;i<(zones||[]).length;i++){
+    p=zonePathPts(zones[i]);
+    if(p.length){ for(j=0;j<p.length;j++) pts.push(p[j]); }
+    else {
+      var before=pts.length;
+      hs=(zones[i]&&zones[i].households)||[];
+      for(j=0;j<hs.length;j++){ ct=hhCoord(hs[j]); if(ct) pts.push(ct); }
+      if(pts.length===before){ ct=zoneCenter(zones[i]); if(ct) pts.push(ct); }
+    }
+  }
+  if(!pts.length) return;
+  try{
+    if(pts.length===1){ c.map.setCenter(new kakao.maps.LatLng(pts[0].lat,pts[0].lng)); c.map.setLevel(4); return; }
+    var b=new kakao.maps.LatLngBounds();
+    for(i=0;i<pts.length;i++) b.extend(new kakao.maps.LatLng(pts[i].lat,pts[i].lng));
+    c.map.setBounds(b);
+  }catch(e){}
+}
+/* ── 겹쳐 그리기: 경계 다각형 · 중심 핀 · 세대 점 · 그리는 중 점/선 ── */
+function mapPaint(kind,spec){
+  var c=maps[kind];
+  if(!c || !c.map) return;
+  c.objs.forEach(function(o){ try{ if(o&&o.setMap) o.setMap(null); }catch(e){} });
+  c.objs=[];
+  if(c.info){ try{ c.info.close(); }catch(e){} c.info=null; }
+  var map=c.map, focus=spec.focus||'', strongIds=spec.strong||[], draw=spec.draw;
+  (spec.zones||[]).forEach(function(z){
+    if(!z) return;
+    var pts=zonePathPts(z), col=zoneColor(z);
+    var isFocus=(focus===z.id), isStrong=strongIds.indexOf(z.id)>=0;
+    var strong=isFocus||isStrong, dim=!!focus&&!strong, isDraw=!!(draw&&draw.zoneId===z.id);
+    if(pts.length>=3){
+      var path=[];
+      for(var i=0;i<pts.length;i++) path.push(new kakao.maps.LatLng(pts[i].lat,pts[i].lng));
+      var o={map:map,path:path,strokeWeight:strong?4:2,strokeColor:col,
+        strokeOpacity:dim?0.42:(strong?0.95:0.8),fillColor:col,fillOpacity:dim?0.07:(strong?0.30:0.16)};
+      if(isDraw){ o.strokeStyle='shortdash'; o.strokeOpacity=0.6; o.fillOpacity=0.05; }
+      c.objs.push(new kakao.maps.Polygon(o));
+      if(!dim){ var ct=zoneCenter(z); if(ct) c.objs.push(mapZoneTag(c,ct,z,col,strong)); }
+    }else if(!isDraw){
+      var ct2=zoneCenter(z);
+      if(ct2) c.objs.push(mapZoneTag(c,ct2,z,col,strong,true));
+    }
+  });
+  if(spec.houses){
+    (spec.zones||[]).forEach(function(z){ if(z) mapHouseDots(c,z); });
+  }
+  if(draw) mapDraft(c);
+}
+function mapZoneTag(c,ct,z,col,strong,isPin){
+  var html='<button class="zpin'+(strong?' on':'')+'" data-act="mapPick" data-v="'+z.id+'" title="'+esc(z.name)+'">'
+    +'<i style="background:'+col+'"></i><span>'+esc(String(z.no))+(isPin?'구역 '+esc(z.name):'')+'</span>'
+    +'<em>'+((z.households||[]).length)+'</em></button>';
+  return new kakao.maps.CustomOverlay({map:c.map,position:new kakao.maps.LatLng(ct.lat,ct.lng),content:html,xAnchor:0.5,yAnchor:0.5,zIndex:2,clickable:true});
+}
+function mapHouseDots(c,z){
+  (z.households||[]).forEach(function(h){
+    var p=hhCoord(h);
+    if(!p) return;
+    var st=normVisit(h.status);
+    var cls=st===VISIT_DONE?' done':(st==='부재'?' absent':'');
+    var html='<button class="hdot'+cls+'" style="--hc:'+zoneColor(z)+'" data-act="hhInfo" data-z="'+z.id+'" data-h="'+h.id+'" aria-label="'+esc(hhMainLine(z,h))+'" title="'+esc(hhMainLine(z,h))+'"></button>';
+    c.objs.push(new kakao.maps.CustomOverlay({map:c.map,position:new kakao.maps.LatLng(p.lat,p.lng),content:html,xAnchor:0.5,yAnchor:0.5,zIndex:3,clickable:true}));
+  });
+}
+function mapDraft(c){
+  var d=ui.mapDraw;
+  if(!d) return;
+  var pts=d.points||[], i;
+  if(pts.length>=2){
+    var path=[];
+    for(i=0;i<pts.length;i++) path.push(new kakao.maps.LatLng(pts[i].lat,pts[i].lng));
+    c.objs.push(new kakao.maps.Polyline({map:c.map,path:path,strokeWeight:3,strokeColor:'#d94a4a',strokeOpacity:0.9,strokeStyle:'solid'}));
+  }
+  for(i=0;i<pts.length;i++){
+    c.objs.push(new kakao.maps.CustomOverlay({map:c.map,position:new kakao.maps.LatLng(pts[i].lat,pts[i].lng),content:'<span class="ddot">'+(i+1)+'</span>',xAnchor:0.5,yAnchor:0.5,zIndex:4}));
+  }
+}
+function mapClick(kind,ev){
+  if(kind!=='adminMap') return;
+  var d=ui.mapDraw; if(!d) return;
+  var ll=ev&&ev.latLng; if(!ll) return;
+  var la=(typeof ll.getLat==='function')?ll.getLat():parseFloat(ll.lat);
+  var ln=(typeof ll.getLng==='function')?ll.getLng():parseFloat(ll.lng);
+  if(!isFinite(la)||!isFinite(ln)) return;
+  d.points.push({lat:la,lng:ln});
+  mapPaint('adminMap',mapSpecAdmin());
+  var cnt=document.getElementById('mapDrawCount');
+  if(cnt) cnt.textContent=String(d.points.length);
+}
+/* 세대 점 → 인포윈도우(주소·상호/메모 · 길찾기 · 방문 체크) */
+function mapShowInfo(kind,zid,hid){
+  var c=maps[kind]; if(!c||!c.map) return;
+  var z=zoneById(zid); if(!z) return;
+  var h=(z.households||[]).filter(function(x){ return x.id===hid; })[0];
+  if(!h) return;
+  var p=hhCoord(h); if(!p) return;
+  var titleTxt=[(h.road||''),(h.building||'')].join(' ').replace(/\s+/g,' ').trim();
+  if(!titleTxt) titleTxt=String(h.name||h.phone||(z.no+'구역'));
+  var subTxt=(h.detail||'');
+  var st=normVisit(h.status);
+  var html='<div class="iw"><div class="iw-t">'+esc(titleTxt)+'</div>'
+    +(subTxt?'<div class="iw-s">'+esc(subTxt)+'</div>':'')
+    +(h.memo?'<div class="iw-s" style="color:#cf7a12">📝 '+esc(h.memo)+'</div>':'')
+    +'<div class="iw-acts">'
+    +(hhAddress(z,h)?'<button class="navbtn" data-act="navPick" data-z="'+z.id+'" data-h="'+h.id+'">🧭 길찾기</button>':'')
+    +'<button class="iwb ok" data-act="hhStatus" data-z="'+z.id+'" data-h="'+h.id+'" data-v="만남">'+(st===VISIT_DONE?'✓ 만남':'만남')+'</button>'
+    +'<button class="iwb warn" data-act="hhStatus" data-z="'+z.id+'" data-h="'+h.id+'" data-v="부재">부재</button>'
+    +'</div></div>';
+  if(c.info){ try{ c.info.close(); }catch(e){} }
+  try{
+    c.info=new kakao.maps.InfoWindow({content:html,position:new kakao.maps.LatLng(p.lat,p.lng),removable:true});
+    c.info.open(c.map);
+  }catch(e){}
+}
+/* 주소 → 좌표 (한 번 찾은 세대는 households[].lat/lng 에 남겨 다시 부르지 않는다) */
+function householdsMissingCoords(sel){
+  var out=[];
+  db.zones.forEach(function(z){
+    if(!zoneInSel(sel,z)) return;
+    var k=zoneKind(z);
+    if(k==='phone'||k==='letter') return;
+    (z.households||[]).forEach(function(h){
+      if(hhCoord(h)) return;
+      if(!hhAddress(z,h)) return;
+      out.push({z:z,h:h});
+    });
+  });
+  return out;
+}
+function coordStats(sel){
+  var total=0, got=0;
+  db.zones.forEach(function(z){
+    if(!zoneInSel(sel,z)) return;
+    var k=zoneKind(z);
+    if(k==='phone'||k==='letter') return;
+    (z.households||[]).forEach(function(h){
+      if(!hhAddress(z,h)) return;
+      total++;
+      if(hhCoord(h)) got++;
+    });
+  });
+  return {total:total,got:got,miss:total-got};
+}
+function geoHintLabel(t){ var el=document.getElementById('mapGeoHint'); if(el) el.textContent=t; }
+function geoAddress(z,h,cb){
+  var geo=new kakao.maps.services.Geocoder();
+  var full=hhAddress(z,h);
+  var road=[(h.road||''),(h.building||'')].join(' ').replace(/\s+/g,' ').trim();
+  function take(res){
+    if(res && res[0]){
+      var la=parseFloat(res[0].y), ln=parseFloat(res[0].x);
+      if(isFinite(la)&&isFinite(ln)){ h.lat=+la.toFixed(6); h.lng=+ln.toFixed(6); return true; }
+    }
+    return false;
+  }
+  function tryFull(){
+    if(!full){ cb(false); return; }
+    geo.addressSearch(full,function(res,st){
+      if(st===kakao.maps.services.Status.OK && take(res)){ cb(true); return; }
+      cb(false);
+    });
+  }
+  if(road){
+    geo.addressSearch(road,function(res,st){
+      if(st===kakao.maps.services.Status.OK && take(res)){ cb(true); return; }
+      if(full && full!==road) tryFull(); else cb(false);
+    });
+  }else tryFull();
+}
+function mapGeocode(sel){
+  if(mapGeoRun.busy){ toast('좌표를 찾는 중입니다 · 잠시만요'); return; }
+  var todo=householdsMissingCoords(sel);
+  if(!todo.length){ toast('좌표를 찾을 세대가 없습니다'); return; }
+  mapSdkLoad(function(err){
+    if(err){ toast('지도를 불러오지 못해 좌표를 찾을 수 없습니다'); return; }
+    mapGeoRun.busy=true; mapGeoRun.total=todo.length; mapGeoRun.done=0;
+    var i=0;
+    function finish(){
+      mapGeoRun.busy=false;
+      try{ saveLocal(); }catch(e){}
+      pushKey('zones');
+      toast('세대 좌표 '+mapGeoRun.done+'곳을 저장했습니다');
+      render();
+    }
+    function step(){
+      if(i>=todo.length){ finish(); return; }
+      var it=todo[i++];
+      geoAddress(it.z,it.h,function(ok){
+        mapGeoRun.done++;
+        if(mapGeoRun.done%6===0){ try{ saveLocal(); }catch(e){} pushKey('zones'); }
+        geoHintLabel('세대 주소 확인 중 '+mapGeoRun.done+'/'+mapGeoRun.total+'…');
+        setTimeout(step, ok?70:40);
+      });
+    }
+    geoHintLabel('세대 주소 확인 중 0/'+mapGeoRun.total+'…');
+    step();
+  });
+}
+/* 처음 지도 화면을 열 때 좌표 없는 세대가 적으면(12곳 이하) 한 번만 자동으로 찾는다 */
+function mapAutoGeo(sel){
+  if(mapGeoRun.auto||mapGeoRun.busy) return;
+  var miss=householdsMissingCoords(sel);
+  if(!miss.length||miss.length>12) return;
+  mapGeoRun.auto=true;
+  setTimeout(function(){ mapGeocode(sel); },450);
+}
+function mapAfter(){
+  if(!me) return;
+  if(ui.tab==='adminMap'){
+    mapEnsure('adminMap',mapSpecAdmin());
+    mapAutoGeo((ui.mapZone&&ui.mapZone!=='all')?ui.mapZone:'all');
+  }else if(ui.tab==='zone'){
+    var zs=myZones();
+    if(ui.zoneMapOpen && zs.length){
+      mapEnsure('zone',mapSpecZone());
+      mapAutoGeo(zs.map(function(z){ return z.id; }));
+    }
+  }else if(ui.tab==='lead'){
+    mapEnsure('lead',mapSpecLead());
+  }
+}
+
+/* ── 지도 화면(관리 → 🗺 지도) ── */
+function mapRowHTML(z){
+  var hh=(z.households||[]).length, has=zoneHasPath(z);
+  var on=(ui.mapZone===z.id)||(ui.mapFocus===z.id);
+  return '<button class="maprow'+(on?' on':'')+'" data-act="mapPick" data-v="'+z.id+'">'
+    +'<span class="mno" style="background:'+zoneColor(z)+'">'+esc(String(z.no))+'</span>'
+    +'<span class="grow"><span class="mnm">'+esc(z.name)+'</span>'
+    +'<span class="mmeta">'+esc(z.type||'')+' · 세대 '+hh+'곳</span></span>'
+    +'<span class="badge'+(has?' me':'')+'">'+(has?'경계':'중심 핀')+'</span>'
+    +'</button>';
+}
+function viewAdminMap(){
+  var zs=db.zones.slice().sort(byZoneNo);
+  var drawn=0; zs.forEach(function(z){ if(zoneHasPath(z)) drawn++; });
+  var sel=ui.mapZone||'all';
+  if(sel!=='all' && !zoneById(sel)){ sel='all'; ui.mapZone='all'; }
+  var drawing=!!(ui.mapDraw && ui.mapDraw.zoneId===sel);
+  var dz=drawing?zoneById(sel):null;
+  var st=coordStats(sel==='all'?'all':sel);
+  var opts='<option value="all"'+(sel==='all'?' selected':'')+'>전체 구역 ('+zs.length+')</option>';
+  zs.forEach(function(z){
+    opts+='<option value="'+z.id+'"'+(sel===z.id?' selected':'')+'>'+esc(String(z.no))+'구역 · '+esc(z.name)+'</option>';
+  });
+  return adminHead('🗺 지도','구역 '+zs.length+'개 · 경계 '+drawn+'개','mapSummary')
+    +'<div class="card mapcard">'
+    +'<div class="mapbar"><select class="inp mapsel" id="mapZoneSel" data-mapsel="adminMap" aria-label="지도에 볼 구역">'+opts+'</select></div>'
+    +mapBoxHTML('adminMap')
+    +(drawing&&dz?'<div class="mapdrawbar" id="mapDrawBar">✏️ <b>'+esc(String(dz.no))+'구역 '+esc(dz.name)+'</b> 경계 그리는 중 — 지도를 눌러 모서리를 찍으세요 · <span id="mapDrawCount">'+ui.mapDraw.points.length+'</span>개 (3개 이상)</div>':'')
+    +'<div class="mapacts">'
+    +(drawing
+      ?'<button class="btn sm" data-act="mapUndo">↩ 되돌리기</button>'
+       +'<button class="btn sm primary" data-act="mapSavePath">저장</button>'
+       +'<button class="btn sm ghost" data-act="mapCancelDraw">취소</button>'
+      :'<button class="btn sm primary" data-act="mapDrawStart">✏️ 경계 그리기</button>'
+       +'<button class="btn sm ghost" data-act="mapGeocode">📍 세대 좌표 찾기</button>')
+    +'</div>'
+    +'<p class="hint" id="mapGeoHint">세대 좌표 '+st.got+'/'+st.total+'곳'+(st.miss?' · 좌표 없는 세대 '+st.miss+'곳':'')+'</p>'
+    +'</div>'
+    +'<div class="sechead">구역 목록 <span class="muted sm">번호순</span></div>'
+    +'<div class="maplist">'+(zs.length?zs.map(mapRowHTML).join('')
+      :'<div class="card empty"><div class="et">구역이 없습니다</div><div class="muted sm">구역·세대 관리에서 먼저 구역을 추가하세요</div></div>')+'</div>'
+    +'</div>';
+}
+/* ── 내 구역: 배정 구역 지도 (접었다 펼치기, 기본 접힘) ── */
+function zoneMapCardHTML(zs){
+  var open=!!ui.zoneMapOpen;
+  var todayIds=myAssignments().filter(function(a){ return a.date===todayYmd(); }).map(function(a){ return a.zoneId; });
+  var drawn=0; zs.forEach(function(z){ if(zoneHasPath(z)) drawn++; });
+  return '<article class="card mapcard">'
+    +'<div class="row between"><div class="grow"><div class="ttl" style="font-size:14px">🗺 배정 구역 지도</div>'
+    +'<div class="meta">'+(todayIds.length?'오늘 배정 '+todayIds.length+'곳 강조':'오늘 배정 없음')+' · 경계 '+drawn+'/'+zs.length+'</div></div>'
+    +'<button class="btn sm '+(open?'ghost':'primary')+'" data-act="zoneMapToggle">'+(open?'접기':'지도로 보기')+'</button></div>'
+    +(open?mapBoxHTML('zone','zone')+'<p class="hint">색이 진한 구역이 오늘 배정받은 구역입니다. 세대 점을 누르면 방문 체크·길찾기로 이어집니다.</p>':'')
+    +'</article>';
+}
+/* ── 인도자: 구역 배정 화면 상단 지도 (높이 220px) ── */
+function leadMapHTML(){
+  if(!db.zones.length) return '';
+  return '<article class="card mapcard"><div class="row between"><div class="ttl" style="font-size:13.5px">🗺 구역 지도</div>'
+    +'<span class="muted sm">배정할 구역을 고르면 강조</span></div>'
+    +mapBoxHTML('lead','lead')+'</article>';
+}
+
 /* ────────────────────────── 렌더 ────────────────────────── */
 function render(){
   if(!db) return;
@@ -890,6 +1391,7 @@ function render(){
   if(m2) m2.scrollTop=sc;
   renderSheet();
   renderSync();
+  try{ mapAfter(); }catch(e){}   /* 지도 화면이면 그린다 — 지도 오류가 화면 전체를 막지 않게 */
 }
 function softRender(){
   var a=document.activeElement;
@@ -935,6 +1437,7 @@ function viewHTML(){
     case 'admin': return viewAdmin();
     case 'adminUsers': return viewAdminUsers();
     case 'adminZones': return viewAdminZones();
+    case 'adminMap': return viewAdminMap();
     case 'adminMeets': return viewAdminMeets();
     case 'adminStands': return viewAdminStands();
     case 'adminFb': return viewAdminFb();
@@ -1005,6 +1508,7 @@ function viewLead(){
   if(sel) ui.meetPick=sel.id;
   return '<div class="pad">'
     +dateCard(d,'leadDate')
+    +leadMapHTML()
     +'<div class="sechead">봉사모임 선택</div>'
     +(ms.length?'<div class="chips">'+ms.map(function(m){
         return '<button class="chip '+(sel&&sel.id===m.id?'on':'')+'" data-act="pickMeeting" data-id="'+m.id+'">'+esc(m.time)+' '+esc(m.place)+'</button>';
@@ -1028,7 +1532,7 @@ function leadMeeting(sel){
     var free=db.zones.filter(function(z){ return used.indexOf(z.id)<0; }).sort(function(a,b){ return (a.no||0)-(b.no||0); });
     var picker=free.length
       ? '<div class="row gap" style="margin-top:8px">'
-        +'<select class="inp" id="sel-'+sel.id+'-'+u.id+'" style="flex:1;min-height:38px;font-size:13px">'
+        +'<select class="inp" id="sel-'+sel.id+'-'+u.id+'" data-mapzone="1" style="flex:1;min-height:38px;font-size:13px">'
         +free.map(function(z){ return '<option value="'+z.id+'">'+esc(String(z.no))+'구역 '+esc(z.name)+' ('+esc(z.type)+')</option>'; }).join('')
         +'</select><button class="btn sm" data-act="assign" data-mid="'+sel.id+'" data-uid="'+u.id+'">배정</button></div>'
       : '<div class="muted sm" style="margin-top:6px">배정할 수 있는 다른 구역이 없습니다</div>';
@@ -1062,12 +1566,11 @@ function zoneProgress(z){
   return {done:done,absent:absent,pct:pct,total:hh.length};
 }
 function viewZone(){
-  var ids=[],seen={};
-  myAssignments().forEach(function(a){ if(!seen[a.zoneId]){ seen[a.zoneId]=1; ids.push(a.zoneId); } });
-  var zones=ids.map(zoneById).filter(Boolean);
+  var zones=myZones();
   return '<div class="pad">'
     +'<div class="sechead">내 구역 <span class="muted sm">'+zones.length+'곳</span></div>'
-    +(zones.length?zones.map(function(z){ return zoneCard(z); }).join(''):emptyCard('배정된 구역이 없습니다','인도자가 봉사모임 참석자에게 구역을 배정하면 여기에 나타납니다'))
+    +(zones.length?zoneMapCardHTML(zones)+zones.map(function(z){ return zoneCard(z); }).join('')
+      :emptyCard('배정된 구역이 없습니다','인도자가 봉사모임 참석자에게 구역을 배정하면 여기에 나타납니다'))
     +'</div>';
 }
 function zoneCard(z,opt){
@@ -1323,6 +1826,7 @@ function viewAdmin(){
   var rows=[
     ['adminUsers','👥','회원 관리','회원 '+approvedUsers().length+'명'+(pn?' · 승인 대기 '+pn+'명':''),pn],
     ['adminZones','🗺','구역·세대 관리','구역 '+db.zones.length+'개 · 세대 '+totalHouseholds()+'곳',0],
+    ['adminMap','🗺','지도','구역 '+db.zones.length+'개 · 경계 '+db.zones.filter(zoneHasPath).length+'개',0],
     ['adminMeets','📅','봉사모임','봉사모임 '+db.meetings.length+'건',0],
     ['adminStands','🪧','전시대','전시대 '+db.stands.length+'건',0],
     ['adminFb','☁️','실시간 연동',fbStateLabel(),0],
@@ -1776,6 +2280,52 @@ function handleAct(act,el){
       ui.tab='admin'; ui.sheet=null; ui.confirm=null; render();
       var abMain=document.querySelector('main'); if(abMain) abMain.scrollTop=0;
       break;
+    /* ── 지도 ── */
+    case 'mapPick': {
+      var mzid=v||id; if(!mzid||!zoneById(mzid)) break;
+      ui.mapZone=mzid; ui.mapFocus=mzid;
+      if(ui.mapDraw && ui.mapDraw.zoneId!==mzid) ui.mapDraw=null;
+      render(); break;
+    }
+    case 'mapRetry':
+      mapSdk.state='idle'; mapSdk.err=null; render(); toast('지도를 다시 불러옵니다'); break;
+    case 'mapDrawStart': {
+      var dz=zoneById(ui.mapZone||'all');
+      if(!dz){ toast('경계를 그릴 구역을 먼저 골라 주세요'); break; }
+      ui.mapDraw={zoneId:dz.id,points:[]}; ui.mapFocus=dz.id;
+      render();
+      toast('지도를 눌러 '+dz.no+'구역 모서리를 찍으세요 · 3개 이상');
+      break;
+    }
+    case 'mapUndo': {
+      var dU=ui.mapDraw;
+      if(!dU||!dU.points.length){ toast('되돌릴 점이 없습니다'); break; }
+      dU.points.pop();
+      mapPaint('adminMap',mapSpecAdmin());
+      var cU=document.getElementById('mapDrawCount'); if(cU) cU.textContent=String(dU.points.length);
+      break;
+    }
+    case 'mapSavePath': {
+      var dS=ui.mapDraw;
+      if(!dS){ toast('그리기 모드가 아닙니다'); break; }
+      var zS=zoneById(dS.zoneId);
+      if(!zS){ ui.mapDraw=null; render(); break; }
+      var ptsS=(dS.points||[]).filter(function(p){ return p && isFinite(p.lat) && isFinite(p.lng); });
+      if(ptsS.length<3){ toast('점을 3개 이상 찍어 주세요 (지금 '+ptsS.length+'개)'); break; }
+      zS.path=ptsS.map(function(p){ return {lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6)}; });
+      ui.mapDraw=null; ui.mapFocus=zS.id; ui.mapZone=zS.id;
+      commit(['zones']);
+      toast(zS.no+'구역 경계를 저장했습니다 ('+zS.path.length+'개 점)');
+      break;
+    }
+    case 'mapCancelDraw':
+      ui.mapDraw=null; render(); toast('그리기를 취소했습니다'); break;
+    case 'mapGeocode':
+      mapGeocode((ui.mapZone&&ui.mapZone!=='all')?ui.mapZone:'all'); break;
+    case 'hhInfo':
+      mapShowInfo((ui.tab==='zone')?'zone':'adminMap',zid,hid); break;
+    case 'zoneMapToggle':
+      ui.zoneMapOpen=!ui.zoneMapOpen; render(); break;
     case 'zoneFilter': ui.zoneFilter=v; render(); break;
     case 'approveUser': {
       var au=userById(id); if(!au) break;
@@ -1887,7 +2437,7 @@ function handleAct(act,el){
       db.assignments=db.assignments.filter(function(a){ return !(a.meetingId===id&&a.userId===me.id); });
       commit(['meetings','assignments']); toast('참석을 취소했습니다'); break;
     }
-    case 'pickMeeting': ui.meetPick=id; render(); break;
+    case 'pickMeeting': ui.meetPick=id; ui.leadMapZone=''; render(); break;
     case 'assign': {
       var mid=el.getAttribute('data-mid');
       var uid=el.getAttribute('data-uid');
@@ -2189,10 +2739,20 @@ document.addEventListener('input',function(e){
   if(k==='weeks'||k==='days') nmRefresh();
 });
 document.addEventListener('change',function(e){
-  var el=e.target, k=el.getAttribute&&el.getAttribute('data-change');
+  var el=e.target;
+  var ms=el.getAttribute&&el.getAttribute('data-mapsel');
+  if(ms){
+    ui.mapZone=el.value||'all';
+    ui.mapFocus=(ui.mapZone==='all'?null:ui.mapZone);
+    if(ui.mapDraw && ui.mapDraw.zoneId!==ui.mapZone) ui.mapDraw=null;
+    render(); return;
+  }
+  var lz=el.getAttribute&&el.getAttribute('data-mapzone');
+  if(lz){ ui.leadMapZone=el.value||''; try{ mapEnsure('lead',mapSpecLead()); }catch(e){} return; }
+  var k=el.getAttribute&&el.getAttribute('data-change');
   if(!k) return;
   var v=el.value||todayYmd();
-  if(k==='leadDate'){ ui.leadDate=v; ui.meetPick=null; }
+  if(k==='leadDate'){ ui.leadDate=v; ui.meetPick=null; ui.leadMapZone=''; }
   else if(k==='standDate'){ ui.standDate=v; }
   else ui.date=v;
   render();
