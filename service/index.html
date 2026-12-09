@@ -766,7 +766,7 @@ function migrateLegacy(colls,nodes,progress){
     saveLocal(); refreshMe();
     sync.lastAt=Date.now();
     var q=Object.keys(sync.queuedKeys); sync.queuedKeys={};
-    q.forEach(function(k){ flushColl(k); });
+    q.forEach(function(k){ if(sync.on) flushColl(k); else sync.queuedKeys[k]=1; });   /* 연결 전이면 finishConnect 가 올린다 */
   }).catch(function(e){
     sync.migrating=false; sync.state='error'; sync.err=e.message; renderSync();
   });
@@ -966,6 +966,9 @@ function finishConnect(msg){
   if(me) render();
   sync.retry=0;
   startStream();
+  /* 마이그레이션 중에 미뤄 둔 저장이 있으면 지금 올린다 */
+  var q=Object.keys(sync.queuedKeys); sync.queuedKeys={};
+  q.forEach(function(k){ pushKey(k); });
   toast(msg||'실시간 연동을 시작했습니다');
 }
 /* 스트림이 끊겼다 돌아오는 순간: 한 번 맞춘 뒤 스트림을 새로 붙인다 */
