@@ -133,6 +133,53 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .assign:first-child{border-top:0;padding-top:4px}
 .srow{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
 .srow:first-child{border-top:0}
+/* 봉사시간 — 달력 · 목표 */
+.hmonth{display:flex;align-items:center;gap:6px;padding:8px 10px}
+.hmonth .hm-mid{flex:1 1 auto;text-align:center;min-width:0}
+.hmonth .hm-t{font-weight:800;font-size:14.5px;letter-spacing:-.2px}
+.hmonth .hm-now{font-size:11px;padding:0;min-height:0}
+.hmonth .hgear{min-width:38px;padding:0 8px;font-size:15px}
+.hsum .big{margin-top:1px}
+.hstat{display:flex;gap:6px;margin-top:9px}
+.hstat>div{flex:1 1 0;min-width:0;background:#f7f9fc;border-radius:10px;padding:7px 4px;text-align:center}
+.hstat span{display:block;font-size:10.5px;font-weight:800;color:var(--muted)}
+.hstat b{display:block;font-size:12.5px;font-weight:900;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
+.bar.done i{background:linear-gradient(90deg,#0f9d58,#37c47f)}
+.hcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:8px}
+.hcal-w{text-align:center;font-size:10.5px;font-weight:800;color:var(--muted);padding:1px 0 2px}
+.hcal-w.sun{color:var(--danger)}
+.hcal-w.sat{color:var(--brand)}
+.hcal-c{position:relative;min-height:48px;border-radius:9px;background:#f6f8fc;border:1px solid transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding:4px 0 3px;overflow:hidden}
+.hcal-c.blank{background:transparent;border-color:transparent;pointer-events:none}
+.hcal-c.has{background:#fff;border-color:var(--line)}
+.hcal-c.today{background:#eef4ff;border-color:#b9cdfb;box-shadow:inset 0 0 0 1px #b9cdfb}
+.hcal-c .hd{position:relative;font-size:11.5px;font-weight:800;color:#46536a;line-height:1.15}
+.hcal-c.sun .hd{color:var(--danger)}
+.hcal-c.sat .hd{color:var(--brand)}
+.hcal-c .hd .st{position:absolute;top:-1px;right:-7px;width:4px;height:4px;border-radius:50%;background:var(--warn)}
+.hcal-c .hl{font-size:9.5px;font-weight:800;line-height:1.3;letter-spacing:-.3px;white-space:nowrap}
+.hcal-c .hl.pl{color:#9a7b3c}
+.hcal-c .hl.ac{color:var(--brand)}
+.hcal-legend{display:flex;align-items:center;gap:12px;margin-top:9px;font-size:11px;color:var(--muted);font-weight:700}
+.hcal-legend .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.hcal-legend .dot.pl{background:#c9a75c}
+.hcal-legend .dot.ac{background:var(--brand)}
+.hcal-legend .dot.st{background:var(--warn)}
+/* 봉사시간 시트 */
+.gopt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+  border-radius:14px;padding:11px 12px;margin-top:8px}
+.gopt.on{border-color:#cfdcff;background:#f7faff}
+.gopt .gt{display:block;font-weight:800;font-size:14px}
+.gopt .gs{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.gopt .gchk{width:20px;height:20px;flex:0 0 auto;border-radius:50%;border:2px solid #d7dee9}
+.gopt.on .gchk{border-color:var(--brand);background:var(--brand);box-shadow:inset 0 0 0 3px #fff}
+.ghours{margin:8px 0 0 2px}
+.hrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hrow.one{grid-template-columns:1fr}
+.hcell{display:flex;align-items:center;gap:6px;min-width:0}
+.hcell .inp{flex:1 1 0;min-width:0;min-height:44px;text-align:center}
+.hcell em{flex:0 0 auto;font-style:normal;font-size:12px;font-weight:700;color:var(--muted);width:22px}
 /* sheet */
 .sheet-back{position:fixed;inset:0;background:rgba(16,24,40,.42);display:flex;align-items:flex-end;z-index:50}
 .sheet-back[hidden]{display:none}
@@ -1042,42 +1089,184 @@ function standCard(s){
 
 /* ── 봉사시간 ── */
 function monthLabel(ym){ return ym.slice(0,4)+'년 '+(+ym.slice(5,7))+'월'; }
+/* 목표 — 전도인(목표 없음) / 보조(15·30시간) / 정규(50시간). 사용자마다 자기 goal 을 갖는다 */
+function goalOf(u){
+  var g=(u&&u.goal)||{};
+  var t=(g.type==='aux'||g.type==='reg')?g.type:'pub';
+  var h=t==='reg'?50:(t==='aux'?(Number(g.hours)===30?30:15):0);
+  return {type:t,hours:h};
+}
+function goalName(g){ return g.type==='pub'?'전도인':(g.type==='aux'?'보조':'정규'); }
+/* 달력 셀용 짧은 표기 — 1:30, 0:45 */
+function hmClock(m){
+  m=Math.max(0,Math.round(m||0));
+  return Math.floor(m/60)+':'+pad2(m%60);
+}
+/* 한 달치 날짜별 합산 — 계획(planMinutes)·실제(minutes)·연구를 날짜마다 모은다 */
+function hoursByDay(uid,ym){
+  var out={};
+  db.hours.forEach(function(h){
+    if(h.userId!==uid) return;
+    if(String(h.date).slice(0,7)!==ym) return;
+    var r=out[h.date]||(out[h.date]={minutes:0,plan:0,studies:0,n:0});
+    r.minutes+=Math.max(0,Number(h.minutes)||0);
+    r.plan+=Math.max(0,Number(h.planMinutes)||0);
+    r.studies+=Math.max(0,Number(h.studies)||0);
+    r.n++;
+  });
+  return out;
+}
+function hoursCalHTML(ym,byDay){
+  var y=+ym.slice(0,4), mo=+ym.slice(5,7);
+  var lead=new Date(y,mo-1,1,12).getDay();
+  var days=new Date(y,mo,0,12).getDate();
+  var today=todayYmd();
+  var dows=['일','월','화','수','목','금','토'];
+  var html='<div class="hcal">'+dows.map(function(w,i){
+    return '<div class="hcal-w'+(i===0?' sun':(i===6?' sat':''))+'" aria-hidden="true">'+w+'</div>';
+  }).join('');
+  for(var i=0;i<lead;i++) html+='<div class="hcal-c blank"></div>';
+  for(var d=1;d<=days;d++){
+    var ds=ym+'-'+pad2(d);
+    var ag=byDay[ds];
+    var dow=(lead+d-1)%7;
+    var cls='hcal-c'+(ds===today?' today':'')+(dow===0?' sun':(dow===6?' sat':''))
+      +((ag&&(ag.minutes||ag.plan))?' has':'');
+    html+='<button class="'+cls+'" data-act="hourDay" data-v="'+ds+'" aria-label="'+esc(fmtDate(ds))+'">'
+      +'<span class="hd">'+d+((ag&&ag.studies)?'<i class="st"></i>':'')+'</span>'
+      +((ag&&ag.plan)?'<span class="hl pl">계 '+hmClock(ag.plan)+'</span>':'')
+      +((ag&&ag.minutes)?'<span class="hl ac">실 '+hmClock(ag.minutes)+'</span>':'')
+      +'</button>';
+  }
+  return html+'</div>';
+}
 function viewHours(){
   var ym=ui.month||todayYmd().slice(0,7);
-  var list=db.hours.filter(function(h){ return h.userId===me.id && String(h.date).slice(0,7)===ym; })
-    .sort(function(a,b){ return b.date.localeCompare(a.date); });
-  var total=list.reduce(function(s,h){ return s+(h.minutes||0); },0);
-  var studies=list.reduce(function(s,h){ return s+(h.studies||0); },0);
-  var defDate=(ym===todayYmd().slice(0,7))?todayYmd():ym+'-01';
-  return '<div class="pad">'
-    +'<div class="card row between" style="padding:10px 12px">'
-    +'<button class="btn sm ghost" data-act="month" data-v="-1">‹</button>'
-    +'<div style="text-align:center"><div style="font-weight:800">'+monthLabel(ym)+'</div>'
-    +(ym!==todayYmd().slice(0,7)?'<button class="muted sm" data-act="monthNow" style="font-size:11px">이번 달</button>':'<span class="muted sm">이번 달</span>')
-    +'</div><button class="btn sm ghost" data-act="month" data-v="1">›</button></div>'
-    +'<div class="card"><div class="muted sm">'+monthLabel(ym)+' 합계</div>'
-    +'<div class="big">'+minsLabel(total)+'</div>'
-    +'<div class="chips" style="margin-top:8px"><span class="badge">연구 '+studies+'건</span><span class="badge">기록 '+list.length+'일</span></div></div>'
-    +'<form id="hourForm" class="card" autocomplete="off">'
-    +'<div class="ttl">봉사시간 기록</div>'
-    +'<label class="lbl">날짜</label><input class="inp" type="date" id="hDate" value="'+defDate+'">'
-    +'<div class="row gap" style="margin-top:8px;align-items:flex-end">'
-    +'<div style="flex:1"><label class="lbl">시간</label><input class="inp" type="number" id="hH" inputmode="numeric" min="0" max="24" placeholder="0"></div>'
-    +'<div style="flex:1"><label class="lbl">분</label><input class="inp" type="number" id="hM" inputmode="numeric" min="0" max="59" placeholder="0"></div>'
-    +'<div style="flex:1"><label class="lbl">연구</label><input class="inp" type="number" id="hS" inputmode="numeric" min="0" max="99" placeholder="0"></div>'
+  var byDay=hoursByDay(me.id,ym);
+  var sum={minutes:0,plan:0,studies:0,days:0};
+  Object.keys(byDay).forEach(function(k){
+    var r=byDay[k];
+    sum.minutes+=r.minutes; sum.plan+=r.plan; sum.studies+=r.studies;
+    if(r.minutes||r.plan||r.studies) sum.days++;
+  });
+  var g=goalOf(me);
+  var goalMin=g.hours*60;
+  var pct=goalMin?Math.min(100,Math.round(sum.minutes/goalMin*100)):0;
+  var left=goalMin?Math.max(0,goalMin-sum.minutes):0;
+  var done=goalMin>0&&sum.minutes>=goalMin;
+  var head='<div class="card hmonth">'
+    +'<button class="btn sm ghost" data-act="month" data-v="-1" aria-label="이전 달">‹</button>'
+    +'<div class="hm-mid"><div class="hm-t">'+monthLabel(ym)+'</div>'
+    +(ym!==todayYmd().slice(0,7)?'<button class="muted sm hm-now" data-act="monthNow">이번 달</button>':'<span class="muted sm">이번 달</span>')
     +'</div>'
-    +'<button class="btn primary full" style="margin-top:12px" type="submit">저장</button>'
-    +'<p class="hint">연구 건수는 선택 사항입니다. 저장한 기록은 아래에 쌓입니다.</p>'
-    +'</form>'
-    +'<div class="sechead">기록 <span class="muted sm">'+list.length+'건</span></div>'
-    +(list.length?list.map(function(h){
-        return '<div class="card row between" style="padding:12px 14px">'
-          +'<div><div style="font-weight:700">'+fmtDate(h.date)+'</div>'
-          +'<div class="meta">'+(h.studies?'연구 '+h.studies+'건':'연구 미입력')+'</div></div>'
-          +'<div class="row gap"><span class="pill">'+minsLabel(h.minutes)+'</span>'
-          +'<button class="btn sm danger" data-act="delHour" data-id="'+h.id+'" data-confirm="1">삭제</button></div></div>';
-      }).join(''):'<div class="card empty"><div class="muted sm">이 달 기록이 없습니다</div></div>')
+    +'<button class="btn sm ghost" data-act="month" data-v="1" aria-label="다음 달">›</button>'
+    +'<button class="btn sm ghost hgear" data-act="goalOpen" aria-label="봉사 목표 설정" title="봉사 목표 설정">⚙️</button>'
     +'</div>';
+  var sumCard;
+  if(g.type==='pub'){
+    sumCard='<div class="card hsum"><div class="row between"><div class="muted sm">'+monthLabel(ym)+' 합산</div>'
+      +'<span class="badge">전도인 · 목표 없음</span></div>'
+      +'<div class="big">'+minsLabel(sum.minutes)+'</div>'
+      +'<div class="chips" style="margin-top:8px"><span class="badge">연구 '+sum.studies+'건</span>'
+      +'<span class="badge">계획 '+minsLabel(sum.plan)+'</span><span class="badge">기록 '+sum.days+'일</span></div></div>';
+  }else{
+    sumCard='<div class="card hsum"><div class="row between"><div class="muted sm">'+monthLabel(ym)+' 목표</div>'
+      +'<span class="pill'+(done?' ok':'')+'">'+(done?'달성 100%':pct+'%')+'</span></div>'
+      +'<div class="hstat">'
+      +'<div><span>목표</span><b>'+minsLabel(goalMin)+'</b></div>'
+      +'<div><span>합산</span><b>'+minsLabel(sum.minutes)+'</b></div>'
+      +'<div><span>남은</span><b>'+(left?minsLabel(left):'0분')+'</b></div>'
+      +'</div>'
+      +'<div class="bar'+(done?' done':'')+'"><i style="width:'+pct+'%"></i></div>'
+      +'<div class="row between" style="margin-top:6px;gap:8px"><span class="badge">'+goalName(g)+' '+g.hours+'시간</span>'
+      +'<span class="muted sm" style="text-align:right">연구 '+sum.studies+'건 · 계획 '+minsLabel(sum.plan)+' · 기록 '+sum.days+'일</span></div>'
+      +(done?'<div class="hint" style="color:var(--ok);font-weight:800">🎉 이번 달 목표를 채웠습니다</div>':'')
+      +'</div>';
+  }
+  return '<div class="pad">'
+    +head
+    +sumCard
+    +'<div class="card"><div class="row between" style="align-items:baseline">'
+      +'<div class="ttl" style="font-size:14.5px">📅 날짜별 계획·실제</div>'
+      +'<span class="muted sm" style="font-size:11px">날짜를 누르면 입력</span></div>'
+      +hoursCalHTML(ym,byDay)
+      +'<div class="hcal-legend"><span><i class="dot pl"></i>계획</span><span><i class="dot ac"></i>실제</span><span><i class="dot st"></i>연구</span></div>'
+    +'</div>'
+    +'</div>';
+}
+/* 하루 입력·수정 시트 — 계획 시간 · 실제 봉사시간 · 연구 건수 */
+function hourDayAgg(date){
+  var t={minutes:0,plan:0,studies:0,n:0};
+  db.hours.forEach(function(h){
+    if(h.userId!==me.id || h.date!==date) return;
+    t.minutes+=Math.max(0,Number(h.minutes)||0);
+    t.plan+=Math.max(0,Number(h.planMinutes)||0);
+    t.studies+=Math.max(0,Number(h.studies)||0);
+    t.n++;
+  });
+  return t;
+}
+function openHourSheet(date){
+  var t=hourDayAgg(date);
+  ui.hourDraft={
+    pH:t.plan?String(Math.floor(t.plan/60)):'', pM:t.plan?String(t.plan%60):'',
+    aH:t.minutes?String(Math.floor(t.minutes/60)):'', aM:t.minutes?String(t.minutes%60):'',
+    st:t.studies?String(t.studies):''
+  };
+  ui.sheet={type:'hour',date:date};
+  renderSheet();
+}
+function hourSheetHTML(date){
+  var d=ui.hourDraft||{};
+  var has=db.hours.some(function(h){ return h.userId===me.id && h.date===date; });
+  function box(key,id,max){
+    return '<input class="inp" id="'+id+'" data-hf="'+key+'" type="number" inputmode="numeric" min="0" max="'+max+'" placeholder="0" value="'+esc(d[key]==null?'':d[key])+'">';
+  }
+  return '<div class="sheet-head"><div><div class="ttl">📅 '+esc(fmtDate(date))+'</div>'
+    +'<div class="meta">계획 · 실제 봉사시간 · 연구 건수</div></div>'
+    +'<button class="xbtn" data-act="closeSheet" aria-label="닫기">✕</button></div>'
+    +'<div class="sheet-body">'
+      +'<label class="lbl">계획 시간</label>'
+      +'<div class="hrow">'
+        +'<div class="hcell">'+box('pH','hPlanH',24)+'<em>시간</em></div>'
+        +'<div class="hcell">'+box('pM','hPlanM',59)+'<em>분</em></div>'
+      +'</div>'
+      +'<label class="lbl">실제 봉사시간</label>'
+      +'<div class="hrow">'
+        +'<div class="hcell">'+box('aH','hActH',24)+'<em>시간</em></div>'
+        +'<div class="hcell">'+box('aM','hActM',59)+'<em>분</em></div>'
+      +'</div>'
+      +'<label class="lbl">연구 건수</label>'
+      +'<div class="hrow one"><div class="hcell">'+box('st','hStudies',99)+'<em>건</em></div></div>'
+    +'</div>'
+    +'<button class="btn primary full" style="margin-top:14px" data-act="hourSave" data-v="'+date+'">저장</button>'
+    +(has?'<button class="btn danger full" style="margin-top:8px" data-act="hourDel" data-id="'+date+'" data-v="'+date+'" data-confirm="1">이 날 기록 삭제</button>':'')
+    +'<p class="hint">계획만 적어도 저장됩니다. 적어 둔 날은 달력에 계획 시간이 먼저 보입니다.</p>';
+}
+/* 목표 설정 시트 */
+function goalSheetHTML(){
+  var cur=goalOf(me);
+  var g=(ui.sheet&&ui.sheet.draft)||cur;
+  function opt(type,title,sub){
+    var on=g.type===type;
+    return '<button class="gopt'+(on?' on':'')+'" data-act="goalType" data-v="'+type+'" aria-pressed="'+(on?'true':'false')+'">'
+      +'<span class="grow"><span class="gt">'+title+'</span><span class="gs">'+sub+'</span></span>'
+      +'<span class="gchk"></span></button>';
+  }
+  return '<div class="sheet-head"><div><div class="ttl">⏱ 봉사 목표</div>'
+    +'<div class="meta">지금 '+goalName(cur)+(cur.hours?' · 월 '+cur.hours+'시간':' · 목표 없음')+'</div></div>'
+    +'<button class="xbtn" data-act="closeSheet" aria-label="닫기">✕</button></div>'
+    +'<div class="sheet-body">'
+      +opt('pub','전도인','목표 없이 이번 달 합산 시간만 봅니다')
+      +opt('aux','보조','월 목표 15시간 또는 30시간')
+      +(g.type==='aux'?'<div class="chips ghours">'
+        +'<button class="chip '+(g.hours===15?'on':'')+'" data-act="goalHours" data-v="15">15시간</button>'
+        +'<button class="chip '+(g.hours===30?'on':'')+'" data-act="goalHours" data-v="30">30시간</button>'
+        +'</div>':'')
+      +opt('reg','정규','월 50시간')
+    +'</div>'
+    +'<button class="btn primary full" style="margin-top:14px" data-act="goalSave">저장</button>'
+    +'<p class="hint">목표는 내 계정에 저장되어 다른 기기와도 맞춰집니다. 전도인은 목표 없이 합산 시간만 표시합니다.</p>';
 }
 
 /* ── 관리자 ── */
@@ -1431,10 +1620,12 @@ function renderSheet(){
   if(t==='zone') html=zoneSheetHTML(ui.sheet.id);
   else if(t==='fb') html=fbSheetHTML();
   else if(t==='nav') html=navSheetHTML(ui.sheet.z,ui.sheet.h);
+  else if(t==='hour') html=hourSheetHTML(ui.sheet.date);
+  else if(t==='goal') html=goalSheetHTML();
   else html=menuSheetHTML();
   sheetEl.innerHTML=html;
 }
-function closeSheet(){ ui.sheet=null; ui.memoEdit=null; renderSheet(); }
+function closeSheet(){ ui.sheet=null; ui.memoEdit=null; ui.hourDraft=null; renderSheet(); }
 function zoneSheetHTML(zid){
   var z=zoneById(zid);
   if(!z) return '<div class="sheet-head"><div class="ttl">구역을 찾을 수 없습니다</div><button class="xbtn" data-act="closeSheet">✕</button></div>';
@@ -1526,6 +1717,7 @@ function confirmGate(act,el){
 }
 function val(id){ var el=document.getElementById(id); return el?el.value:''; }
 function num(id){ var v=parseInt(val(id),10); return isNaN(v)?0:v; }
+function num3(v){ var n=parseInt(v,10); return isNaN(n)?0:n; }
 
 function handleAct(act,el){
   var id=el.getAttribute('data-id'), zid=el.getAttribute('data-z'), hid=el.getAttribute('data-h'), v=el.getAttribute('data-v');
@@ -1695,10 +1887,67 @@ function handleAct(act,el){
       ui.month=d.getFullYear()+'-'+pad2(d.getMonth()+1); render(); break;
     }
     case 'monthNow': ui.month=todayYmd().slice(0,7); render(); break;
+    /* 봉사시간 — 날짜 입력 · 목표 */
+    case 'hourDay': openHourSheet(v); break;
+    case 'hourSave': {
+      var hd=ui.hourDraft||{};
+      var pm=num3(hd.pM), am=num3(hd.aM);
+      if(pm<0||am<0||pm>59||am>59){ toast('분은 0~59 사이로 적어 주세요'); break; }
+      var planMin=num3(hd.pH)*60+pm, actMin=num3(hd.aH)*60+am, stu=num3(hd.st);
+      if(planMin<0||actMin<0||stu<0){ toast('시간은 0 이상으로 적어 주세요'); break; }
+      if(planMin>24*60||actMin>24*60){ toast('하루 24시간을 넘을 수 없습니다'); break; }
+      if(stu>99){ toast('연구 건수를 확인해 주세요'); break; }
+      var exist=hourDayAgg(v).n>0;
+      if(!planMin&&!actMin&&!stu){
+        if(!exist){ toast('계획이나 실제 시간을 적어 주세요'); break; }
+        db.hours=db.hours.filter(function(h){ return !(h.userId===me.id && h.date===v); });
+        ui.hourDraft=null; ui.sheet=null;
+        commit(['hours']); toast(fmtDate(v)+' 기록을 지웠습니다'); break;
+      }
+      db.hours=db.hours.filter(function(h){ return !(h.userId===me.id && h.date===v); });
+      db.hours.push({id:genId(),userId:me.id,date:v,minutes:actMin,planMinutes:planMin,studies:stu,at:Date.now()});
+      ui.month=v.slice(0,7); ui.hourDraft=null; ui.sheet=null;
+      commit(['hours']);
+      toast(fmtDate(v)+' 저장 · 실제 '+minsLabel(actMin)+(planMin?' · 계획 '+minsLabel(planMin):''));
+      break;
+    }
+    case 'hourDel':
+      db.hours=db.hours.filter(function(h){ return !(h.userId===me.id && h.date===v); });
+      ui.hourDraft=null; ui.sheet=null;
+      commit(['hours']); toast(fmtDate(v)+' 기록을 삭제했습니다'); break;
+    case 'goalOpen': {
+      var cg=goalOf(me);
+      ui.sheet={type:'goal',draft:{type:cg.type,hours:cg.hours}};
+      renderSheet(); break;
+    }
+    case 'goalType': {
+      var gd=ui.sheet&&ui.sheet.draft; if(!gd) break;
+      gd.type=v;
+      if(v==='aux'&&gd.hours!==30&&gd.hours!==15) gd.hours=15;
+      if(v==='reg') gd.hours=50;
+      if(v==='pub') gd.hours=0;
+      renderSheet(); break;
+    }
+    case 'goalHours': {
+      var gh=ui.sheet&&ui.sheet.draft; if(!gh) break;
+      gh.hours=(parseInt(v,10)===30?30:15);
+      renderSheet(); break;
+    }
+    case 'goalSave': {
+      var sg=ui.sheet&&ui.sheet.draft; if(!sg) break;
+      var nt=(sg.type==='aux'||sg.type==='reg')?sg.type:'pub';
+      var nh=nt==='reg'?50:(nt==='aux'?(sg.hours===30?30:15):0);
+      var gu=userById(me.id)||me;
+      gu.goal={type:nt,hours:nh};
+      me.goal=gu.goal;
+      ui.sheet=null;
+      commit(['users']);
+      toast(nt==='pub'?'목표를 전도인(목표 없음)으로 바꿨습니다':'목표를 '+goalName({type:nt,hours:nh})+' '+nh+'시간으로 저장했습니다');
+      break;
+    }
     case 'delHour':
       db.hours=db.hours.filter(function(h){ return h.id!==id; });
-      commit(['hours']); toast('기록을 삭제했습니다'); break;
-    /* 관리자 */
+      commit(['hours']); toast('기록을 삭제했습니다'); break;    /* 관리자 */
     case 'pinReset': {
       var pu=userById(id); if(!pu) break;
       hashPin(pu.name,'0000').then(function(h){
@@ -1867,7 +2116,9 @@ document.addEventListener('click',function(e){
   handleAct(act,el);
 });
 document.addEventListener('input',function(e){
-  var el=e.target, k=el.getAttribute&&el.getAttribute('data-nm');
+  var el=e.target, hk=el.getAttribute&&el.getAttribute('data-hf');
+  if(hk){ if(!ui.hourDraft) ui.hourDraft={}; ui.hourDraft[hk]=el.value; return; }
+  var k=el.getAttribute&&el.getAttribute('data-nm');
   if(!k) return;
   var st=nmState();
   if(k==='cap'||k==='weeks'||k==='days') st[k]=parseInt(el.value,10)||0;
@@ -1888,18 +2139,6 @@ document.addEventListener('submit',function(e){
   if(f.id==='loginForm'){
     e.preventDefault();
     doLogin(f.querySelector('#inName').value,f.querySelector('#inPin').value);
-    return;
-  }
-  if(f.id==='hourForm'){
-    e.preventDefault();
-    var date=val('hDate'), h=num('hH'), mi=num('hM'), s=num('hS');
-    if(!date){ toast('날짜를 선택해 주세요'); return; }
-    var minutes=h*60+mi;
-    if(minutes<=0 && s<=0){ toast('시간이나 연구 건수를 입력해 주세요'); return; }
-    if(minutes>24*60){ toast('시간을 확인해 주세요'); return; }
-    db.hours.push({id:genId(),userId:me.id,date:date,minutes:minutes,studies:s,at:Date.now()});
-    ui.month=date.slice(0,7);
-    commit(['hours']); toast(minsLabel(minutes)+(s?' · 연구 '+s+'건':'')+' 저장했습니다');
     return;
   }
 });
