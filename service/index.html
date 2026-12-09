@@ -74,6 +74,12 @@ nav.tabs button.on{color:var(--brand);font-weight:800;background:#f3f7ff}
 .badges{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 2px}
 .badge{font-size:11.5px;background:#f1f4f9;color:#43506a;padding:3px 8px;border-radius:999px;display:inline-flex;align-items:center}
 .badge.me{background:var(--soft);color:var(--brand);font-weight:800}
+/* 이름 배지 — 이모티콘 없이 검은 글자(#141b29), 성별에 따라 배경만 아주 옅게 */
+.nbadge{font-size:11.5px;font-weight:700;color:#141b29;background:#f1f4f9;border:1px solid #e5e9f0;
+  padding:3px 8px;border-radius:999px;display:inline-flex;align-items:center;line-height:1.3}
+.nbadge.m{background:#f0f7ff;border-color:#dcebff}
+.nbadge.f{background:#fef4f8;border-color:#fadce8}
+.nbadge.me{font-weight:800;box-shadow:inset 0 0 0 1px rgba(20,27,41,.10)}
 .pill{font-size:12px;font-weight:800;color:var(--brand);background:var(--soft);padding:4px 9px;border-radius:999px;white-space:nowrap}
 .pill.full{background:var(--danger-soft);color:var(--danger)}
 .pill.ok{background:var(--ok-soft);color:var(--ok)}
@@ -127,6 +133,14 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .sample-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .sample .chip{font-size:12px;padding:7px 11px}
 .sample .pin{color:var(--brand);font-weight:900;margin-left:2px}
+/* 가입 성별 — 글자 없는 작은 아이콘 칸 */
+.gpick{display:flex;gap:8px;margin-top:8px}
+.gchip{width:46px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fbfcfe;
+  font-size:19px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.gchip:active{transform:scale(.96)}
+.gchip.on[data-v=M]{background:#f0f7ff;border-color:#b9d7ff;box-shadow:0 0 0 3px rgba(47,111,237,.10)}
+.gchip.on[data-v=F]{background:#fef4f8;border-color:#f6c2d7;box-shadow:0 0 0 3px rgba(226,104,150,.10)}
+.gchip.sm{width:34px;height:30px;border-radius:9px;font-size:15px}
 /* meeting / hours */
 .big{font-size:26px;font-weight:900;letter-spacing:-1px;margin-top:2px}
 .assign{padding:10px 0;border-top:1px solid var(--line)}
@@ -268,7 +282,7 @@ var sheetEl=document.getElementById('sheet');
 var toastEl=document.getElementById('toast');
 
 var db=null, me=null, pendingRender=false;
-var ui={tab:'home',date:'',leadDate:'',meetPick:null,standDate:'',month:'',sheet:null,memoEdit:null,confirm:null,openSec:{},newMeet:null,zoneFilter:'all',loginNotice:null};
+var ui={tab:'home',date:'',leadDate:'',meetPick:null,standDate:'',month:'',sheet:null,memoEdit:null,confirm:null,openSec:{},newMeet:null,zoneFilter:'all',loginNotice:null,gender:''};
 
 /* ────────────────────────── 유틸 ────────────────────────── */
 function esc(s){
@@ -299,6 +313,15 @@ function uStatus(u){ return (u&&u.status)||'approved'; }
 function approvedUsers(){ return db.users.filter(function(u){ return uStatus(u)==='approved'; }); }
 function pendingUsers(){ return db.users.filter(function(u){ return uStatus(u)==='pending'; }); }
 function userName(id){ var u=userById(id); return u?u.name:'(탈퇴)'; }
+/* 성별 — 'M' | 'F'. 값이 없는 기존 회원은 빈 문자열(기본 배경) */
+function genderOf(u){ var g=u&&u.gender; return (g==='M'||g==='F')?g:''; }
+function genderLabel(g){ return g==='M'?'남자':(g==='F'?'여자':''); }
+/* 이름 배지 — 목록에서 이름을 이모티콘 없이 검은 글자 + 옅은 배경으로 */
+function nameBadge(u,extra){
+  var g=genderOf(u);
+  return '<span class="nbadge'+(g?' '+g.toLowerCase():'')+(extra?' '+extra:'')+'">'+esc(u?u.name:'(탈퇴)')+'</span>';
+}
+function nameBadgeById(id,extra){ return nameBadge(userById(id),extra); }
 function zoneById(id){ for(var i=0;i<db.zones.length;i++) if(db.zones[i].id===id) return db.zones[i]; return null; }
 /* 구역 유형 — 새 4종(일반·전화·편지·격지), 기존 값(호별·상가·아파트·기타)은 일반으로 본다 */
 function zoneKind(z){
@@ -405,16 +428,16 @@ function commit(keys){
 function seedState(){
   var t=todayYmd(), d1=ymdAdd(t,-1), d7=ymdAdd(t,-7);
   var names=[
-    ['u-admin','정현진','관리자','1234'],
-    ['u-lead1','김성민','인도자','2345'],
-    ['u-lead2','박지훈','인도자','3456'],
-    ['u-pub1','박은영','전도인','4567'],
-    ['u-pub2','이준호','전도인','5678'],
-    ['u-pub3','최미라','전도인','6789']
+    ['u-admin','정현진','관리자','1234','M'],
+    ['u-lead1','김성민','인도자','2345','M'],
+    ['u-lead2','박지훈','인도자','3456','M'],
+    ['u-pub1','박은영','전도인','4567','F'],
+    ['u-pub2','이준호','전도인','5678','M'],
+    ['u-pub3','최미라','전도인','6789','F']
   ];
   return Promise.all(names.map(function(n){
     return hashPin(n[1],n[3]).then(function(h){
-      return {id:n[0],name:n[1],role:n[2],pinHash:h,createdAt:Date.now()};
+      return {id:n[0],name:n[1],role:n[2],pinHash:h,gender:n[4]||'',createdAt:Date.now()};
     });
   })).then(function(users){
     return {
@@ -778,11 +801,15 @@ function loginHTML(){
     +'<form id="loginForm" class="card" autocomplete="off">'
     +'<label class="lbl">이름</label>'
     +'<input id="inName" class="inp" placeholder="예: 정현진" autocomplete="off" autocapitalize="off" spellcheck="false">'
+    +'<div class="gpick" role="group" aria-label="성별">'
+    +'<button type="button" class="gchip'+(ui.gender==='M'?' on':'')+'" data-act="pickGender" data-v="M" aria-label="남자" title="남자">🙋‍♂️</button>'
+    +'<button type="button" class="gchip'+(ui.gender==='F'?' on':'')+'" data-act="pickGender" data-v="F" aria-label="여자" title="여자">🙋‍♀️</button>'
+    +'</div>'
     +'<label class="lbl">4자리 숫자</label>'
     +'<input id="inPin" class="inp" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••">'
     +'<div id="loginErr" class="err" hidden></div>'
     +'<button class="btn primary full" type="submit" style="margin-top:14px">들어가기</button>'
-    +'<p class="hint">처음이시면 이름과 원하는 숫자 4자리로 가입을 신청합니다.<br>관리자가 수락하면 들어올 수 있습니다. 회원이 하나도 없을 때 첫 가입자는 관리자가 됩니다.</p>'
+    +'<p class="hint">처음이시면 이름과 성별 아이콘, 원하는 숫자 4자리로 가입을 신청합니다.<br>관리자가 수락하면 들어올 수 있습니다. 회원이 하나도 없을 때 첫 가입자는 관리자가 됩니다.</p>'
     +'</form>'
     +(samples?('<details class="card sample"><summary>샘플 계정으로 둘러보기</summary>'
       +'<div class="sample-list">'+samples+'</div>'
@@ -811,16 +838,20 @@ function checkPinDefault(u){
     }
   }).catch(function(){});
 }
-function doLogin(name,pin){
+function doLogin(name,pin,gender){
   name=String(name||'').trim().replace(/\s+/g,' ');
   if(!name) { showLoginError('이름을 입력해 주세요.'); return; }
   if(!/^\d{4}$/.test(String(pin||''))) { showLoginError('4자리 숫자를 입력해 주세요.'); return; }
+  var g=(gender==='M'||gender==='F')?gender:'';
+  var known=false;
+  for(var k=0;k<db.users.length;k++) if(db.users[k].name===name) known=true;
+  if(!known && !g){ showLoginError('처음 가입이면 🙋 아이콘으로 성별을 골라 주세요.'); return; }
   hashPin(name,pin).then(function(h){
     var u=null;
     for(var i=0;i<db.users.length;i++) if(db.users[i].name===name) u=db.users[i];
     if(!u){
       var first=(approvedUsers().length===0);
-      var nu={id:genId(),name:name,pinHash:h,role:first?'관리자':'전도인',status:first?'approved':'pending',createdAt:Date.now()};
+      var nu={id:genId(),name:name,pinHash:h,gender:g||'M',role:first?'관리자':'전도인',status:first?'approved':'pending',createdAt:Date.now()};
       db.users.push(nu);
       if(nu.status==='pending'){
         ui.loginNotice=nu.name;
@@ -905,6 +936,7 @@ function viewHTML(){
     case 'adminUsers': return viewAdminUsers();
     case 'adminZones': return viewAdminZones();
     case 'adminMeets': return viewAdminMeets();
+    case 'adminStands': return viewAdminStands();
     case 'adminFb': return viewAdminFb();
     case 'adminInfo': return viewAdminInfo();
     default: return viewHome();
@@ -923,9 +955,9 @@ function viewHome(){
   var d=ui.date;
   var ms=db.meetings.filter(function(m){ return m.date===d; }).sort(byTime);
   return '<div class="pad">'
-    +'<div class="sechead">'+fmtDate(d)+' 모임 <span class="muted sm">'+ms.length+'건</span>'
+    +'<div class="sechead">'+fmtDate(d)+' 봉사모임 <span class="muted sm">'+ms.length+'건</span>'
       +(d!==todayYmd()?'<button class="btn sm ghost" data-act="today" data-v="date" style="margin-left:auto;min-height:28px;font-size:11.5px;padding:0 9px">오늘로</button>':'')+'</div>'
-    +(ms.length?ms.map(function(m){ return meetingCard(m)+homeAssignHTML(m); }).join(''):emptyCard('이 날짜에는 모임이 없습니다','관리자 탭 → 모임·전시대에서 추가할 수 있습니다'))
+    +(ms.length?ms.map(function(m){ return meetingCard(m)+homeAssignHTML(m); }).join(''):emptyCard('이 날짜에는 봉사모임이 없습니다','관리자 탭 → 봉사모임에서 추가할 수 있습니다'))
     +'</div>';
 }
 /* 모임 카드 아래 — 나에게 배정된 구역(바로 봉사) */
@@ -942,15 +974,14 @@ function homeAssignHTML(m){
   });
   if(!cards) return '';
   return '<div class="assignzone">'
-    +'<div class="sechead">📌 배정된 구역 <span class="badge'+(mine?' me':'')+'">'+(mine?'참석 중':'모임 미참석')+'</span></div>'
+    +'<div class="sechead">📌 배정된 구역 <span class="badge'+(mine?' me':'')+'">'+(mine?'참석 중':'봉사모임 미참석')+'</span></div>'
     +cards+'</div>';
 }
 function meetingCard(m){
   var att=m.attendees||[];
   var mine=att.indexOf(me.id)>=0;
   var full=att.length>=(m.capacity||0);
-  var names=att.map(userName);
-  var badges=names.map(function(n){ return '<span class="badge'+(n===me.name?' me':'')+'">'+esc(n)+'</span>'; }).join('');
+  var badges=att.map(function(uid){ return nameBadgeById(uid, uid===me.id?'me':''); }).join('');
   var btn;
   if(mine) btn='<button class="btn ghost" data-act="unattend" data-id="'+m.id+'">참석 취소</button><span class="pill ok">참석 중</span>';
   else if(full) btn='<button class="btn" disabled>마감</button>';
@@ -974,10 +1005,10 @@ function viewLead(){
   if(sel) ui.meetPick=sel.id;
   return '<div class="pad">'
     +dateCard(d,'leadDate')
-    +'<div class="sechead">모임 선택</div>'
+    +'<div class="sechead">봉사모임 선택</div>'
     +(ms.length?'<div class="chips">'+ms.map(function(m){
         return '<button class="chip '+(sel&&sel.id===m.id?'on':'')+'" data-act="pickMeeting" data-id="'+m.id+'">'+esc(m.time)+' '+esc(m.place)+'</button>';
-      }).join('')+'</div>':emptyCard('모임이 없습니다','관리자 탭에서 모임을 추가하세요'))
+      }).join('')+'</div>':emptyCard('봉사모임이 없습니다','관리자 탭 → 봉사모임에서 추가하세요'))
     +(sel?leadMeeting(sel):'')
     +'</div>';
 }
@@ -1001,21 +1032,22 @@ function leadMeeting(sel){
         +free.map(function(z){ return '<option value="'+z.id+'">'+esc(String(z.no))+'구역 '+esc(z.name)+' ('+esc(z.type)+')</option>'; }).join('')
         +'</select><button class="btn sm" data-act="assign" data-mid="'+sel.id+'" data-uid="'+u.id+'">배정</button></div>'
       : '<div class="muted sm" style="margin-top:6px">배정할 수 있는 다른 구역이 없습니다</div>';
-    return '<div class="assign"><div class="row between"><div><b>'+esc(u.name)+'</b> <span class="badge">'+u.role+'</span></div>'
+    return '<div class="assign"><div class="row between"><div>'+nameBadge(u)+' <span class="badge">'+u.role+'</span></div>'
       +'<div class="badges" style="margin:0">'+(assigned||'<span class="muted sm">미배정</span>')+'</div></div>'+picker+'</div>';
   }).join('');
   var sum=db.zones.map(function(z){
     var names=db.assignments.filter(function(a){ return a.meetingId===sel.id&&a.zoneId===z.id; })
-      .map(function(a){ return userName(a.userId); }).filter(Boolean);
+      .map(function(a){ return userById(a.userId); }).filter(Boolean);
     return {z:z,names:names};
   }).filter(function(r){ return r.names.length; });
   return '<article class="card"><div class="row between"><div class="ttl">'+esc(sel.place)+'</div>'
     +'<span class="pill">'+(sel.attendees||[]).length+'/'+(sel.capacity||0)+'</span></div>'
     +'<div class="meta">🕘 '+esc(sel.time)+' · 참석자에게 구역을 배정하세요</div>'
     +'<div style="margin-top:6px">'+(rows||'<div class="muted sm">아직 참석자가 없습니다</div>')+'</div></article>'
-    +'<article class="card"><div class="sechead" style="margin:0 0 6px">이 모임 배정 현황</div>'
+    +'<article class="card"><div class="sechead" style="margin:0 0 6px">이 봉사모임 배정 현황</div>'
     +(sum.length?sum.map(function(r){
-        return '<div class="srow"><b>'+esc(String(r.z.no))+'구역 '+esc(r.z.name)+'</b><span class="muted sm">'+r.names.map(esc).join(', ')+'</span></div>';
+        return '<div class="srow"><b>'+esc(String(r.z.no))+'구역 '+esc(r.z.name)+'</b>'
+          +'<span class="row gap" style="gap:4px;flex-wrap:wrap">'+r.names.map(function(u){ return nameBadge(u); }).join('')+'</span></div>';
       }).join(''):'<div class="muted sm">아직 배정된 구역이 없습니다</div>')
     +'</article>';
 }
@@ -1035,7 +1067,7 @@ function viewZone(){
   var zones=ids.map(zoneById).filter(Boolean);
   return '<div class="pad">'
     +'<div class="sechead">내 구역 <span class="muted sm">'+zones.length+'곳</span></div>'
-    +(zones.length?zones.map(function(z){ return zoneCard(z); }).join(''):emptyCard('배정된 구역이 없습니다','인도자가 모임 참석자에게 구역을 배정하면 여기에 나타납니다'))
+    +(zones.length?zones.map(function(z){ return zoneCard(z); }).join(''):emptyCard('배정된 구역이 없습니다','인도자가 봉사모임 참석자에게 구역을 배정하면 여기에 나타납니다'))
     +'</div>';
 }
 function zoneCard(z,opt){
@@ -1065,7 +1097,7 @@ function viewStand(){
   return '<div class="pad">'
     +dateCard(d,'standDate')
     +'<div class="sechead">'+fmtDate(d)+' 전시대 <span class="muted sm">'+list.length+'건</span></div>'
-    +(list.length?list.map(standCard).join(''):emptyCard('이 날짜에는 전시대가 없습니다','관리자 탭 → 모임·전시대에서 추가할 수 있습니다'))
+    +(list.length?list.map(standCard).join(''):emptyCard('이 날짜에는 전시대가 없습니다','관리자 탭 → 전시대에서 추가할 수 있습니다'))
     +'</div>';
 }
 function standCard(s){
@@ -1081,7 +1113,7 @@ function standCard(s){
     +'<div class="meta">🕘 '+esc(s.from)+'~'+esc(s.to)+' · '+fmtDate(s.date)+'</div></div>'
     +'<span class="pill'+(full?' full':'')+'">'+ps.length+'/'+(s.capacity||0)+(full?' 마감':'')+'</span></div>'
     +'<div class="badges">'+(ps.length?ps.map(function(id){
-        var n=userName(id); return '<span class="badge'+(n===me.name?' me':'')+'">'+esc(n)+'</span>';
+        return nameBadgeById(id, id===me.id?'me':'');
       }).join(''):'<span class="muted sm">아직 참여자가 없습니다</span>')+'</div>'
     +'<div class="row gap" style="margin-top:10px">'+btn+'</div>'
     +'</article>';
@@ -1291,7 +1323,8 @@ function viewAdmin(){
   var rows=[
     ['adminUsers','👥','회원 관리','회원 '+approvedUsers().length+'명'+(pn?' · 승인 대기 '+pn+'명':''),pn],
     ['adminZones','🗺','구역·세대 관리','구역 '+db.zones.length+'개 · 세대 '+totalHouseholds()+'곳',0],
-    ['adminMeets','📅','모임·전시대','모임 '+db.meetings.length+' · 전시대 '+db.stands.length,0],
+    ['adminMeets','📅','봉사모임','봉사모임 '+db.meetings.length+'건',0],
+    ['adminStands','🪧','전시대','전시대 '+db.stands.length+'건',0],
     ['adminFb','☁️','실시간 연동',fbStateLabel(),0],
     ['adminInfo','ℹ️','앱 정보','오늘의 봉사 심플 · v1',0]
   ];
@@ -1330,19 +1363,24 @@ function viewAdminUsers(){
 function pendingRow(u){
   var t=new Date(u.createdAt||Date.now());
   var when=t.getMonth()+1+'/'+t.getDate()+' '+pad2(t.getHours())+':'+pad2(t.getMinutes());
-  return '<div class="prow"><div class="row between"><div class="grow"><b>'+esc(u.name)+'</b>'
+  return '<div class="prow"><div class="row between"><div class="grow">'+nameBadge(u)
     +'<div class="muted sm">신청 '+when+'</div></div>'
     +'<div class="row gap"><button class="btn sm primary" data-act="approveUser" data-id="'+u.id+'">수락</button>'
     +'<button class="btn sm danger" data-act="rejectUser" data-id="'+u.id+'" data-confirm="1">거절</button></div></div></div>';
 }
 function userRow(u){
   var isMe=u.id===me.id;
-  return '<div class="urow"><div class="row between"><div class="grow"><b>'+esc(u.name)+'</b>'
+  var g=genderOf(u);
+  return '<div class="urow"><div class="row between"><div class="grow">'+nameBadge(u)
     +(isMe?' <span class="badge me">나</span>':'')
     +(u.pinDefault?' <span class="badge" style="background:var(--warn-soft);color:var(--warn)">PIN 0000</span>':'')+'</div>'
     +'<div class="roles">'+ROLES.map(function(r){
         return '<button class="rb '+(u.role===r?'on':'')+'" data-act="setRole" data-id="'+u.id+'" data-v="'+r+'">'+r+'</button>';
       }).join('')+'</div></div>'
+    +'<div class="row gap" style="margin-top:6px"><span class="muted sm">성별</span>'
+    +'<button class="gchip sm'+(g==='M'?' on':'')+'" data-act="setGender" data-id="'+u.id+'" data-v="M" aria-label="남자로 설정" title="남자">🙋‍♂️</button>'
+    +'<button class="gchip sm'+(g==='F'?' on':'')+'" data-act="setGender" data-id="'+u.id+'" data-v="F" aria-label="여자로 설정" title="여자">🙋‍♀️</button>'
+    +(g?'<span class="muted sm">'+genderLabel(g)+'</span>':'<span class="muted sm">미지정</span>')+'</div>'
     +'<div class="row between" style="margin-top:6px"><span class="muted sm">가입 '+new Date(u.createdAt||Date.now()).toLocaleDateString('ko-KR')+'</span>'
     +'<span class="row gap"><button class="btn sm ghost" data-act="pinReset" data-id="'+u.id+'">PIN 초기화</button>'
     +(isMe?'':'<button class="btn sm danger" data-act="delUser" data-id="'+u.id+'" data-confirm="1">삭제</button>')+'</span></div></div>';
@@ -1375,10 +1413,10 @@ function viewAdminZones(){
 }
 /* 모임·전시대 */
 function viewAdminMeets(){
-  return adminHead('📅 모임·전시대','모임 '+db.meetings.length+' · 전시대 '+db.stands.length,'meetsSummary')
+  return adminHead('📅 봉사모임','봉사모임 '+db.meetings.length+'건','meetsSummary')
     +'<div class="stack" style="margin-top:0">'
-    +'<button class="btn primary full" data-act="meetNew">📅 모임 일정 등록 <span style="font-weight:600;opacity:.9;font-size:12.5px">여러 날·반복</span></button>'
-    +'<div class="card"><div class="ttl" style="font-size:14px">모임 추가</div>'
+    +'<button class="btn primary full" data-act="meetNew">📅 봉사모임 일정 등록 <span style="font-weight:600;opacity:.9;font-size:12.5px">여러 날·반복</span></button>'
+    +'<div class="card"><div class="ttl" style="font-size:14px">봉사모임 추가</div>'
     +'<div class="row gap" style="margin-top:6px;align-items:flex-end">'
     +'<input class="inp" type="date" id="mDate" value="'+todayYmd()+'" style="flex:1;min-height:40px;font-size:14px">'
     +'<input class="inp" type="time" id="mTime" value="09:30" style="width:104px;min-height:40px;font-size:14px">'
@@ -1389,7 +1427,13 @@ function viewAdminMeets(){
         return '<div class="row between hh-row"><span class="sm">'+fmtDate(m.date)+' '+esc(m.time)+' · '+esc(m.place)
           +' <span class="muted">'+(m.attendees||[]).length+'/'+(m.capacity||0)+'</span></span>'
           +'<button class="btn sm danger" data-act="delMeeting" data-id="'+m.id+'" data-confirm="1">삭제</button></div>';
-      }).join('')||'<div class="muted sm">모임 없음</div>')+'</div></div>'
+      }).join('')||'<div class="muted sm">봉사모임 없음</div>')+'</div></div>'
+    +'</div></div>';
+}
+/* 전시대 — 봉사모임과 분리된 전용 설정 페이지 */
+function viewAdminStands(){
+  return adminHead('🪧 전시대','전시대 '+db.stands.length+'건','standsSummary')
+    +'<div class="stack" style="margin-top:0">'
     +'<div class="card"><div class="ttl" style="font-size:14px">전시대 슬롯 추가</div>'
     +'<div class="row gap" style="margin-top:6px">'
     +'<input class="inp" type="date" id="sDate" value="'+todayYmd()+'" style="flex:1;min-height:40px;font-size:14px">'
@@ -1428,7 +1472,7 @@ function viewAdminInfo(){
     +'<p class="hint" style="margin-top:6px">회중 봉사 일정·구역·전시대·봉사시간을 한 화면에서 관리하는 앱입니다. 만든 사람: 정현진 · v1</p>'
     +'<div class="badges"><span class="badge">회원 '+approvedUsers().length+'명</span>'
     +'<span class="badge">구역 '+db.zones.length+'개</span><span class="badge">세대 '+totalHouseholds()+'곳</span>'
-    +'<span class="badge">모임 '+db.meetings.length+'</span><span class="badge">전시대 '+db.stands.length+'</span>'
+    +'<span class="badge">봉사모임 '+db.meetings.length+'</span><span class="badge">전시대 '+db.stands.length+'</span>'
     +'<span class="badge">'+fbStateLabel()+'</span></div>'
     +'<p class="hint">'+esc(syncStatusText())+'</p></div></div>';
 }
@@ -1580,7 +1624,7 @@ function viewMeetNew(){
   }
   return '<div class="nmpage"><div class="pad">'
     +'<div class="row between"><button class="btn sm ghost" data-act="nmBack">← 뒤로</button>'
-    +'<span class="muted sm">관리자 · 모임 일정 등록</span></div>'
+    +'<span class="muted sm">관리자 · 봉사모임 일정 등록</span></div>'
     +'<article class="card">'
       +'<div class="row between"><button class="btn sm ghost" data-act="nmMonth" data-v="-1" aria-label="이전 달" style="min-width:42px">‹</button>'
       +'<div style="text-align:center"><div style="font-weight:800">'+monthLabel(ym)+'</div>'
@@ -1795,7 +1839,7 @@ function handleAct(act,el){
     case 'menu': ui.sheet={type:'menu'}; renderSheet(); break;
     case 'closeSheet': closeSheet(); break;
     case 'logout':
-      me=null; sessionClear(); ui.sheet=null; ui.tab='home'; render(); break;
+      me=null; sessionClear(); ui.sheet=null; ui.tab='home'; ui.gender=''; render(); break;
     case 'today':
       if(v==='leadDate'){ ui.leadDate=todayYmd(); ui.meetPick=null; }
       else if(v==='standDate'){ ui.standDate=todayYmd(); }
@@ -1807,6 +1851,25 @@ function handleAct(act,el){
       if(p) p.value=el.getAttribute('data-pin');
       var e2=document.getElementById('loginErr'); if(e2) e2.hidden=true;
       if(n) n.focus();
+      break;
+    }
+    /* 가입 성별 아이콘 — 입력한 이름·숫자를 지우지 않도록 화면을 다시 그리지 않고 칸만 바꾼다 */
+    case 'pickGender': {
+      if(v!=='M'&&v!=='F') break;
+      ui.gender=v;
+      var gcs=document.querySelectorAll('#loginForm .gchip');
+      Array.prototype.forEach.call(gcs,function(b){
+        b.classList.toggle('on', b.getAttribute('data-v')===v);
+      });
+      var ge=document.getElementById('loginErr'); if(ge) ge.hidden=true;
+      break;
+    }
+    /* 회원 관리에서 성별 변경 */
+    case 'setGender': {
+      var gu=userById(id); if(!gu) break;
+      if(v!=='M'&&v!=='F') break;
+      gu.gender=v; commit(['users']);
+      toast(gu.name+' 님 성별을 '+genderLabel(v)+'로 저장했습니다');
       break;
     }
     case 'attend': {
@@ -2045,12 +2108,12 @@ function handleAct(act,el){
       var md=val('mDate'), mt=val('mTime'), mp=String(val('mPlace')||'').trim(), mc=num('mCap');
       if(!md||!mt||!mp){ toast('날짜·시간·장소를 입력해 주세요'); break; }
       db.meetings.push({id:genId(),date:md,time:mt,place:mp,capacity:mc||8,attendees:[]});
-      commit(['meetings']); toast('모임을 추가했습니다'); break;
+      commit(['meetings']); toast('봉사모임을 추가했습니다'); break;
     }
     case 'delMeeting': {
       db.meetings=db.meetings.filter(function(m){ return m.id!==id; });
       db.assignments=db.assignments.filter(function(a){ return a.meetingId!==id; });
-      commit(['meetings','assignments']); toast('모임을 삭제했습니다'); break;
+      commit(['meetings','assignments']); toast('봉사모임을 삭제했습니다'); break;
     }
     case 'addStand': {
       var sd=val('sDate'), sf=val('sFrom'), st2=val('sTo'), sp=String(val('sPlace')||'').trim(), scap=num('sCap');
@@ -2138,7 +2201,7 @@ document.addEventListener('submit',function(e){
   var f=e.target;
   if(f.id==='loginForm'){
     e.preventDefault();
-    doLogin(f.querySelector('#inName').value,f.querySelector('#inPin').value);
+    doLogin(f.querySelector('#inName').value,f.querySelector('#inPin').value,ui.gender);
     return;
   }
 });
