@@ -1577,6 +1577,7 @@ function viewAdminMap(){
        +'<button class="btn sm primary" data-act="mapSavePath">저장</button>'
        +'<button class="btn sm ghost" data-act="mapCancelDraw">취소</button>'
       :'<button class="btn sm primary" data-act="mapDrawStart">✏️ 경계 그리기</button>'
+       +(selZone&&!ui.mapDraw&&zoneHasPath(selZone)?'<button class="btn sm danger" data-act="mapClearPath" data-z="'+selZone.id+'" data-confirm="1">🗑️ 경계 지우기</button>':'')
        +'<button class="btn sm ghost" data-act="mapGeocode">📍 세대 좌표 찾기</button>')
     +'</div>'
     +'<p class="hint" id="mapGeoHint">세대 좌표 '+st.got+'/'+st.total+'곳'+(st.miss?' · 좌표 없는 세대 '+st.miss+'곳':'')+'</p>'
@@ -2695,6 +2696,16 @@ function handleAct(act,el){
     }
     case 'mapCancelDraw':
       ui.mapDraw=null; render(); toast('그리기를 취소했습니다'); break;
+    case 'mapClearPath': {
+      var zC=zoneById(zid||ui.mapZone||'all');
+      if(!zC){ toast('경계를 지울 구역을 먼저 골라 주세요'); break; }
+      if(!zoneHasPath(zC)){ toast('지울 경계가 없습니다'); break; }
+      zC.path=[];
+      ui.mapDraw=null; ui.mapFocus=zC.id; ui.mapZone=zC.id;
+      commit(['zones']);
+      toast(zC.no+'구역 '+zC.name+' 경계를 지웠습니다');
+      break;
+    }
     case 'mapGeocode':
       mapGeocode((ui.mapZone&&ui.mapZone!=='all')?ui.mapZone:'all'); break;
     case 'hhInfo':
