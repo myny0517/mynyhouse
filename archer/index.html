@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v2.3.8 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v2.3.9 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -436,7 +436,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v2.3.8</span>
+        <span class="ver-badge" id="uiVer">v2.3.9</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -668,16 +668,35 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v2.3.8';
+  const VER_TEXT = 'v2.3.9';
   // 영구 파밍 3종 한도 (pt)
   const PERM_EXP_MAX = 2000;      // 경험치 +0.1%/pt → 최대 +200%
   const PERM_MOBCAP_MAX = 300;    // 20pt당 +1마리 → 최대 +15마리
   const PERM_REGEN_MAX = 400;     // 리젠 +0.5%/pt → 최대 +200%
-  // v2.2 영구 전투 4종 한도 (pt)
+  // v2.2 영구 전투 4종 한도 (pt) — v2.3.9: '추가 화살'을 '포이즌 명중률'로 교체
   const PERM_CD_MAX = 400;        // 스킬 쿨타임 -0.1%/pt → 최대 -40%
-  const PERM_ARROW_MAX = 1000;    // 추가 화살 확률 +0.1%/pt → 최대 +100%
   const PERM_CRITDMG_MAX = 2000;  // 치명타 피해 +0.1%/pt → 최대 +200%
   const PERM_BOSSDMG_MAX = 1500;  // 보스·던전 추가 피해 +0.1%/pt → 최대 +150%
+  const PERM_POISON_MAX = 400;    // 포이즌 명중률 +0.1%/pt → 최대 +40%
+  // v2.3.9 골드 영구 강화 — 50억 G마다 최종 피해 +0.1% · 구매 횟수 무제한 · 환생해도 유지
+  const GOLD_DMG_COST = 5000000000;
+  const GOLD_DMG_RATE = 0.1;      // 1회당 최종 피해 +0.1%
+  // v2.3.9 포이즌 화살 (사냥 본능 20환 해금)
+  const POISON = {
+    hitBase: 40,        // 본체 기본 명중률(%) + 영구 포이즌 명중률(최대 +40) = 최대 80%
+    procPerLv: 2,       // 사냥 본능 Lv당 발동 확률 +2% (만렙 Lv.10 = 20%)
+    bodyDirect: 0.60,   // 본체 직격 = 공격력의 60%
+    bodyDot: 0.20,      // 본체 독 초당 20%/중첩 (3중첩까지 유지·갱신)
+    fragDirect: 0.20,   // 파편 직격 = 공격력의 20%
+    fragDot: 0.10,      // 파편 독 초당 10%/중첩
+    fragBase: 3,        // 기본 3방향
+    fragMax: 8,         // 30·35·40·45·50환마다 +1방향 → 최대 8방향
+    bodyDur: 4000,      // 본체 독 지속(ms) · 맞을 때마다 갱신
+    fragDur: 4000,
+    fragFade: 3000,     // 파편 독은 3중첩 후 3초 뒤 꺼지고 1중첩부터 다시 시작
+    tickMs: 1000,
+    milestones: [30, 35, 40, 45, 50],
+  };
   // v2.2 레이드 입장권(사냥터 몹·보스 0.05% 드랍)
   const RAID_TICKET_CHANCE = 0.0005;
   // v2.2 상점 가격
@@ -730,7 +749,7 @@
     { id: 'storm',  name: '폭풍 화살',    max: 5,  req: 3, desc: '전체 광역 폭풍 (쿨 12초, 피해 +35%/Lv)' },
     { id: 'awaken', name: '신궁의 각성',  max: 5,  req: 4, desc: '공격력 +4%, 치명타 피해 +6%/Lv' },
     // v2.2 환생 전용 3종 (각 Lv.10 · 총 30 SP → 만렙 Lv.100 기준 총 100 SP 딱 소진)
-    { id: 'instinct', name: '사냥 본능',   max: 10, req: 0, rebReq: 20,  rebirth: true, desc: '추가 화살 확률 +2%, 이동속도 +2%/Lv' },
+    { id: 'instinct', name: '사냥 본능',   max: 10, req: 0, rebReq: 20,  rebirth: true, desc: '포이즌 화살 발동 +2%, 이동속도 +2%/Lv (3번째 화살 · 최대 20%)' },
     { id: 'insight',  name: '약점 간파',   max: 10, req: 0, rebReq: 50,  rebirth: true, desc: '치명타 피해 +10%, 보스·던전 피해 +3%/Lv' },
     { id: 'divine',   name: '신궁의 영역', max: 10, req: 0, rebReq: 100, rebirth: true, desc: '최종 피해 +3%, 스킬 쿨타임 -1.5%/Lv' },
   ];
@@ -1182,7 +1201,9 @@
       lv: 1, exp: 0, gold: 120, stones: 2, protects: 0, summons: 0, potions: 5,
       sp: 1, statPts: 0, permPts: 0, permTotal: 0, rebirth: 0, gfxMode: 'cartoon',
       alloc: { str: 0, agi: 0, crt: 0, vit: 0 },
-      permAlloc: { exp: 0, mobCap: 0, regen: 0, cd: 0, arrow: 0, critDmg: 0, bossDmg: 0 },
+      permAlloc: { exp: 0, mobCap: 0, regen: 0, cd: 0, critDmg: 0, bossDmg: 0, poisonHit: 0 },
+      goldDmgUp: 0,   // v2.3.9: 골드 영구 강화 구매 횟수 (50억 G당 최종 피해 +0.1%)
+      migrated_v239_arrow_refund: true,   // v2.3.9: 신규 세이브는 '추가 화살' 환불이 이미 반영됨
       expTickets: 0, raidTickets: 0,
       finalResetVer: FINAL_RESET_VER, stoneResetVer: STONE_RESET_VER,
       migrated_v221_supreme_gem_wipe: true,   // v2.2.1: 기존 세이브의 최상급 보석 1회 초기화 플래그 (신규 세이브는 처음부터 true)
@@ -1251,15 +1272,20 @@
     const oldPerm = (p && p.permAlloc && typeof p.permAlloc === 'object') ? p.permAlloc : {};
     let permRefund = 0;
     ['str', 'agi', 'crt', 'vit'].forEach(k => { permRefund += Math.max(0, Math.floor(+oldPerm[k] || 0)); });
+    // v2.3.9: 영구 스탯 '추가 화살' 삭제 → 투자 포인트를 1회만 환불한다 (플래그로 중복 환불 방지)
+    const srcArrowRefund = !!(p && typeof p === 'object' && p.migrated_v239_arrow_refund);
+    if (!srcArrowRefund) permRefund += Math.max(0, Math.floor(+oldPerm.arrow || 0));
+    s.migrated_v239_arrow_refund = true;
     s.permAlloc = {
       exp: clamp(Math.floor(+oldPerm.exp || 0), 0, PERM_EXP_MAX),
       mobCap: clamp(Math.floor(+oldPerm.mobCap || 0), 0, PERM_MOBCAP_MAX),
       regen: clamp(Math.floor(+oldPerm.regen || 0), 0, PERM_REGEN_MAX),
       cd: clamp(Math.floor(+oldPerm.cd || 0), 0, PERM_CD_MAX),
-      arrow: clamp(Math.floor(+oldPerm.arrow || 0), 0, PERM_ARROW_MAX),
       critDmg: clamp(Math.floor(+oldPerm.critDmg || 0), 0, PERM_CRITDMG_MAX),
       bossDmg: clamp(Math.floor(+oldPerm.bossDmg || 0), 0, PERM_BOSSDMG_MAX),
+      poisonHit: clamp(Math.floor(+oldPerm.poisonHit || 0), 0, PERM_POISON_MAX),
     };
+    s.goldDmgUp = Math.max(0, Math.floor(+s.goldDmgUp || 0));
     if (permRefund > 0) s.permPts = Math.max(0, Math.floor(+s.permPts || 0)) + permRefund;
     // v2.2 환생 전용 스킬 3종이 없는 구세이브도 새 스킬 키를 0으로 채운다
     s.skills = Object.assign(emptySkills(), p.skills || {});
@@ -1432,17 +1458,36 @@
   function huntRegenFrames() { return Math.max(15, Math.round(45 / (1 + permRegenPct() / 100))); }
   // v2.2 영구 전투 4종 (환생 포인트 소모 · 각 1pt = 0.1%)
   function permCdPct() { return Math.min(40, Math.round((S.permAlloc.cd || 0) * 0.1 * 10) / 10); }          // 스킬 쿨타임 -
-  function permArrowPct() { return Math.min(100, Math.round((S.permAlloc.arrow || 0) * 0.1 * 10) / 10); }    // 추가 화살 확률 +
   function permCritDmgPct() { return Math.min(200, Math.round((S.permAlloc.critDmg || 0) * 0.1 * 10) / 10); } // 치명타 피해 +
   function permBossPct() { return Math.min(150, Math.round((S.permAlloc.bossDmg || 0) * 0.1 * 10) / 10); }    // 보스·던전 피해 +
+  function permPoisonHitPct() { return Math.min(40, Math.round((S.permAlloc.poisonHit || 0) * 0.1 * 10) / 10); } // v2.3.9 포이즌 명중률 +
+  // v2.3.9: 골드 영구 강화 (구매 1회 = 50억 G = 최종 피해 +0.1%)
+  function goldDmgUpPct() { return Math.round((S.goldDmgUp || 0) * GOLD_DMG_RATE * 10) / 10; }
+  function goldDmgUpMult() { return 1 + goldDmgUpPct() / 100; }
+  // v2.3.9: 포이즌 화살 발동 확률(%) = 사냥 본능 Lv × 2 (만렙 20%)
+  function poisonProcPct() { return Math.min(20, Math.round((S.skills.instinct || 0) * POISON.procPerLv)); }
+  // v2.3.9: 포이즌 명중률(%) = 기본 40 + 영구 포이즌 명중률 (최대 80)
+  function poisonHitPct() { return Math.min(80, POISON.hitBase + permPoisonHitPct()); }
+  // v2.3.9: 파편 방향 수 — 기본 3 + 30·35·40·45·50환마다 +1 (최대 8)
+  function poisonFragmentCount() {
+    let n = POISON.fragBase;
+    POISON.milestones.forEach(m => { if (S.rebirth >= m) n++; });
+    return Math.min(POISON.fragMax, n);
+  }
+  // v2.3.9: 환생 스킬 해금 상한 — 해금 환생부터 1환생당 +1Lv (최대 Lv.10)
+  function skillLvCap(sk) {
+    if (!sk) return 0;
+    if (!sk.rebirth) return sk.max;
+    return clamp(1 + (S.rebirth - (sk.rebReq || 0)), 0, sk.max);
+  }
   function permCapOf(k) {
     if (k === 'exp') return PERM_EXP_MAX;
     if (k === 'mobCap') return PERM_MOBCAP_MAX;
     if (k === 'regen') return PERM_REGEN_MAX;
     if (k === 'cd') return PERM_CD_MAX;
-    if (k === 'arrow') return PERM_ARROW_MAX;
     if (k === 'critDmg') return PERM_CRITDMG_MAX;
     if (k === 'bossDmg') return PERM_BOSSDMG_MAX;
+    if (k === 'poisonHit') return PERM_POISON_MAX;
     return PERM_REGEN_MAX;
   }
 
@@ -1530,8 +1575,9 @@
     maxHp = Math.round(maxHp * (1 + vitPct / 100 + gemHpPct / 100));
     // 영구 스킬 쿨타임 감소(최대 -40%) + 신궁의 영역(-1.5%/Lv)
     cdMult = Math.max(0.10, cdMult * (1 - permCdPct() / 100) * (1 - (S.skills.divine || 0) * 0.015));
-    const finalDmg = 1 + (S.skills.divine || 0) * 0.03;
-    const arrowPct = Math.min(100, S.skills.double * 11 + (S.skills.instinct || 0) * 2 + permArrowPct());
+    const finalDmg = (1 + (S.skills.divine || 0) * 0.03) * goldDmgUpMult();   // 🌌 신궁의 영역 × 💰 골드 영구 강화
+    // v2.3.9: 더블 애로우 확률만 반영 (포이즌은 별도 판정 · 영구 추가화살 제거)
+    const arrowPct = Math.min(100, S.skills.double * 11);
 
     let goldMult = 1;
     if (setCnt.greed >= 5) { goldMult += 0.65; dropBonus = 0.04; }
@@ -1550,6 +1596,8 @@
       setCnt: setCnt, goldMult: goldMult, job: job, petLv: petLv, petDef: petDef,
       expMult: expMult, dropBonus: dropBonus, bossDmg: bossDmg, cdMult: cdMult, lifesteal: lifesteal, hpRegen: hpRegen,
       permExpPct: permExp, arrowPct: arrowPct, finalDmg: finalDmg,
+      goldDmg: goldDmgUpMult(), goldDmgPct: goldDmgUpPct(),
+      poisonProc: poisonProcPct(), poisonHit: poisonHitPct(), poisonFrag: poisonFragmentCount(),
     };
   }
 
@@ -6281,9 +6329,33 @@
     if (player.cdAtk > 0 || !monsters.length) return;
     const st = calcStats();
     player.cdAtk = Math.max(7, Math.round(28 / st.aspd));
-    // 추가 화살 확률 = 더블 애로우 + 사냥 본능 + 영구 추가 화살 (최대 100%)
-    const dbl = (Math.random() * 100 < st.arrowPct) ? 2 : 1;
-    shootNearest(dbl, 1, 0.12, '#fde047');
+    // v2.3.9: 기본 1발 + 더블 애로우(최대 8Lv=88%) + 포이즌 화살(사냥 본능 Lv×2%) → 최대 3발
+    const normal = (Math.random() * 100 < st.arrowPct) ? 2 : 1;
+    const poison = st.poisonProc > 0 && Math.random() * 100 < st.poisonProc;
+    shootVolley(normal, poison);
+  }
+
+  // 기본·더블 화살과 포이즌 화살(3번째)을 한 번에 부채꼴로 발사한다 (포이즌은 관통 없음)
+  function shootVolley(normal, poison) {
+    if (!monsters.length) return false;
+    const st = calcStats();
+    let best = monsters[0], bestD = 1e9;
+    for (const m of monsters) {
+      const d = Math.hypot(m.x - player.x, m.y - player.y);
+      if (d < bestD) { bestD = d; best = m; }
+    }
+    const baseAng = Math.atan2(best.y - player.y, best.x - player.x);
+    const total = normal + (poison ? 1 : 0);
+    for (let i = 0; i < total; i++) {
+      const ang = baseAng + (i - (total - 1) / 2) * 0.12;
+      const isP = poison && i === total - 1;
+      arrows.push({
+        x: player.x, y: player.y, vx: Math.cos(ang) * 7.8, vy: Math.sin(ang) * 7.8,
+        dmg: st.atk * (isP ? POISON.bodyDirect : 1), pierce: 0, hit: new Set(),
+        color: isP ? '#4ade80' : '#fde047', poison: isP,
+      });
+    }
+    return true;
   }
 
   function doMulti() {
@@ -6561,6 +6633,85 @@
     }
   }
 
+  /* ================= ☠️ 포이즌 화살 · 독 파편 (v2.3.9) ================= */
+  // 본체 명중 판정: 기본 40% + 영구 포이즌 명중(최대 +40) = 최대 80%, 빗나가면 MISS
+  function poisonArrowHit(m, a) {
+    const st = calcStats();
+    if (Math.random() * 100 >= poisonHitPct()) {
+      fx.push({ x: m.x, y: m.y - 22, text: 'MISS', color: '#94a3b8', life: 24, big: true });
+      return false;
+    }
+    hitMonster(m, a.dmg);                 // 본체 직격 60%
+    if (!m.dead) applyBodyPoison(m);      // 본체 독 3중첩 유지·갱신
+    spawnPoisonFragments(m, Math.atan2(a.vy, a.vx));
+    return true;
+  }
+
+  // 본체가 맞으면 파편이 3~8방향으로 퍼진다 (파편은 100% 적중 · 원래 몹은 건너뜀)
+  function spawnPoisonFragments(m, baseAng) {
+    const st = calcStats();
+    const n = poisonFragmentCount();
+    for (let i = 0; i < n; i++) {
+      const ang = baseAng + (i * Math.PI * 2) / n;
+      arrows.push({
+        x: m.x, y: m.y, vx: Math.cos(ang) * 5.4, vy: Math.sin(ang) * 5.4,
+        dmg: st.atk * POISON.fragDirect, pierce: 0, hit: new Set([m]),
+        color: '#86efac', frag: true, life: 30,
+      });
+    }
+    fx.push({ x: m.x, y: m.y, r: 26 + n * 3, color: '#4ade80', life: 16 });
+  }
+
+  function applyBodyPoison(m) {
+    const now = Date.now();
+    let p = m.poisonBody;
+    if (!p || now >= (p.until || 0)) p = m.poisonBody = { stacks: 0, until: 0, tickAt: now + POISON.tickMs };
+    p.stacks = Math.min(3, (p.stacks || 0) + 1);
+    p.until = now + POISON.bodyDur;
+  }
+
+  function applyFragPoison(m) {
+    const now = Date.now();
+    let p = m.poisonFrag;
+    // 3중첩 절정 유지 중에는 더 쌓지 않는다 (3초 뒤 꺼지면 1중첩부터 재시작)
+    if (p && p.fadeUntil && now < p.fadeUntil) return;
+    if (!p || now >= (p.until || 0)) p = m.poisonFrag = { stacks: 0, until: 0, tickAt: now + POISON.tickMs, fadeUntil: 0 };
+    p.stacks = Math.min(3, (p.stacks || 0) + 1);
+    if (p.stacks >= 3) {
+      p.fadeUntil = now + POISON.fragFade;
+      p.until = p.fadeUntil;
+    } else {
+      p.until = now + POISON.fragDur;
+    }
+  }
+
+  // 독 대미지는 치명타·피해 배율 없이 그대로 들어가고 초록색으로 표시된다
+  function poisonDamage(m, dmg) {
+    if (!m || m.dead) return;
+    m.hp -= dmg;
+    m.flash = 4;
+    fx.push({ x: m.x + (Math.random() * 12 - 6), y: m.y - 16, text: '🌿' + fmt(dmg), color: '#4ade80', life: 20 });
+    if (m.hp <= 0 && !m.dead) { m.dead = true; onKill(m); }
+  }
+
+  function tickMonsterPoison(m) {
+    if (!m || m.dead || (!m.poisonBody && !m.poisonFrag)) return;
+    const now = Date.now();
+    let st = null;
+    const tickOne = (key, rate) => {
+      const p = m[key];
+      if (!p) return;
+      if (now >= p.until) { delete m[key]; return; }
+      if (now >= p.tickAt) {
+        p.tickAt = now + POISON.tickMs;
+        if (!st) st = calcStats();
+        poisonDamage(m, Math.max(1, Math.round(st.atk * rate * p.stacks)));
+      }
+    };
+    tickOne('poisonBody', POISON.bodyDot);
+    tickOne('poisonFrag', POISON.fragDot);
+  }
+
   /* ================= 게임 루프 ================= */
   function tickGame() {
     if (raid.on) { tickRaid(); return; }
@@ -6632,23 +6783,35 @@
       }
     }
 
-    // 화살
+    // 화살 (v2.3.9: 포이즌 본체 판정 · 독 파편 포함)
     for (let i = arrows.length - 1; i >= 0; i--) {
       const a = arrows[i];
       if (!a) continue;
       a.x += a.vx; a.y += a.vy;
+      if (a.frag && --a.life <= 0) { arrows.splice(i, 1); continue; }
       let removed = false;
       for (const m of monsters) {
         if (m.dead || a.hit.has(m)) continue;
         if (Math.hypot(m.x - a.x, m.y - a.y) < m.r + 7) {
           a.hit.add(m);
+          if (a.poison) {                   // 포이즌 본체 — 명중 판정 후 파편 발생
+            poisonArrowHit(m, a);
+            arrows.splice(i, 1); removed = true; break;
+          }
           hitMonster(m, a.dmg);
+          if (a.frag) {                     // 독 파편 — 100% 적중
+            if (!m.dead) applyFragPoison(m);
+            arrows.splice(i, 1); removed = true; break;
+          }
           if (a.pierce > 0) a.pierce--;
           else { arrows.splice(i, 1); removed = true; break; }
         }
       }
       if (!removed && (a.x < -10 || a.x > W + 10 || a.y < -10 || a.y > H + 10)) arrows.splice(i, 1);
     }
+
+    // ☠️ 독 대미지 (본체 초당 20%/중첩 · 파편 초당 10%/중첩)
+    for (const m of monsters) tickMonsterPoison(m);
 
     // 몬스터
     for (let i = monsters.length - 1; i >= 0; i--) {
@@ -7054,6 +7217,15 @@
     S.alloc = { str: 0, agi: 0, crt: 0, vit: 0 };
     save(); renderHUD(); openStat();
   };
+  // v2.3.9: 골드 영구 강화 구매 — 50억 G = 최종 피해 +0.1% (무제한 · 환생 유지)
+  G.buyGoldDmg = () => {
+    if (raidBlock()) return;
+    if ((S.gold || 0) < GOLD_DMG_COST) return toast('골드가 부족해요. (50억 G 필요)');
+    S.gold -= GOLD_DMG_COST;
+    S.goldDmgUp = Math.max(0, Math.floor(S.goldDmgUp || 0)) + 1;
+    save(); renderHUD(); openStat(true);
+    toast('💰 골드 영구 강화 ' + S.goldDmgUp + '회 · 최종 피해 +' + goldDmgUpPct() + '%');
+  };
 
   /* --- 저장 관리 (내보내기 / 불러오기) --- */
   const SAVE_TAG = 'archer-rpg-v2';
@@ -7228,7 +7400,7 @@
     let h = mHead('📊 스탯 분배');
     h += '<div class="card"><div class="row"><strong>' + st.job.icon + ' ' + st.job.name + '</strong><span class="sub">환생 ' + S.rebirth + '회</span></div>';
     h += '<div class="sub">공격 ' + fmt(st.atk) + ' · 방어 ' + fmt(st.def) + ' · HP ' + fmt(st.maxHp) + ' · 치명 ' + st.crit.toFixed(1) + '% · 치피 ' + Math.round(st.critDmg * 100) + '% · 공속 ' + st.aspd.toFixed(2) + ' · 회피 ' + st.dodge.toFixed(1) + '%</div>' +
-      '<div class="sub">추가 화살 ' + st.arrowPct.toFixed(1) + '% · 보스·던전 +' + Math.round((st.bossDmg - 1) * 100) + '% · 최종 피해 +' + Math.round((st.finalDmg - 1) * 100) + '% · 스킬 쿨감 ' + Math.round((1 - st.cdMult) * 100) + '%</div></div>';
+      '<div class="sub">더블 애로우 ' + st.arrowPct.toFixed(1) + '% · 포이즌 화살 ' + st.poisonProc + '% · 포이즌 명중 ' + st.poisonHit + '% · 보스·던전 +' + Math.round((st.bossDmg - 1) * 100) + '% · 최종 피해 +' + Math.round((st.finalDmg - 1) * 100) + '% · 스킬 쿨감 ' + Math.round((1 - st.cdMult) * 100) + '%</div></div>';
     h += '<div class="card" style="background:#1e3a8a33;border-color:#3b82f6"><div class="row"><strong>📊 일반 스탯</strong><span class="r4">남은 ' + S.statPts + ' pt</span></div><div class="tiny">레벨업마다 +5pt · 환생 시 초기화</div></div>';
     h += row('str', '⚔️ 공격력', '1pt = 공격력 +0.2% (장비 포함 전체)');
     h += row('agi', '💨 민첩', '1pt = 공속 +0.32%, 회피 +0.14%');
@@ -7239,9 +7411,15 @@
     h += permRow('mobCap', '👥 사냥터 유지수', '20pt = 최대 유지 +1마리 · 기본 5마리 → 최대 20마리', S.permAlloc.mobCap || 0, PERM_MOBCAP_MAX, '최대 ' + huntMobCap() + '마리 (+' + permMobBonus() + ')');
     h += permRow('regen', '💨 리젠 속도', '1pt = 리젠 +0.5% · 최대 +200%', S.permAlloc.regen || 0, PERM_REGEN_MAX, '리젠 +' + permRegenPct() + '% (' + huntRegenFrames() + '프레임)');
     h += permRow('cd', '⏱️ 스킬 쿨타임', '1pt = 스킬 쿨타임 -0.1% · 최대 -40%', S.permAlloc.cd || 0, PERM_CD_MAX, '쿨타임 -' + permCdPct() + '%');
-    h += permRow('arrow', '🏹 추가 화살', '1pt = 추가 화살 확률 +0.1% · 최대 +100%', S.permAlloc.arrow || 0, PERM_ARROW_MAX, '추가 화살 +' + permArrowPct() + '%');
     h += permRow('critDmg', '💥 치명타 피해', '1pt = 치명타 피해 +0.1% · 최대 +200%', S.permAlloc.critDmg || 0, PERM_CRITDMG_MAX, '치피 +' + permCritDmgPct() + '%');
     h += permRow('bossDmg', '👹 보스·던전 피해', '1pt = 보스·던전 추가 피해 +0.1% · 최대 +150%', S.permAlloc.bossDmg || 0, PERM_BOSSDMG_MAX, '보스·던전 +' + permBossPct() + '%');
+    h += permRow('poisonHit', '☠️ 포이즌 명중률', '1pt = 포이즌 화살 명중 +0.1% · 최대 +40% (기본 40 → 최대 80%)', S.permAlloc.poisonHit || 0, PERM_POISON_MAX, '포이즌 명중 ' + poisonHitPct() + '%');
+    // v2.3.9: 골드 영구 강화 — 50억 G당 최종 피해 +0.1% (구매 횟수 무제한 · 환생해도 유지)
+    const goldOwned = Math.floor((S.gold || 0) / GOLD_DMG_COST);
+    h += '<div class="card" style="background:#42200633;border-color:#f59e0b"><div class="row"><strong>💰 골드 영구 강화</strong><span class="r4">최종 피해 +' + goldDmgUpPct() + '%</span></div>' +
+      '<div class="sub">50억 G마다 <b>최종 피해 +0.1%</b> · 구매 횟수 <b>무제한</b> · 환생해도 유지</div>' +
+      '<div class="tiny">보유 🪙 <b>' + fmt(S.gold || 0) + '</b> G · 보유 강화 <b>' + fmt(S.goldDmgUp || 0) + '회</b> · 다음 구매 ' + fmt(GOLD_DMG_COST) + ' G (지금 ' + goldOwned + '회 가능)</div>' +
+      '<div class="stat-btns"><button class="btn amber" onclick="G.buyGoldDmg()"' + ((S.gold || 0) < GOLD_DMG_COST ? ' disabled' : '') + '>🪙 ' + fmt(GOLD_DMG_COST) + ' G → 최종 피해 +0.1%</button></div></div>';
     const cost = 500 + S.lv * 50;
     h += '<div class="card"><div class="row"><div><strong>🔄 일반 스탯 초기화</strong><div class="sub">투자한 일반 스탯을 모두 포인트로 돌려받아요</div></div><button class="btn red" onclick="G.resetStat()"' + (S.gold < cost ? ' disabled' : '') + '>' + fmt(cost) + 'G</button></div></div>';
     // v2.3.1: 스탯을 올려 다시 그릴 때 모달 스크롤이 맨 위로 튀지 않게 위치를 유지한다
@@ -7725,27 +7903,44 @@
     const spent = SKILLS_DEF.reduce((a, sk) => a + (S.skills[sk.id] || 0), 0);
     let h = mHead('📚 궁수 스킬트리 (SP ' + S.sp + ')');
     h += '<div class="card"><div class="row"><strong>스킬 마스터</strong><span class="r4">' + spent + ' / 100 SP</span></div>' +
-      '<div class="tiny">레벨업마다 +1 SP (Lv.100까지 총 100) · 기본 9종 70 SP + 환생 전용 3종 30 SP = 100 SP 딱 맞춤</div></div>';
+      '<div class="tiny">레벨업마다 +1 SP (Lv.100까지 총 100) · 기본 9종 70 SP + 환생 전용 3종 30 SP = 100 SP 딱 맞춤<br>🌟 환생 전용은 해금 환생부터 <b>1환생당 +1Lv</b>씩 올릴 수 있어요 (사냥 본능 20환 · 약점 간파 50환 · 신궁의 영역 100환)</div></div>';
     SKILLS_DEF.forEach(sk => {
       const lv = S.skills[sk.id] || 0;
       const rebLock = (sk.rebReq || 0) > S.rebirth;
       const locked = S.promo < sk.req || rebLock;
+      const cap = skillLvCap(sk);
+      const capped = lv >= cap;
       let lockTxt = '';
       if (S.promo < sk.req) lockTxt = '🔒 승급 ' + (sk.req + 1) + '단계(' + JOBS[sk.req].name + ') 해금';
       if (rebLock) lockTxt = '🔒 🔄 ' + sk.rebReq + '환생 해금 (현재 ' + S.rebirth + '환생)';
-      h += '<div class="card' + (locked ? ' dim' : '') + '"><div class="row"><div><strong>' + (sk.rebirth ? '🌟 ' : '') + sk.name + ' (Lv.' + lv + '/' + sk.max + ')</strong>' + (sk.rebirth ? ' <span class="tiny" style="color:#c084fc">환생 전용</span>' : '');
+      h += '<div class="card' + (locked ? ' dim' : '') + '"><div class="row"><div><strong>' + (sk.rebirth ? '🌟 ' : '') + sk.name + ' (Lv.' + lv + '/' + cap + ')</strong>' + (sk.rebirth ? ' <span class="tiny" style="color:#c084fc">환생 전용</span>' : '');
       h += '<div class="sub">' + sk.desc + '</div>';
+      if (sk.rebirth && !rebLock) h += '<div class="tiny" style="color:#c084fc">🔓 ' + sk.rebReq + '환생부터 1환생당 +1Lv · 지금 해금 상한 Lv.' + cap + ' (' + S.rebirth + '환생)</div>';
       if (locked) h += '<div class="sub" style="color:#f87171">' + lockTxt + '</div>';
-      h += '</div><button class="btn" onclick="G.upSkill(\'' + sk.id + '\')"' + (locked || S.sp <= 0 || lv >= sk.max ? ' disabled' : '') + '>' + (lv >= sk.max ? 'MAX' : '배우기') + '</button></div></div>';
+      h += '</div><div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto">' +
+        '<button class="btn" style="padding:8px 10px;font-size:11px" onclick="G.upSkill(\'' + sk.id + '\')"' + (locked || S.sp <= 0 || capped ? ' disabled' : '') + '>' + ((capped && !locked) ? 'MAX' : '배우기') + '</button>' +
+        '<button class="btn purple" style="padding:8px 10px;font-size:11px" onclick="G.upSkillMax(\'' + sk.id + '\')"' + (locked || S.sp <= 0 || capped ? ' disabled' : '') + '>MAX</button>' +
+        '</div></div></div>';
     });
     openModal(h, !!keepScroll);   // v2.3.3: 스킬을 배울 때만 창 스크롤 위치를 그대로 유지
   }
   G.openSkill = openSkill;
   G.upSkill = (id) => {
     const def = SKILLS_DEF.find(s => s.id === id);
-    if (!def || S.sp <= 0 || (S.skills[id] || 0) >= def.max || S.promo < def.req || (def.rebReq || 0) > S.rebirth) return;
+    if (!def || S.sp <= 0 || (S.skills[id] || 0) >= skillLvCap(def) || S.promo < def.req || (def.rebReq || 0) > S.rebirth) return;
     S.sp--; S.skills[id] = (S.skills[id] || 0) + 1;
     save(); renderHUD(); openSkill(true);
+  };
+  // v2.3.9: MAX 버튼 — 남은 SP와 해금 상한까지 한 번에 올린다
+  G.upSkillMax = (id) => {
+    const def = SKILLS_DEF.find(s => s.id === id);
+    if (!def || S.promo < def.req || (def.rebReq || 0) > S.rebirth) return;
+    const lv = S.skills[id] || 0;
+    const n = Math.min(S.sp, Math.max(0, skillLvCap(def) - lv));
+    if (n <= 0) return toast(S.sp <= 0 ? 'SP가 없어요.' : '해금 상한(Lv.' + skillLvCap(def) + ')까지 찼어요.');
+    S.skills[id] = lv + n; S.sp -= n;
+    save(); renderHUD(); openSkill(true);
+    toast('🌟 ' + def.name + ' Lv.' + S.skills[id] + ' (SP -' + n + ')');
   };
 
   /* --- 가방 --- */
@@ -8073,7 +8268,13 @@
     h += '🔄 <strong>초기화</strong>: 레벨(Lv.1), 경험치, 스킬 포인트·스킬, 일반 스탯, 승급 단계, <strong>끝판왕 1~5단계 진행(1단계부터 다시)</strong><br><br>';
     h += '🎁 <strong>환생 보상</strong>: 영구 파밍 <strong>+' + gain + 'pt</strong> 지급 (누적 ' + (S.permTotal + gain) + 'pt) — 매 환생 고정 +20pt';
     h += '</div></div>';
-    h += '<div class="card"><div class="sub">영구 스탯 포인트는 환생해도 사라지지 않고 계속 쌓입니다. (파밍 3종: 경험치·유지수·리젠 + 전투 4종: 쿨감·추가화살·치피·보스)</div></div>';
+    h += '<div class="card"><div class="sub">영구 스탯 포인트는 환생해도 사라지지 않고 계속 쌓입니다. (파밍 3종: 경험치·유지수·리젠 + 전투 4종: 쿨감·치피·보스피해·포이즌 명중)</div></div>';
+    {
+      const instDef = SKILLS_DEF.find(x => x.id === 'instinct');
+      h += '<div class="card" style="background:#3b076433;border-color:#a855f7"><strong>🌟 환생 전용</strong>' +
+        '<div class="sub">사냥 본능 해금 상한 Lv.' + skillLvCap(instDef) + ' → 포이즌 화살 발동 ' + Math.min(20, skillLvCap(instDef) * POISON.procPerLv) + '% · 포이즌 파편 ' + poisonFragmentCount() + '방향</div>' +
+        '<div class="tiny">해금 스킬은 환생 1회당 +1Lv (사냥 본능 20환 · 약점 간파 50환 · 신궁의 영역 100환)<br>포이즌 파편은 30·35·40·45·50환마다 +1방향 (기본 3 → 최대 8방향)</div></div>';
+    }
     h += '<button class="btn purple" style="width:100%;padding:12px;font-size:13px" onclick="G.doRebirth()"' + (S.lv < MAX_LEVEL ? ' disabled' : '') + '>' + (S.lv >= MAX_LEVEL ? '🌟 지금 환생하기 (+' + gain + 'pt)' : 'Lv.100 달성 시 환생 가능') + '</button>';
     openModal(h);
   }
@@ -8485,6 +8686,68 @@
     }
   }
 
+  // v2.3.9: 60초 협동 레이드에서도 포이즌 화살이 별도로 발사된다
+  function raidShootPoison() {
+    if (!raid.on || !raid.boss) return;
+    const st = calcStats();
+    const boss = raid.boss;
+    const tx = boss.x + (Math.random() - 0.5) * boss.r, ty = boss.y + (Math.random() - 0.5) * boss.r;
+    const dx = tx - player.x, dy = ty - player.y, dd = Math.max(1, Math.hypot(dx, dy));
+    raid.arrows.push({
+      x: player.x, y: player.y - 8, vx: dx / dd * 11, vy: dy / dd * 11,
+      mine: true, crit: false, dmg: Math.max(1, Math.round(st.atk * POISON.bodyDirect)),
+      color: '#4ade80', poison: true,
+    });
+  }
+
+  function applyRaidPoison(kind) {
+    const now = Date.now();
+    const key = kind === 'body' ? 'poisonBody' : 'poisonFrag';
+    let p = raid[key];
+    if (kind === 'frag' && p && p.fadeUntil && now < p.fadeUntil) return;
+    if (!p || now >= (p.until || 0)) p = raid[key] = { stacks: 0, until: 0, tickAt: now + POISON.tickMs, fadeUntil: 0 };
+    p.stacks = Math.min(3, (p.stacks || 0) + 1);
+    if (kind === 'frag' && p.stacks >= 3) { p.fadeUntil = now + POISON.fragFade; p.until = p.fadeUntil; }
+    else p.until = now + (kind === 'body' ? POISON.bodyDur : POISON.fragDur);
+  }
+
+  // 레이드 포이즌 본체 — 명중 판정 후 직격 + 파편(100% 적중·방향 수만큼)
+  function raidPoisonHit(a) {
+    const st = calcStats();
+    if (Math.random() * 100 >= poisonHitPct()) {
+      fx.push({ x: a.x, y: a.y - 6, text: 'MISS', color: '#94a3b8', life: 22, big: true });
+      return false;
+    }
+    const body = Math.max(1, Math.round(a.dmg * st.bossDmg * st.finalDmg));
+    raid.dmg += body; raid.boss.flash = 3;
+    fx.push({ x: a.x, y: a.y - 6, text: '🌿' + fmt(body), color: '#4ade80', life: 18 });
+    applyRaidPoison('body');
+    const n = poisonFragmentCount();
+    const frag = Math.max(1, Math.round(st.atk * POISON.fragDirect * n * st.bossDmg * st.finalDmg));
+    raid.dmg += frag;
+    fx.push({ x: a.x, y: a.y - 20, text: '🌿파편×' + n + ' ' + fmt(frag), color: '#86efac', life: 18 });
+    applyRaidPoison('frag');
+    return true;
+  }
+
+  function tickRaidPoison(st) {
+    if (!raid.on || !raid.boss) return;
+    const now = Date.now();
+    const boss = raid.boss;
+    const tickOne = (kind, p, rate) => {
+      if (!p) return;
+      if (now >= p.until) { raid[kind] = null; return; }
+      if (now >= p.tickAt) {
+        p.tickAt = now + POISON.tickMs;
+        const dmg = Math.max(1, Math.round(st.atk * rate * p.stacks));
+        raid.dmg += dmg;
+        fx.push({ x: boss.x + (Math.random() * 32 - 16), y: boss.y - 8, text: '🌿' + fmt(dmg), color: '#4ade80', life: 18 });
+      }
+    };
+    tickOne('poisonBody', raid.poisonBody, POISON.bodyDot);
+    tickOne('poisonFrag', raid.poisonFrag, POISON.fragDot);
+  }
+
   function startRaid() {
     if (raid.on) return;
     if (dungeon.on) return toast('🎟️ 경험치 던전 중에는 레이드에 입장할 수 없어요.');
@@ -8499,6 +8762,7 @@
     const bossR = Math.max(38, Math.min(58, Math.round(W * 0.15)));
     raid.on = true; raid.startAt = Date.now(); raid.endAt = Date.now() + RAID_SEC * 1000;
     raid.dmg = 0; raid.arrows = []; raid.marks = []; raid.died = false;
+    raid.poisonBody = null; raid.poisonFrag = null;
     raid.nextAtkAt = Date.now() + 1800;
     raid.boss = { x: W / 2, y: Math.max(96, H * 0.30), r: bossR, flash: 0 };
     const allies = S.ais.slice().sort((a, b) => (b.tier || 0) - (a.tier || 0)).slice(0, 3);
@@ -8649,14 +8913,20 @@
     else {
       player.cdAtk = Math.max(6, Math.round(26 / st.aspd));
       raidShoot(0.78, (Math.random() * 100 < st.arrowPct) ? 3 : 2, '#fde047');
+      // v2.3.9: 포이즌 화살 (더블 애로우와 별도 판정)
+      if (st.poisonProc > 0 && Math.random() * 100 < st.poisonProc) raidShootPoison();
     }
+    // ☠️ 포이즌 독 대미지
+    tickRaidPoison(st);
 
     // 화살
     for (let i = raid.arrows.length - 1; i >= 0; i--) {
       const a = raid.arrows[i];
       a.x += a.vx; a.y += a.vy;
       if (Math.hypot(a.x - boss.x, a.y - boss.y) <= boss.r) {
-        if (a.mine) {
+        if (a.mine && a.poison) {
+          raidPoisonHit(a);
+        } else if (a.mine) {
           // ⚖️ 심판 4세트: 레이드 보스 피해 ×1.45 / 🩸 혈기 4세트: 흡혈
           const dealt = Math.max(1, Math.round(a.dmg * st.bossDmg * st.finalDmg));
           raid.dmg += dealt; boss.flash = 3;
