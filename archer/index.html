@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v2.3.9 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v2.3.10 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -80,6 +80,14 @@
   .qa-row.qa5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .qa-row .mini-btn { min-width: 0; padding: 4px 2px; font-size: 9.5px; letter-spacing: -0.25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stage.battle .top-actions { top: 50px; }
+  /* v2.3.10: 사냥터 안 살아있는 몹 수 — 상단 버튼 줄 아래 왼쪽 작은 칩 */
+  .mob-chip {
+    align-self: flex-start; pointer-events: none;
+    background: rgba(9,9,11,0.72); border: 1px solid rgba(113,113,122,0.5);
+    color: #e4e4e7; border-radius: 999px; padding: 2px 7px;
+    font-size: 9.5px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.4;
+  }
+  .mob-chip b { color: #fbbf24; font-size: 10.5px; }
   .mini-btn {
     border: 1px solid #52525b; background: rgba(24,24,27,0.92); color: #fff;
     border-radius: 7px; padding: 4px 6px; font-size: 10px; font-weight: 800; cursor: pointer;
@@ -402,6 +410,9 @@
   .synth-cell .l2 { font-size: 10.5px; font-weight: 900; color: #fbbf24; }
   .synth-arrow { text-align: center; font-size: 10px; color: #71717a; }
   .synth-row .btn { padding: 6px 5px; font-size: 10px; white-space: nowrap; }
+  /* v2.3.10: 강화석 판매 버튼 줄 (1·10·100·모두) */
+  .stone-sell-btns { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; margin-top: 7px; }
+  .stone-sell-btns .btn { padding: 7px 2px; font-size: 10px; letter-spacing: -0.3px; white-space: nowrap; }
 
   /* --- 가방 장비 비교 팝업 --- */
   .cmp-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.62); display: none; align-items: center; justify-content: center; z-index: 80; padding: 14px; }
@@ -436,7 +447,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v2.3.9</span>
+        <span class="ver-badge" id="uiVer">v2.3.10</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -511,6 +522,7 @@
       <div class="qa-row" id="dungeonRow" style="display:none">
         <button class="mini-btn" id="btnDungeon" style="grid-column:span 6;background:linear-gradient(135deg,#6d28d9,#a855f7);border-color:#c084fc">🎟️ 경치던전 (0)</button>
       </div>
+      <div class="mob-chip" id="mobChip">👾 <b id="mobChipN">0</b>마리</div>
     </div>
     <div class="toast" id="toast">사냥을 시작해 보세요!</div>
 
@@ -668,7 +680,9 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v2.3.9';
+  const VER_TEXT = 'v2.3.10';
+  // v2.3.10: 💎 강화석 판매 — 상점에서 1개당 1,000,000 G
+  const STONE_SELL_PRICE = 1000000;
   // 영구 파밍 3종 한도 (pt)
   const PERM_EXP_MAX = 2000;      // 경험치 +0.1%/pt → 최대 +200%
   const PERM_MOBCAP_MAX = 300;    // 20pt당 +1마리 → 최대 +15마리
@@ -6714,7 +6728,7 @@
 
   /* ================= 게임 루프 ================= */
   function tickGame() {
-    if (raid.on) { tickRaid(); return; }
+    if (raid.on) { updateMobChip(); tickRaid(); return; }
     const st = calcStats();
     if (player.hp > st.maxHp) player.hp = st.maxHp;
     drawBg(dungeon.on ? 'dungeon' : (battle.kind ? 'battle' : 'hunt'));
@@ -6874,6 +6888,7 @@
       if (Date.now() >= dungeon.endAt) { finishDungeon(true, '⏱️ 60초 종료'); return; }
     }
 
+    updateMobChip();
     frame++;
   }
   let frame = 0;
@@ -6917,6 +6932,17 @@
     if (!st) st = calcStats();
     $('hpBar').style.width = clamp(player.hp / st.maxHp * 100, 0, 100) + '%';
     $('hpTxt').textContent = 'HP ' + fmt(Math.max(0, player.hp)) + '/' + fmt(st.maxHp);
+  }
+  // v2.3.10: 사냥터 안에 살아있는 몹 수를 왼쪽 위 작은 칩에 실시간 표시 (레이드 중에는 숨김)
+  let mobChipEl = null, mobChipNEl = null, mobChipLast = -1, mobChipShown = null;
+  function updateMobChip() {
+    if (!mobChipEl) { mobChipEl = $('mobChip'); mobChipNEl = $('mobChipN'); }
+    if (!mobChipEl || !mobChipNEl) return;
+    const show = !raid.on;
+    if (show !== mobChipShown) { mobChipEl.style.display = show ? '' : 'none'; mobChipShown = show; }
+    if (!show) return;
+    const n = monsters.length;
+    if (n !== mobChipLast) { mobChipLast = n; mobChipNEl.textContent = fmt(n); }
   }
   function renderHUD() {
     const st = calcStats();
@@ -7812,6 +7838,16 @@
     h += '<div class="row" style="margin-top:6px"><span class="sub">5개 · 5,000 G</span><button class="btn amber" onclick="G.buyStone(5,5000)"' + (S.gold < 5000 ? ' disabled' : '') + '>구매</button></div>';
     h += '<div class="row" style="margin-top:6px"><span class="sub">50개 · 50,000 G</span><button class="btn amber" onclick="G.buyStone(50,50000)"' + (S.gold < 50000 ? ' disabled' : '') + '>구매</button></div>';
     h += '<div class="row" style="margin-top:6px"><span class="sub">500개 · 500,000 G</span><button class="btn amber" onclick="G.buyStone(500,500000)"' + (S.gold < 500000 ? ' disabled' : '') + '>구매</button></div></div>';
+    // v2.3.10: 보유 강화석 판매 — 1개당 1,000,000 G
+    const stoneN = Math.max(0, Math.floor(+S.stones || 0));
+    h += '<div class="card"><div class="row"><strong>💎 강화석 판매</strong><span class="tiny">보유 <b style="color:#fbbf24">' + fmt(stoneN) + '</b>개</span></div>';
+    h += '<div class="sub">1개당 ' + fmt(STONE_SELL_PRICE) + ' G에 바로 판매해요 · 전부 팔면 <b>' + fmt(stoneN * STONE_SELL_PRICE) + ' G</b></div>';
+    h += '<div class="stone-sell-btns">';
+    [1, 10, 100].forEach(n => {
+      h += '<button class="btn green" onclick="G.sellStone(' + n + ')"' + (stoneN < n ? ' disabled' : '') + '>' + n + '개 판매</button>';
+    });
+    h += '<button class="btn amber" onclick="G.sellStone(-1)"' + (stoneN < 1 ? ' disabled' : '') + '>모두 판매</button>';
+    h += '</div><div class="tiny" style="margin-top:5px">판매한 강화석은 되돌릴 수 없어요. 장비 강화에 쓸 강화석은 남겨 두세요.</div></div>';
     h += '<div class="card"><div class="row"><div><strong>🎁 랜덤 보석 상자</strong><div class="sub">하급 70% · 중급 22% · 상급 6.5% · 최상급 1.5%<br>' + fmt(GEMBOX_PRICE) + ' G</div></div><button class="btn purple" onclick="G.buyGemBox()"' + (S.gold < GEMBOX_PRICE ? ' disabled' : '') + '>구매</button></div></div>';
     h += '<div class="card"><div class="row"><div><strong>🥚 일반 알</strong><div class="sub">늑대 60% · 요정 27% · 여우 10% · 매 2.5% · 드래곤 0.45% · 피닉스 0.05%<br>' + fmt(EGG_PRICE.normal) + ' G</div></div><button class="btn" onclick="G.buyEgg(\'normal\')"' + (S.gold < EGG_PRICE.normal ? ' disabled' : '') + '>구매</button></div></div>';
     h += '<div class="card"><div class="row"><div><strong>🥚 고급 알</strong><div class="sub">늑대 5% · 요정 15% · 여우 30% · 매 28% · 드래곤 16% · 피닉스 6%<br>' + fmt(EGG_PRICE.high) + ' G</div></div><button class="btn purple" onclick="G.buyEgg(\'high\')"' + (S.gold < EGG_PRICE.high ? ' disabled' : '') + '>구매</button></div></div>';
@@ -7848,6 +7884,21 @@
     toast('🧪 물약 +' + gain + ' (보유 ' + S.potions + '/' + POT_MAX + ')');
   };
   G.buyStone = (n, price) => { if (S.gold < price) return; S.gold -= price; S.stones += n; save(); renderHUD(); openShop(true); toast('💎 강화석 +' + n); };
+  // v2.3.10: 강화석 판매 — n개(1·10·100), -1이면 보유분 전부 · 1개당 STONE_SELL_PRICE
+  G.sellStone = (n) => {
+    const have = Math.max(0, Math.floor(+S.stones || 0));
+    if (have < 1) { openShop(true); return toast('판매할 💎 강화석이 없어요.'); }
+    let cnt = Math.floor(+n || 0);
+    if (cnt <= 0) cnt = have;               // 모두 판매
+    cnt = Math.min(have, cnt);
+    if (cnt < 1) return;
+    S.stones = have - cnt;
+    const gain = cnt * STONE_SELL_PRICE;
+    S.gold += gain;
+    save(); renderHUD(); openShop(true);
+    toast('💎 강화석 ' + fmt(cnt) + '개 판매 → +' + fmt(gain) + ' G');
+    return gain;
+  };
   G.buyGemBox = () => {
     if (S.gold < GEMBOX_PRICE) return toast('골드가 부족해요. (' + fmt(GEMBOX_PRICE) + 'G 필요)');
     S.gold -= GEMBOX_PRICE;
