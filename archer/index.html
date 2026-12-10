@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v2.3.10 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v2.3.11 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -447,7 +447,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v2.3.10</span>
+        <span class="ver-badge" id="uiVer">v2.3.11</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -680,7 +680,7 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v2.3.10';
+  const VER_TEXT = 'v2.3.11';
   // v2.3.10: 💎 강화석 판매 — 상점에서 1개당 1,000,000 G
   const STONE_SELL_PRICE = 1000000;
   // 영구 파밍 3종 한도 (pt)
@@ -1610,6 +1610,8 @@
       setCnt: setCnt, goldMult: goldMult, job: job, petLv: petLv, petDef: petDef,
       expMult: expMult, dropBonus: dropBonus, bossDmg: bossDmg, cdMult: cdMult, lifesteal: lifesteal, hpRegen: hpRegen,
       permExpPct: permExp, arrowPct: arrowPct, finalDmg: finalDmg,
+      // v2.3.11: 표기 전용 공격력 — 최종 피해 배율을 곱한 값 (전투 계산은 st.atk 그대로 사용해 이중 곱셈 없음)
+      displayAtk: Math.round(atk * finalDmg),
       goldDmg: goldDmgUpMult(), goldDmgPct: goldDmgUpPct(),
       poisonProc: poisonProcPct(), poisonHit: poisonHitPct(), poisonFrag: poisonFragmentCount(),
     };
@@ -6961,7 +6963,8 @@
     if (S.rebirth > 0) { rb.style.display = 'inline-block'; rb.textContent = '🔄 ' + S.rebirth + '환생'; }
     else rb.style.display = 'none';
 
-    $('uiStats').textContent = '공 ' + fmt(st.atk) + ' · 방 ' + fmt(st.def) + ' · 치명 ' + st.crit.toFixed(0) + '%';
+    // v2.3.11: HUD도 스탯 창과 같은 표기 — 기본 공격력 옆 괄호에 최종 수치
+    $('uiStats').textContent = '공 ' + fmt(st.atk) + ' (' + fmt(st.displayAtk) + ') · 방 ' + fmt(st.def) + ' · 치명 ' + st.crit.toFixed(0) + '%';
     $('hpBar').style.width = clamp(player.hp / st.maxHp * 100, 0, 100) + '%';
     $('hpTxt').textContent = 'HP ' + fmt(player.hp) + '/' + fmt(st.maxHp);
     const expPct = S.lv >= MAX_LEVEL ? 100 : clamp(S.exp / need * 100, 0, 100);
@@ -7425,8 +7428,9 @@
     };
     let h = mHead('📊 스탯 분배');
     h += '<div class="card"><div class="row"><strong>' + st.job.icon + ' ' + st.job.name + '</strong><span class="sub">환생 ' + S.rebirth + '회</span></div>';
-    h += '<div class="sub">공격 ' + fmt(st.atk) + ' · 방어 ' + fmt(st.def) + ' · HP ' + fmt(st.maxHp) + ' · 치명 ' + st.crit.toFixed(1) + '% · 치피 ' + Math.round(st.critDmg * 100) + '% · 공속 ' + st.aspd.toFixed(2) + ' · 회피 ' + st.dodge.toFixed(1) + '%</div>' +
-      '<div class="sub">더블 애로우 ' + st.arrowPct.toFixed(1) + '% · 포이즌 화살 ' + st.poisonProc + '% · 포이즌 명중 ' + st.poisonHit + '% · 보스·던전 +' + Math.round((st.bossDmg - 1) * 100) + '% · 최종 피해 +' + Math.round((st.finalDmg - 1) * 100) + '% · 스킬 쿨감 ' + Math.round((1 - st.cdMult) * 100) + '%</div></div>';
+    // v2.3.11: 공격력은 기본값 옆 괄호에 최종 피해 반영 수치를 함께 표기 · 최종 피해 %는 소수점 첫째 자리까지
+    h += '<div class="sub">공격 ' + fmt(st.atk) + ' (' + fmt(st.displayAtk) + ') · 방어 ' + fmt(st.def) + ' · HP ' + fmt(st.maxHp) + ' · 치명 ' + st.crit.toFixed(1) + '% · 치피 ' + Math.round(st.critDmg * 100) + '% · 공속 ' + st.aspd.toFixed(2) + ' · 회피 ' + st.dodge.toFixed(1) + '%</div>' +
+      '<div class="sub">더블 애로우 ' + st.arrowPct.toFixed(1) + '% · 포이즌 화살 ' + st.poisonProc + '% · 포이즌 명중 ' + st.poisonHit + '% · 보스·던전 +' + Math.round((st.bossDmg - 1) * 100) + '% · 최종 피해 +' + ((st.finalDmg - 1) * 100).toFixed(1) + '% · 스킬 쿨감 ' + Math.round((1 - st.cdMult) * 100) + '%</div></div>';
     h += '<div class="card" style="background:#1e3a8a33;border-color:#3b82f6"><div class="row"><strong>📊 일반 스탯</strong><span class="r4">남은 ' + S.statPts + ' pt</span></div><div class="tiny">레벨업마다 +5pt · 환생 시 초기화</div></div>';
     h += row('str', '⚔️ 공격력', '1pt = 공격력 +0.2% (장비 포함 전체)');
     h += row('agi', '💨 민첩', '1pt = 공속 +0.32%, 회피 +0.14%');
