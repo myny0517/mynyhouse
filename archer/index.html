@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v2.3.11 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v3.0.0 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -28,11 +28,22 @@
   .diff-badge.d2 { background: #450a0a; border-color: #ef4444; color: #fca5a5; }
   .diff-badge.d3 { background: #3b0764; border-color: #a855f7; color: #e9d5ff; }
   .diff-badge.d4 { background: #4c0519; border-color: #f43f5e; color: #fecdd3; }
+  /* v3.0.0: 난이도 10단계 — d5 토먼트 · d6 카오스 · d7 어비스 · d8 아포칼립스 · d9 이터널 */
+  .diff-badge.d5 { background: #1c1917; border-color: #a8a29e; color: #e7e5e4; }
+  .diff-badge.d6 { background: #042f2e; border-color: #14b8a6; color: #99f6e4; }
+  .diff-badge.d7 { background: #1e1b4b; border-color: #6366f1; color: #c7d2fe; }
+  .diff-badge.d8 { background: #500724; border-color: #ec4899; color: #fbcfe8; }
+  .diff-badge.d9 { background: #422006; border-color: #fbbf24; color: #fef08a; }
   .ver-badge { background: #052e16; border: 1px solid #22c55e; color: #86efac; padding: 1px 5px; border-radius: 99px; font-size: 9px; font-weight: 900; }
   .z-btn.active.d1 { background: #9a3412; color: #fff; border-color: #fb923c; }
   .z-btn.active.d2 { background: #7f1d1d; color: #fff; border-color: #ef4444; }
   .z-btn.active.d3 { background: #6b21a8; color: #fff; border-color: #a855f7; }
   .z-btn.active.d4 { background: #9f1239; color: #fff; border-color: #f43f5e; }
+  .z-btn.active.d5 { background: #44403c; color: #fff; border-color: #a8a29e; }
+  .z-btn.active.d6 { background: #115e59; color: #fff; border-color: #14b8a6; }
+  .z-btn.active.d7 { background: #3730a3; color: #fff; border-color: #6366f1; }
+  .z-btn.active.d8 { background: #9d174d; color: #fff; border-color: #ec4899; }
+  .z-btn.active.d9 { background: #854d0e; color: #fff; border-color: #fbbf24; }
   /* --- 사냥터 난이도 선택 팝업 --- */
   .diff-opt {
     display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
@@ -339,7 +350,7 @@
   }
   .bagtools-btn b { color: #93c5fd; font-weight: 900; }
   /* --- v2.2.1 가방 카드 5버튼 한 줄 + 강화 결과 알림 --- */
-  .bag-acts { display: flex; gap: 4px; margin-top: 7px; }
+  .bag-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
   .bag-acts .btn { flex: 1; min-width: 0; padding: 7px 0; font-size: 10.5px; text-align: center; letter-spacing: -0.3px; }
   .bag-res {
     position: fixed; left: 50%; transform: translateX(-50%); top: 84px; width: calc(100% - 28px); max-width: 362px;
@@ -447,7 +458,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v2.3.11</span>
+        <span class="ver-badge" id="uiVer">v3.0.0</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -550,7 +561,7 @@
 
   /* ================= 상수 ================= */
   const SAVE_KEY = 'archer_rpg_v2';
-  const MAX_LEVEL = 100;
+  const MAX_LEVEL = 110;              // v3.0.0: 만렙 Lv.100 → Lv.110
   const BAG_PER_SLOT = 20;            // v2.3.7: 부위별 가방 칸 10→20 (활·갑옷·투구·신발·반지)
   const BAG_MAX = BAG_PER_SLOT * 5;    // 총 100칸
   const UP_MAX = 20;
@@ -559,8 +570,9 @@
   const TOWER_BOSSES = 20;     // 단계별 보스 20마리
   const TRANSCEND_CHANCE = 0.002; // 보스타워 초월 등급 0.2%
   // v2.3.8: 사냥터 난이도별 🌈 초월(rarity 7) 장비 극악 드랍 확률 — 노멀 미드랍 · 사냥터 보스는 2배
-  //   0 노멀 0 / 1 하드 0.02% / 2 나이트메어 0.05% / 3 헬 0.10% / 4 인페르노 0.20%
-  const TRANS_ZONE_DROP = [0, 0.0002, 0.0005, 0.0010, 0.0020];
+  // v3.0.0: 난이도 10단계로 확장 — 0 노멀 0 / 1 하드 0.02% / 2 나이트메어 0.05% / 3 헬 0.10% / 4 인페르노 0.20%
+  //   5 토먼트 0.35% / 6 카오스 0.55% / 7 어비스 0.80% / 8 아포칼립스 1.15% / 9 이터널 1.60%
+  const TRANS_ZONE_DROP = [0, 0.0002, 0.0005, 0.0010, 0.0020, 0.0035, 0.0055, 0.0080, 0.0115, 0.0160];
   // v2.3.8: 사냥터 난이도가 높을수록 상위 등급이 더 잘 나오게 하는 가중치 배율 (등급 i → 1.07^(난이도*i))
   const DIFF_RARITY_STEP = 1.07;
   // v2.3.8: 불멸(6) 분해 → 🌈 초월 조각 · 강화석 15개를 더 넣으면 3% 확률로 조각 2배
@@ -665,22 +677,31 @@
     };
   }
 
-  // 사냥터 난이도 5단계 (노멀 / 하드 / 나이트메어 / 헬 / 인페르노) — 상위 난이도는 직전 난이도 보스 처치로 해금
+  // 사냥터 난이도 10단계 — 상위 난이도는 직전 난이도 보스 처치로 해금
+  //   v3.0.0: 6~10단계 추가 · EXP는 1→50 (1·2·3·5·8·12·18·26·36·50) · 초월 드랍은 TRANS_ZONE_DROP
   const ZONE_DIFFS = [
-    { key: 0, name: '노멀',      icon: '🌿', hp: 1,    atk: 1,  exp: 1,  gold: 1 },
-    { key: 1, name: '하드',      icon: '🔥', hp: 15,   atk: 6,  exp: 4,  gold: 4 },
-    { key: 2, name: '나이트메어', icon: '😈', hp: 60,   atk: 15, exp: 10, gold: 8 },
-    { key: 3, name: '헬',        icon: '💀', hp: 250,  atk: 35, exp: 22, gold: 18 },
-    { key: 4, name: '인페르노',   icon: '🌋', hp: 1000, atk: 80, exp: 50, gold: 40 },
+    { key: 0, name: '노멀',       icon: '🌿', hp: 1,      atk: 1,    exp: 1,  gold: 1 },
+    { key: 1, name: '하드',       icon: '🔥', hp: 15,     atk: 6,    exp: 2,  gold: 4 },
+    { key: 2, name: '나이트메어',  icon: '😈', hp: 60,     atk: 15,   exp: 3,  gold: 8 },
+    { key: 3, name: '헬',         icon: '💀', hp: 250,    atk: 35,   exp: 5,  gold: 18 },
+    { key: 4, name: '인페르노',    icon: '🌋', hp: 1000,   atk: 80,   exp: 8,  gold: 40 },
+    { key: 5, name: '토먼트',      icon: '⛓️', hp: 2500,   atk: 150,  exp: 12, gold: 52 },
+    { key: 6, name: '카오스',      icon: '🌀', hp: 6500,   atk: 280,  exp: 18, gold: 68 },
+    { key: 7, name: '어비스',      icon: '🕳️', hp: 16000,  atk: 520,  exp: 26, gold: 88 },
+    { key: 8, name: '아포칼립스',   icon: '☄️', hp: 40000,  atk: 950,  exp: 36, gold: 115 },
+    { key: 9, name: '이터널',      icon: '👑', hp: 100000, atk: 1750, exp: 50, gold: 150 },
   ];
   const DIFF_MAX = ZONE_DIFFS.length - 1;
-  // v2.4 패치: 이 값보다 낮은 버전의 세이브는 사냥터 난이도 해금 기록을 1회 초기화한다
-  const DIFF_RESET_VER = 1;
+  // v3.0.0: 사냥터 구성·난이도 단계가 바뀌어 이 값보다 낮은 세이브는 해금 기록을 1회 초기화한다
+  const DIFF_RESET_VER = 2;
+  // v3.0.0: 사냥터 10곳 → 6곳. 구세이브의 S.zone·S.dexBoss 키를 새 인덱스로 1회 이관한다
+  const ZONE_MAP_VER = 1;
+  const OLD_ZONE_REMAP = [0, 0, 0, 0, 0, 1, 1, 2, 3, 4];   // 구 0~9 → 신 0~5
   // v2.1: 끝판왕 1~5단계 체력 상향 → 구버전 세이브는 끝판왕 진행 기록을 1회 초기화한다
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v2.3.11';
+  const VER_TEXT = 'v3.0.0';
   // v2.3.10: 💎 강화석 판매 — 상점에서 1개당 1,000,000 G
   const STONE_SELL_PRICE = 1000000;
   // 영구 파밍 3종 한도 (pt)
@@ -692,9 +713,11 @@
   const PERM_CRITDMG_MAX = 2000;  // 치명타 피해 +0.1%/pt → 최대 +200%
   const PERM_BOSSDMG_MAX = 1500;  // 보스·던전 추가 피해 +0.1%/pt → 최대 +150%
   const PERM_POISON_MAX = 400;    // 포이즌 명중률 +0.1%/pt → 최대 +40%
-  // v2.3.9 골드 영구 강화 — 50억 G마다 최종 피해 +0.1% · 구매 횟수 무제한 · 환생해도 유지
+  // v3.0.0 골드 영구 강화 — 50억 G마다 최종 피해 +0.5% · 구매 횟수 무제한 · 환생해도 유지 (기존 구매 횟수에 소급)
   const GOLD_DMG_COST = 5000000000;
-  const GOLD_DMG_RATE = 0.1;      // 1회당 최종 피해 +0.1%
+  const GOLD_DMG_RATE = 0.5;      // 1회당 최종 피해 +0.5%
+  // v3.0.0 환생 공격력 보너스 — 환생 1회당 최종 공격력 +0.3% (곱연산 · 기존 환생 횟수에 소급)
+  const REBIRTH_ATK_RATE = 0.003;
   // v2.3.9 포이즌 화살 (사냥 본능 20환 해금)
   const POISON = {
     hitBase: 40,        // 본체 기본 명중률(%) + 영구 포이즌 명중률(최대 +40) = 최대 80%
@@ -739,18 +762,38 @@
   function zoneDiff() { return ZONE_DIFFS[clamp(S.zoneDiff, 0, DIFF_MAX)]; }
   const PRESET_NAMES = ['1번 메인', '2번 서브', '3번 서브'];
 
+  // v3.0.0: 사냥터 10곳 → 6곳 (1 · 30 · 60 · 75 · 90 · 100)
+  //   tiers = 그 사냥터에서 나오는 티어 · tierWeights = 가중치(합 100) · bgIdx = 배경 테마 인덱스
   const ZONES = [
-    { id: 0, name: '🌿 초원', reqLv: 1, bg: '#14291b', mobName: '슬라임', mobEmoji: '🟢', bossName: '킹 슬라임', bossEmoji: '👑', hp: 55, atk: 5, exp: 20, gold: 16, tier: 1 },
-    { id: 1, name: '🌲 고블린 숲', reqLv: 5, bg: '#11221c', mobName: '고블린', mobEmoji: '👺', bossName: '고블린 족장', bossEmoji: '👹', hp: 160, atk: 12, exp: 48, gold: 38, tier: 2 },
-    { id: 2, name: '🪨 오크 요새', reqLv: 10, bg: '#211c17', mobName: '오크 전사', mobEmoji: '🐗', bossName: '오크 군주', bossEmoji: '🪓', hp: 420, atk: 24, exp: 115, gold: 88, tier: 3 },
-    { id: 3, name: '🕸️ 어둠 던전', reqLv: 15, bg: '#181426', mobName: '스켈레톤', mobEmoji: '💀', bossName: '리치 로드', bossEmoji: '🧙', hp: 1050, atk: 46, exp: 260, gold: 195, tier: 4 },
-    { id: 4, name: '🐉 드래곤 레어', reqLv: 22, bg: '#291212', mobName: '와이번', mobEmoji: '🦎', bossName: '고대 드래곤', bossEmoji: '🐉', hp: 2600, atk: 88, exp: 600, gold: 450, tier: 5 },
-    { id: 5, name: '☁️ 천공의 성', reqLv: 32, bg: '#132238', mobName: '천공 기사', mobEmoji: '🪽', bossName: '세라핌', bossEmoji: '👼', hp: 6800, atk: 165, exp: 1450, gold: 1050, tier: 6 },
-    { id: 6, name: '🌋 화산 심장부', reqLv: 45, bg: '#2e110d', mobName: '용암 골렘', mobEmoji: '🔥', bossName: '이프리트', bossEmoji: '🌋', hp: 18500, atk: 310, exp: 3600, gold: 2500, tier: 7 },
-    { id: 7, name: '🕳️ 심연의 균열', reqLv: 60, bg: '#120d26', mobName: '공허 추적자', mobEmoji: '👁️', bossName: '심연의 군주', bossEmoji: '👾', hp: 52000, atk: 590, exp: 9200, gold: 6200, tier: 8 },
-    { id: 8, name: '😈 마왕성', reqLv: 75, bg: '#240b1d', mobName: '마계 근위병', mobEmoji: '🦇', bossName: '대마왕', bossEmoji: '😈', hp: 155000, atk: 1150, exp: 25000, gold: 16500, tier: 9 },
-    { id: 9, name: '✨ 태초의 성역', reqLv: 90, bg: '#0b2229', mobName: '성역 수호자', mobEmoji: '💠', bossName: '태초의 신수', bossEmoji: '🔱', hp: 480000, atk: 2400, exp: 72000, gold: 48000, tier: 10 },
+    { id: 0, name: '🌿 초원', reqLv: 1, bgIdx: 0, mobName: '슬라임', mobEmoji: '🟢', bossName: '킹 슬라임', bossEmoji: '👑',
+      hp: 55, atk: 5, exp: 20, gold: 16, tiers: [1, 2, 3], tierLabel: '1~3티어 장비' },
+    { id: 1, name: '☁️ 천공의 성', reqLv: 30, bgIdx: 5, mobName: '천공 기사', mobEmoji: '🪽', bossName: '세라핌', bossEmoji: '👼',
+      hp: 6800, atk: 165, exp: 1450, gold: 1050, tiers: [4, 5, 6, 7], tierLabel: '4~7티어 장비' },
+    { id: 2, name: '🕳️ 심연의 균열', reqLv: 60, bgIdx: 7, mobName: '공허 추적자', mobEmoji: '👁️', bossName: '심연의 군주', bossEmoji: '👾',
+      hp: 52000, atk: 590, exp: 9200, gold: 6200, tiers: [8], tierLabel: '8티어 장비' },
+    { id: 3, name: '😈 마왕성', reqLv: 75, bgIdx: 8, mobName: '마계 근위병', mobEmoji: '🦇', bossName: '대마왕', bossEmoji: '😈',
+      hp: 155000, atk: 1150, exp: 25000, gold: 16500, tiers: [9], tierLabel: '9티어 장비' },
+    { id: 4, name: '✨ 태초의 성역', reqLv: 90, bgIdx: 9, mobName: '성역 수호자', mobEmoji: '💠', bossName: '태초의 신수', bossEmoji: '🔱',
+      hp: 480000, atk: 2400, exp: 72000, gold: 48000, tiers: [10], tierLabel: '10티어 장비' },
+    { id: 5, name: '🌌 차원의 틈', reqLv: 100, bgIdx: 10, mobName: '차원 표류자', mobEmoji: '🌀', bossName: '차원의 군주', bossEmoji: '🌌',
+      hp: 1200000, atk: 4500, exp: 180000, gold: 110000, tierWeights: [[10, 65], [11, 35]], tierLabel: '10티어 65% · 11티어 35%' },
   ];
+  // 구세이브 인덱스 이관표는 ZONE_MAP_VER와 함께 위에서 정의한다
+  function zoneIdx() { return clamp(Math.floor(+S.zone || 0), 0, ZONES.length - 1); }
+  function zoneBgIdx() { const z = ZONES[zoneIdx()]; return z && z.bgIdx !== undefined ? z.bgIdx : zoneIdx(); }
+  // 사냥터별 티어 뽑기 — Lv.100 차원의 틈만 10티어 65% · 11티어 35%
+  function rollZoneTier(zi) {
+    const z = ZONES[clamp(Math.floor(+zi || 0), 0, ZONES.length - 1)];
+    if (!z) return 1;
+    if (z.tierWeights && z.tierWeights.length) {
+      const tot = z.tierWeights.reduce((a, b) => a + b[1], 0);
+      let x = Math.random() * tot;
+      for (let i = 0; i < z.tierWeights.length; i++) { x -= z.tierWeights[i][1]; if (x <= 0) return z.tierWeights[i][0]; }
+      return z.tierWeights[0][0];
+    }
+    const ts = z.tiers && z.tiers.length ? z.tiers : [1];
+    return pick(ts);
+  }
 
   const SKILLS_DEF = [
     { id: 'double', name: '더블 애로우',  max: 8,  req: 0, desc: '기본 사격 시 추가 화살 발사 확률 +11%/Lv' },
@@ -778,11 +821,12 @@
   ];
 
   const TIER_NAMES = {
-    weapon: ['나무 활', '사냥꾼 활', '강철 장궁', '룬 보우', '드래곤 보우', '천공의 활', '화염 장궁', '심연의 활', '마왕궁', '태초의 신궁'],
-    armor:  ['가죽 튜닉', '사슬 갑옷', '미스릴 갑옷', '암흑 갑주', '용비늘 갑옷', '천공 로브', '용암 갑주', '공허 갑옷', '마왕 갑주', '태초의 성의'],
-    helm:   ['천 두건', '사냥꾼 모자', '강철 투구', '룬 서클릿', '드래곤 헬름', '천공 왕관', '화염 투구', '심연의 관', '마왕 투구', '태초의 면류관'],
-    boots:  ['가죽 신발', '질풍 부츠', '강철 그리브', '그림자 부츠', '용비늘 부츠', '천공 샌들', '화염 부츠', '공허 부츠', '마왕 부츠', '태초의 날개신'],
-    ring:   ['구리 반지', '은 반지', '루비 링', '룬 반지', '드래곤 링', '천공 반지', '화염 반지', '심연 반지', '마왕의 인장', '태초의 반지'],
+    // v3.0.0: 11티어 = 창세 시리즈 (10티어 대비 기본 성능 ×1.62)
+    weapon: ['나무 활', '사냥꾼 활', '강철 장궁', '룬 보우', '드래곤 보우', '천공의 활', '화염 장궁', '심연의 활', '마왕궁', '태초의 신궁', '창세의 천궁'],
+    armor:  ['가죽 튜닉', '사슬 갑옷', '미스릴 갑옷', '암흑 갑주', '용비늘 갑옷', '천공 로브', '용암 갑주', '공허 갑옷', '마왕 갑주', '태초의 성의', '창세의 성의'],
+    helm:   ['천 두건', '사냥꾼 모자', '강철 투구', '룬 서클릿', '드래곤 헬름', '천공 왕관', '화염 투구', '심연의 관', '마왕 투구', '태초의 면류관', '창세의 관'],
+    boots:  ['가죽 신발', '질풍 부츠', '강철 그리브', '그림자 부츠', '용비늘 부츠', '천공 샌들', '화염 부츠', '공허 부츠', '마왕 부츠', '태초의 날개신', '창세의 발걸음'],
+    ring:   ['구리 반지', '은 반지', '루비 링', '룬 반지', '드래곤 링', '천공 반지', '화염 반지', '심연 반지', '마왕의 인장', '태초의 반지', '창세의 인장'],
   };
 
   const FINAL_STAGES = [
@@ -835,7 +879,7 @@
   }
 
   function makeItem(slot, rarity, tier, forceSet, absPct) {
-    tier = clamp(tier || 1, 1, 10);
+    tier = clamp(tier || 1, 1, 11);
     rarity = clamp(rarity || 0, 0, 8);
     const baseMap = { weapon: 18, armor: 10, helm: 8, boots: 7, ring: 12 };
     const r = RARITY[rarity];
@@ -864,7 +908,7 @@
     if (!it || typeof it !== 'object') return null;
     if (SLOTS.indexOf(it.slot) < 0) it.slot = 'weapon';
     it.rarity = clamp(+it.rarity || 0, 0, 8);
-    it.tier = clamp(+it.tier || 1, 1, 10);
+    it.tier = clamp(+it.tier || 1, 1, 11);
     it.up = clamp(+it.up || 0, 0, UP_MAX);
     it.sockets = clamp(+it.sockets || 1, 1, 3);
     if (it.rarity >= 7) it.sockets = 3;
@@ -892,6 +936,7 @@
       it.base = Math.max(1, Math.round(baseMap[it.slot] * mul * Math.pow(1.62, it.tier - 1)));
     }
     if (!it.id) it.id = Math.random().toString(36).slice(2, 9);
+    it.locked = !!it.locked;   // v3.0.0: 잠금된 장비는 개별·일괄 판매/분해에서 제외
     return it;
   }
 
@@ -1173,9 +1218,11 @@
       h += '<div class="stat-btns" style="margin-top:6px"><button class="btn purple" style="padding:9px 0;font-size:10.5px" onclick="G.cmpReroll()"' + (S.transPieces < TRANS_REROLL_COST ? ' disabled' : '') + '>🎲 수치 리롤 (🌈' + TRANS_REROLL_COST + ')</button></div>';
       h += '<div class="tiny" style="margin-top:3px;color:#a1a1aa">현재 수치 <b style="color:#f5d0fe">' + it.pct + '%</b> ' + pctGradeTxt(it.pct) + ' · 85~120% 새로 뽑기 · 보유 🌈 <b>' + fmt(S.transPieces || 0) + '</b>개</div>';
     }
+    if (it.locked) h += '<div class="tiny" style="margin-top:6px;color:#fbbf24">🔒 잠금된 장비예요 · 판매·분해가 막혀 있습니다</div>';
+    h += '<div class="stat-btns" style="margin-top:6px"><button class="btn" style="background:' + (it.locked ? '#b45309' : '#3f3f46') + ';padding:9px 0" onclick="G.cmpLock()">' + (it.locked ? '🔓 잠금 해제' : '🔒 잠금') + '</button></div>';
     h += '<div class="cmp-btns"><button class="btn green" onclick="G.cmpEquip()">장착하기</button>' +
-      '<button class="btn amber" onclick="G.cmpSell()">판매</button>' +
-      '<button class="btn gray" onclick="G.cmpSalvage()">분해</button>' +
+      '<button class="btn amber" onclick="G.cmpSell()"' + (it.locked ? ' disabled' : '') + '>판매</button>' +
+      '<button class="btn gray" onclick="G.cmpSalvage()"' + (it.locked ? ' disabled' : '') + '>분해</button>' +
       '<button class="btn" style="background:#52525b" onclick="G.hideCompare()">닫기</button></div>';
     h += '<div class="tiny" style="margin-top:6px;color:#71717a">장착하면 지금 낀 장비는 가방으로 들어가요.</div>';
     const el = ensureCmpEl();
@@ -1216,7 +1263,7 @@
       sp: 1, statPts: 0, permPts: 0, permTotal: 0, rebirth: 0, gfxMode: 'cartoon',
       alloc: { str: 0, agi: 0, crt: 0, vit: 0 },
       permAlloc: { exp: 0, mobCap: 0, regen: 0, cd: 0, critDmg: 0, bossDmg: 0, poisonHit: 0 },
-      goldDmgUp: 0,   // v2.3.9: 골드 영구 강화 구매 횟수 (50억 G당 최종 피해 +0.1%)
+      goldDmgUp: 0,   // v3.0.0: 골드 영구 강화 구매 횟수 (50억 G당 최종 피해 +0.5%)
       migrated_v239_arrow_refund: true,   // v2.3.9: 신규 세이브는 '추가 화살' 환불이 이미 반영됨
       expTickets: 0, raidTickets: 0,
       finalResetVer: FINAL_RESET_VER, stoneResetVer: STONE_RESET_VER,
@@ -1224,7 +1271,7 @@
       promo: 0, finalCleared: 0, transKills: 0,
       towerMax: 1, towerProg: {},
       zone: 0, kills: 0, nextBoss: 15, auto: false, autoLootMode: 'none', autoLootRarity: -1,
-      zoneDiff: 0, zoneClear: {}, diffResetVer: DIFF_RESET_VER,
+      zoneDiff: 0, zoneClear: {}, diffResetVer: DIFF_RESET_VER, zoneMapVer: ZONE_MAP_VER,
       skills: emptySkills(),
       equip: baseEquip(), bag: [], gems: {}, pets: {}, activePet: null,
       presets: null, activePreset: 0,
@@ -1369,13 +1416,29 @@
     if (srcFinalVer < FINAL_RESET_VER) s.finalCleared = 0;
     s.finalResetVer = FINAL_RESET_VER;
     s.towerMax = clamp(Math.floor(+s.towerMax || 1), 1, TOWER_STEPS);
-    s.zone = clamp(Math.floor(+s.zone || 0), 0, 9);
-    // 사냥터 난이도 5단계: 0 노멀 · 1 하드 · 2 나이트메어 · 3 헬 · 4 인페르노
+    // v3.0.0: 사냥터가 10곳 → 6곳으로 바뀌었다. 구세이브의 S.zone·S.dexBoss 키를 새 인덱스로 1회 옮긴다
+    const srcZoneMapVer = (p && typeof p === 'object') ? Math.floor(+p.zoneMapVer || 0) : 0;
+    if (srcZoneMapVer < ZONE_MAP_VER) {
+      const oldZ = clamp(Math.floor(+s.zone || 0), 0, 9);
+      s.zone = OLD_ZONE_REMAP[oldZ] !== undefined ? OLD_ZONE_REMAP[oldZ] : 0;
+      const dBossIn = (s.dexBoss && typeof s.dexBoss === 'object' && !Array.isArray(s.dexBoss)) ? s.dexBoss : {};
+      const dBossOut = {};
+      Object.keys(dBossIn).forEach(k => {
+        const n = OLD_ZONE_REMAP[clamp(Math.floor(+k || 0), 0, 9)];
+        if (n === undefined) return;
+        const c = Math.max(0, Math.floor(+dBossIn[k] || 0));
+        if (c > 0) dBossOut[n] = (dBossOut[n] || 0) + c;
+      });
+      s.dexBoss = dBossOut;
+    }
+    s.zoneMapVer = ZONE_MAP_VER;
+    s.zone = clamp(Math.floor(+s.zone || 0), 0, ZONES.length - 1);
+    // 사냥터 난이도 10단계: 0 노멀 · 1 하드 · 2 나이트메어 · 3 헬 · 4 인페르노 · 5 토먼트 · 6 카오스 · 7 어비스 · 8 아포칼립스 · 9 이터널
     // zoneClear[zone] = 해금 단계(0 미클리어, N = N-1단계 보스 처치)
     s.zoneDiff = clamp(Math.floor(+s.zoneDiff || 0), 0, DIFF_MAX);
     if (!s.zoneClear || typeof s.zoneClear !== 'object' || Array.isArray(s.zoneClear)) s.zoneClear = {};
     Object.keys(s.zoneClear).forEach(k => { s.zoneClear[k] = clamp(Math.floor(+s.zoneClear[k] || 0), 0, DIFF_MAX); });
-    // v2.4 패치: 이 버전 이전 세이브는 사냥터 난이도 해금 기록만 1회 초기화한다 (레벨·장비·골드 등 다른 진행은 유지)
+    // v3.0.0: 이 버전 이전 세이브는 사냥터 난이도 해금 기록만 1회 초기화한다 (레벨·장비·골드 등 다른 진행은 유지)
     const srcResetVer = (p && typeof p === 'object') ? Math.floor(+p.diffResetVer || 0) : 0;
     if (srcResetVer < DIFF_RESET_VER) {
       s.zoneClear = {};
@@ -1506,7 +1569,7 @@
   }
 
   /* ================= 스탯 계산 ================= */
-  function calcStats() {
+  function calcStats(wantBd) {
     const job = JOBS[clamp(S.promo, 0, 4)];
     const A = S.alloc;
     const str = A.str || 0;
@@ -1519,6 +1582,8 @@
     const vitPct = vit * 0.2;
 
     let atk = 24 + (S.lv - 1) * 5;
+    const atkLvBase = atk;              // v3.0.0: 도감 '공격력 계산 내역'용 — 레벨 기본값
+    let eqWeapon = 0, eqRing = 0;       // 장비(활·반지) 합산
     let def = 8 + (S.lv - 1) * 2;
     let maxHp = 110 + (S.lv - 1) * 26;
     let crit = 8 + S.skills.eagle * 2 + crt * 0.16 + job.crit;
@@ -1542,8 +1607,8 @@
       const it = S.equip[sl];
       if (!it) return;
       const val = itemPower(it);
-      if (sl === 'weapon') atk += val;
-      else if (sl === 'ring') { atk += Math.round(val * 0.65); crit += 1.5; }
+      if (sl === 'weapon') { atk += val; eqWeapon += val; }
+      else if (sl === 'ring') { const rv = Math.round(val * 0.65); atk += rv; eqRing += rv; crit += 1.5; }
       else { def += val; maxHp += val * 4; }
       if (it.set && setCnt[it.set] !== undefined) setCnt[it.set]++;
       (it.gems || []).forEach(g => {
@@ -1554,6 +1619,7 @@
         else if (g.type === 'topaz') critDmg += (GEMS.topaz.val * gm) / 100;
       });
     });
+    const atkSum = atk;                 // 1단계 합계 (레벨 + 활 + 반지)
 
     // v2.3.6: 2셋 → 4셋 → 5셋(풀셋) 순으로 누적 적용
     if (setCnt.wind >= 2) { aspd += 0.12; moveSpd *= 1.1; }
@@ -1579,17 +1645,30 @@
     if (setCnt.greed >= 5) expMult = 1.50;
 
     const dexEq = Object.keys(S.dexEquip).length;
-    const dexBoss = Object.keys(S.dexBoss).length;
+    const dexBoss = ZONES.filter(z => S.dexBoss[z.id]).length;   // v3.0.0: 현재 6사냥터 기준
     const dexPct = dexEq * 0.01 + dexBoss * 0.03;
     const titlePct = Math.min(5, Object.keys(S.titles || {}).length) * 0.02;   // v2.3.2: 칭호 기준(+2%/개, 최대 +10%)
 
-    atk = Math.round(atk * (1 + strPct / 100 + gemAtkPct / 100 + S.skills.eagle * 0.05 + S.skills.awaken * 0.04 + job.atkPct + dexPct + titlePct));
-    if (buffActive('atk')) atk = Math.round(atk * 1.35);
+    const atkSet = atk;                 // 2단계 세트 곱연산 결과
+    // 3단계 % 보너스 (힘·루비·스킬·승급·도감·칭호) — 모두 '퍼센트' 단위로 모아 한 번에 곱한다
+    const atkPctParts = {
+      str: strPct, gem: gemAtkPct,
+      skill: S.skills.eagle * 5 + S.skills.awaken * 4,
+      job: job.atkPct * 100, dex: dexPct * 100, title: titlePct * 100,
+    };
+    const atkPctSum = atkPctParts.str + atkPctParts.gem + atkPctParts.skill + atkPctParts.job + atkPctParts.dex + atkPctParts.title;
+    atk = Math.round(atk * (1 + atkPctSum / 100));
+    const atkPctDone = atk;
+    const atkBuffOn = buffActive('atk');
+    if (atkBuffOn) atk = Math.round(atk * 1.35);
     def = Math.round(def);
     maxHp = Math.round(maxHp * (1 + vitPct / 100 + gemHpPct / 100));
     // 영구 스킬 쿨타임 감소(최대 -40%) + 신궁의 영역(-1.5%/Lv)
     cdMult = Math.max(0.10, cdMult * (1 - permCdPct() / 100) * (1 - (S.skills.divine || 0) * 0.015));
-    const finalDmg = (1 + (S.skills.divine || 0) * 0.03) * goldDmgUpMult();   // 🌌 신궁의 영역 × 💰 골드 영구 강화
+    // v3.0.0: 4단계 최종 피해 = 🌌 신궁의 영역 × 💰 골드 영구 강화(+0.5%/회) × 🔄 환생 보너스(+0.3%/환생)
+    const divinePct = (S.skills.divine || 0) * 3;
+    const rebirthPct = S.rebirth * REBIRTH_ATK_RATE * 100;
+    const finalDmg = (1 + divinePct / 100) * goldDmgUpMult() * (1 + rebirthPct / 100);
     // v2.3.9: 더블 애로우 확률만 반영 (포이즌은 별도 판정 · 영구 추가화살 제거)
     const arrowPct = Math.min(100, S.skills.double * 11);
 
@@ -1604,6 +1683,17 @@
       if (petDef) goldMult += petDef.gold / 100 + (petLv - 1) * 0.01;
     }
 
+    let bd = null;
+    if (wantBd) {
+      bd = {
+        lvBase: atkLvBase, weapon: eqWeapon, ring: eqRing, sum: atkSum,
+        setAtk: atkSet, setMult: atkSum > 0 ? atkSet / atkSum : 1,
+        pctParts: atkPctParts, pctSum: atkPctSum, pctAtk: atkPctDone,
+        buff: atkBuffOn ? 35 : 0, buffedAtk: atk,
+        divinePct: divinePct, goldPct: goldDmgUpPct(), rebirthPct: rebirthPct,
+        finalDmg: finalDmg, displayAtk: Math.round(atk * finalDmg),
+      };
+    }
     return {
       atk: atk, def: def, maxHp: maxHp, crit: Math.min(90, crit), critDmg: critDmg,
       aspd: aspd, moveSpd: moveSpd, skillBonus: skillBonus, dodge: dodge, dmgRed: dmgRed,
@@ -1611,7 +1701,7 @@
       expMult: expMult, dropBonus: dropBonus, bossDmg: bossDmg, cdMult: cdMult, lifesteal: lifesteal, hpRegen: hpRegen,
       permExpPct: permExp, arrowPct: arrowPct, finalDmg: finalDmg,
       // v2.3.11: 표기 전용 공격력 — 최종 피해 배율을 곱한 값 (전투 계산은 st.atk 그대로 사용해 이중 곱셈 없음)
-      displayAtk: Math.round(atk * finalDmg),
+      displayAtk: Math.round(atk * finalDmg), bd: bd,
       goldDmg: goldDmgUpMult(), goldDmgPct: goldDmgUpPct(),
       poisonProc: poisonProcPct(), poisonHit: poisonHitPct(), poisonFrag: poisonFragmentCount(),
     };
@@ -2764,12 +2854,13 @@
     if (emoji === '🌈') return 'crystal';
     return 'imp';
   }
-  const ZONE_MOB = ['slime', 'goblin', 'boar', 'skel', 'wyvern', 'knight', 'golem', 'eye', 'imp', 'crystal'];
+  // v3.0.0: 사냥터 6곳 — 초원 · 천공의 성 · 심연의 균열 · 마왕성 · 태초의 성역 · 차원의 틈
+  const ZONE_MOB = ['slime', 'knight', 'eye', 'imp', 'crystal', 'eye'];
   function creatureKind(m) {
     if (m.isDungeon) return 'eye';
     if (m.isBattle) return battleKind(m.emoji);
-    if (m.boss || m.summon) return ZONE_MOB[clamp(S.zone, 0, 9)];
-    return ZONE_MOB[clamp(S.zone, 0, 9)];
+    if (m.boss || m.summon) return ZONE_MOB[zoneIdx()];
+    return ZONE_MOB[zoneIdx()];
   }
 
   /* --- 펫 --- */
@@ -4271,6 +4362,8 @@
     { kind: 'void', ground: '#2b1d4a', g2: '#352458', g3: '#201538', dark: '#150d26', light: '#5b4388', line: '#0c0618', accent: '#b388ff', extra: '#8ad9ff', extra2: '#e9d5ff', sky: '#1c1236', props: ['crystal', 'rune', 'rock', 'skull', 'crystal'] },
     { kind: 'crimson', ground: '#3e1226', g2: '#4a1830', g3: '#2e0b1b', dark: '#1e0410', light: '#6b2442', line: '#14030a', accent: '#ff8aa8', extra: '#ff5a7a', extra2: '#ffd0dc', sky: '#2e0a1a', props: ['pillar', 'torch', 'skull', 'crystal', 'bone'] },
     { kind: 'crystal', ground: '#14595e', g2: '#1b6a70', g3: '#0e464c', dark: '#093338', light: '#3d9a9e', line: '#052428', accent: '#9ff5ea', extra: '#7ff0e0', extra2: '#ffffff', sky: '#0d4046', props: ['crystal', 'pillar', 'cloud', 'star', 'crystal'] },
+    // v3.0.0: 10번 = 🌌 차원의 틈 (심연의 균열과 다른 심청색 차원 팔레트)
+    { kind: 'void', ground: '#1a2450', g2: '#22305e', g3: '#131a3a', dark: '#0b1026', light: '#4a5c9e', line: '#060a18', accent: '#8ad9ff', extra: '#c4b5fd', extra2: '#e9d5ff', sky: '#141a3a', props: ['crystal', 'rune', 'rock', 'star', 'crystal'] },
   ];
   const PIX_MODE_THEME = {
     dungeon: { kind: 'flag', ground: '#242c4a', g2: '#2d3658', g3: '#1a2038', dark: '#101426', light: '#48587e', line: '#080b16', accent: '#9fb8ff', extra: '#6b7fd0', extra2: '#d8e4ff', sky: '#161c30', props: ['pillar', 'torch', 'rune', 'skull', 'bone'] },
@@ -4699,7 +4792,7 @@
     const g = cv.getContext('2d');
     g.setTransform(bd, 0, 0, bd, 0, 0);
     g.imageSmoothingEnabled = false;
-    const zi = mode === 'raid' ? 8 : (mode === 'dungeon' ? 3 : (mode === 'battle' ? 8 : clamp(S.zone, 0, 9)));
+    const zi = mode === 'raid' ? 8 : (mode === 'dungeon' ? 3 : (mode === 'battle' ? 8 : zoneBgIdx()));
     const pal = PIX_MODE_THEME[mode] || PIX_BG[zi];
     const seedBase = (zi + 1) * 977 + (mode === 'raid' ? 31 : mode === 'dungeon' ? 57 : mode === 'battle' ? 71 : 13);
     const rng = seeded(seedBase + W * 13);
@@ -5169,6 +5262,8 @@
     { a: '#2b1c4d', b: '#080512', glow: 'rgba(180,130,255,0.34)', g1: '#3a2766', g2: '#150c28', ink: '#0d0718', light: '#a78bfa', props: ['crystal', 'runeStone', 'rock', 'stones', 'fern'] },
     { a: '#4a1226', b: '#12040a', glow: 'rgba(255,90,120,0.30)', g1: '#5c1a30', g2: '#20060e', ink: '#170408', light: '#e07090', props: ['pillar', 'torch', 'skull', 'crystal', 'stones', 'bonePile'] },
     { a: '#1f5a5e', b: '#071a20', glow: 'rgba(180,255,250,0.40)', g1: '#2b7378', g2: '#0e2f34', ink: '#07232a', light: '#7fd8d0', props: ['crystal', 'pillar', 'cloud', 'stones', 'flower'] },
+    // v3.0.0: 10번 = 🌌 차원의 틈
+    { a: '#1b2a5e', b: '#06091a', glow: 'rgba(150,190,255,0.40)', g1: '#26386e', g2: '#101838', ink: '#080c1c', light: '#9fb6f0', props: ['crystal', 'runeStone', 'rock', 'stones', 'cloud'] },
   ];
 
   function bgPine(g, x, y, s, c1, c2, ink) {
@@ -5439,7 +5534,7 @@
         case 'bush': bgBush(g, x, y + s2 * 0.3, s2 * 0.8, T.g1, T.g2); break;
         case 'rock': bgRock(g, x, y + s2 * 0.1, s2 * 0.85, '#4a4652', '#2e2b35'); break;
         case 'crystal': bgCrystal(g, x, y + s2 * 0.3, s2 * 0.9, mode === 'raid' ? '#c084fc' : (zi9() ? '#9ff5ea' : '#8ad9ff'), '#ffffff'); break;
-        case 'torch': bgTorch(g, x, y + s2 * 0.2, s2 * 0.9, mode === 'raid' ? '#ff6b8a' : (S.zone === 8 ? '#c084fc' : '#ffb347')); break;
+        case 'torch': bgTorch(g, x, y + s2 * 0.2, s2 * 0.9, mode === 'raid' ? '#ff6b8a' : (S.zone === 3 ? '#c084fc' : '#ffb347')); break;
         case 'pillar': bgPillar(g, x, y + s2 * 0.3, s2 * 0.8, '#5a5a6e', '#33333f'); break;
         case 'pillarWood': bgPillarWood(g, x, y + s2 * 0.2, s2 * 0.9, '#7a5a34', '#4a3420'); break;
         case 'mushroom': bgMushroom(g, x, y + s2 * 0.2, s2 * 0.8, '#8a5ad0'); break;
@@ -5501,7 +5596,7 @@
       g.restore();
     }
   }
-  function zi9() { return S.zone === 9; }
+  function zi9() { return S.zone === 4; }   // v3.0.0: 태초의 성역 = 인덱스 4 (크리스탈 계열)
 
   // 바닥 결 · 잔풀 · 돌 · 광원 얼룩
   function drawFieldDetail(g, mode, T, rng) {
@@ -5546,7 +5641,7 @@
       g.restore();
     }
     // 숲길 (조약돌)
-    if (mode === 'hunt' && (S.zone === 0 || S.zone === 1 || S.zone === 2 || S.zone === 5)) {
+    if (mode === 'hunt' && (S.zone === 0 || S.zone === 1)) {
       for (let i = 0; i < 46; i++) {
         const t = i / 46;
         const yy = H * (0.02 + t * 0.96);
@@ -5570,7 +5665,7 @@
     const g = cv.getContext('2d');
     g.setTransform(bd, 0, 0, bd, 0, 0);
     g.lineJoin = 'round'; g.lineCap = 'round';
-    const zi = mode === 'raid' ? 8 : (mode === 'dungeon' ? 3 : (mode === 'battle' ? 8 : clamp(S.zone, 0, 9)));
+    const zi = mode === 'raid' ? 8 : (mode === 'dungeon' ? 3 : (mode === 'battle' ? 8 : zoneBgIdx()));
     const T = JSON.parse(JSON.stringify(BG_THEME[zi]));
     if (mode === 'dungeon') { T.a = '#222f57'; T.b = '#0a1024'; T.glow = 'rgba(150,190,255,0.35)'; T.g1 = '#33477a'; T.g2 = '#1a2545'; T.light = '#8fa8e0'; T.props = ['pillar', 'torch', 'runeStone', 'crystal', 'stones', 'skull']; }
     if (mode === 'battle') { T.a = '#3b1d52'; T.b = '#0f0618'; T.glow = 'rgba(220,150,255,0.32)'; T.props = ['pillar', 'skull', 'torch', 'crystal', 'stones', 'runeStone']; }
@@ -5673,7 +5768,7 @@
       }
       g.globalAlpha = 1;
     }
-    if (mode === 'hunt' && S.zone === 5) {
+    if (mode === 'hunt' && S.zone === 1) {
       // 구름 그림자 · 빛줄기
       for (let i = 0; i < 4; i++) {
         g.save(); g.globalAlpha = 0.07;
@@ -5930,21 +6025,18 @@
   }
 
   /* ================= 드랍 ================= */
+  // v3.0.0: 사냥터 6곳 기준 등급 가중치 (구 10곳 표에서 0·4·6·7·8·9행을 이어받음)
   const RAR_W = [
-    [70, 24, 5, 1, 0, 0, 0],
-    [62, 27, 9, 2, 0, 0, 0],
-    [55, 28, 13, 3, 1, 0, 0],
-    [48, 27, 16, 6, 2.5, 0.5, 0],
-    [42, 26, 18, 9, 4, 1, 0],
-    [36, 24, 19, 11, 6, 2.5, 0.2],
-    [30, 22, 20, 13, 9, 4.5, 0.5],
-    [25, 20, 20, 15, 11, 6, 1],
-    [20, 18, 19, 16, 13, 8, 2],
-    [16, 16, 18, 17, 15, 10, 3.5],
+    [70, 24, 5, 1, 0, 0, 0],         // 0  🌿 초원
+    [48, 27, 16, 6, 2.5, 0.5, 0],    // 1  ☁️ 천공의 성
+    [36, 24, 19, 11, 6, 2.5, 0.2],   // 2  🕳️ 심연의 균열
+    [30, 22, 20, 13, 9, 4.5, 0.5],   // 3  😈 마왕성
+    [25, 20, 20, 15, 11, 6, 1],      // 4  ✨ 태초의 성역
+    [20, 18, 19, 16, 13, 8, 2],      // 5  🌌 차원의 틈
   ];
 
   function rollRarity(isBoss) {
-    const z = clamp(S.zone, 0, 9);
+    const z = zoneIdx();
     let w = RAR_W[z].slice();
     if (isBoss) w = w.map((v, i) => v * Math.pow(1.38, i));
     // v2.3.8: 사냥터 난이도(0 노멀 ~ 4 인페르노)별 등급 가중치 상향 — 각 등급 i 를 1.07^(난이도×i)배
@@ -5967,7 +6059,7 @@
     const fromZone = (tierOverride === undefined || tierOverride === null);
     const trP = fromZone ? (TRANS_ZONE_DROP[clamp(Math.floor(+S.zoneDiff || 0), 0, DIFF_MAX)] || 0) : 0;
     if (trP > 0 && Math.random() < trP * (isBoss ? 2 : 1)) rar = 7;
-    const tier = tierOverride || ZONES[S.zone].tier;
+    const tier = tierOverride || rollZoneTier(zoneIdx());
     const it = makeItem(pick(SLOTS), rar, tier);
     S.dexEquip[it.slot + '_' + it.rarity] = true;
     // 자동 처리: 설정 등급 이하면 가방에 넣지 않고 즉시 판매/분해 (불멸·초월·절대는 무조건 제외)
@@ -6036,7 +6128,7 @@
       leveled = true;
       if (S.lv >= MAX_LEVEL) {
         S.exp = 0;
-        toast('🎉 만렙 Lv.100 달성! 🔄 환생이 가능해요');
+        toast('🎉 만렙 Lv.' + MAX_LEVEL + ' 달성! 🔄 환생이 가능해요');
       } else if (PROMO_REQ.indexOf(S.lv) >= 0) {
         toast('🎖️ Lv.' + S.lv + ' 달성! 승급 시험에 도전할 수 있어요');
       }
@@ -6905,7 +6997,7 @@
   /* ================= HUD ================= */
   // 현재 사냥터 일반 몹 기준으로 다음 레벨까지 남은 마릿수
   function expLeftTxt() {
-    const z = ZONES[clamp(S.zone, 0, 9)];
+    const z = ZONES[zoneIdx()];
     const d = zoneDiff();
     if (S.lv >= MAX_LEVEL) return '만렙 · ' + z.name + ' 사냥 중';
     const buffed = buffActive('exp');
@@ -6950,7 +7042,7 @@
     const st = calcStats();
     if (player.hp > st.maxHp) player.hp = st.maxHp;
     const need = S.lv >= MAX_LEVEL ? 1 : expNeed(S.lv);
-    $('uiLv').textContent = S.lv >= MAX_LEVEL ? 'Lv.100 MAX' : 'Lv.' + S.lv;
+    $('uiLv').textContent = S.lv >= MAX_LEVEL ? ('Lv.' + MAX_LEVEL + ' MAX') : 'Lv.' + S.lv;
     $('uiJob').textContent = st.job.icon + ' ' + st.job.name;
     const db = $('uiDiff');
     if (db) {
@@ -7058,8 +7150,8 @@
     if (!z) return;
     const cleared = maxDiffOf(zid);
     let h = mHead('🗺️ ' + z.name + ' <span class="tiny">Lv.' + z.reqLv + ' 입장</span>');
-    h += '<div class="card"><div class="sub">' + z.mobEmoji + ' ' + z.mobName + ' · ' + z.bossEmoji + ' ' + z.bossName + ' · ' + z.tier + '티어 장비</div>' +
-      '<div class="tiny">그 난이도의 보스를 처치하면 다음 난이도가 열립니다 · 노멀 → 하드 → 나이트메어 → 헬 → 인페르노</div></div>';
+    h += '<div class="card"><div class="sub">' + z.mobEmoji + ' ' + z.mobName + ' · ' + z.bossEmoji + ' ' + z.bossName + ' · ' + z.tierLabel + '</div>' +
+      '<div class="tiny">그 난이도의 보스를 처치하면 다음 난이도가 열립니다 · ' + ZONE_DIFFS.map(d => d.name).join(' → ') + '</div></div>';
     ZONE_DIFFS.forEach(d => {
       const unlocked = d.key <= cleared;
       const isCur = (S.zone === zid && S.zoneDiff === d.key);
@@ -7164,7 +7256,7 @@
   function itemBaseByPct(it) {
     const baseMap = { weapon: 18, armor: 10, helm: 8, boots: 7, ring: 12 };
     const rar = clamp(Math.floor(+it.rarity || 0), 0, 8);
-    const tier = clamp(Math.floor(+it.tier || 1), 1, 10);
+    const tier = clamp(Math.floor(+it.tier || 1), 1, 11);
     const pct = clamp(Math.round(+it.pct || 100), 85, 120);
     return Math.max(1, Math.round(baseMap[it.slot] * RARITY[rar].mult * (pct / 100) * Math.pow(1.62, tier - 1)));
   }
@@ -7246,7 +7338,7 @@
     S.alloc = { str: 0, agi: 0, crt: 0, vit: 0 };
     save(); renderHUD(); openStat();
   };
-  // v2.3.9: 골드 영구 강화 구매 — 50억 G = 최종 피해 +0.1% (무제한 · 환생 유지)
+  // v3.0.0: 골드 영구 강화 구매 — 50억 G = 최종 피해 +0.5% (무제한 · 환생 유지)
   G.buyGoldDmg = () => {
     if (raidBlock()) return;
     if ((S.gold || 0) < GOLD_DMG_COST) return toast('골드가 부족해요. (50억 G 필요)');
@@ -7444,12 +7536,12 @@
     h += permRow('critDmg', '💥 치명타 피해', '1pt = 치명타 피해 +0.1% · 최대 +200%', S.permAlloc.critDmg || 0, PERM_CRITDMG_MAX, '치피 +' + permCritDmgPct() + '%');
     h += permRow('bossDmg', '👹 보스·던전 피해', '1pt = 보스·던전 추가 피해 +0.1% · 최대 +150%', S.permAlloc.bossDmg || 0, PERM_BOSSDMG_MAX, '보스·던전 +' + permBossPct() + '%');
     h += permRow('poisonHit', '☠️ 포이즌 명중률', '1pt = 포이즌 화살 명중 +0.1% · 최대 +40% (기본 40 → 최대 80%)', S.permAlloc.poisonHit || 0, PERM_POISON_MAX, '포이즌 명중 ' + poisonHitPct() + '%');
-    // v2.3.9: 골드 영구 강화 — 50억 G당 최종 피해 +0.1% (구매 횟수 무제한 · 환생해도 유지)
+    // v3.0.0: 골드 영구 강화 — 50억 G당 최종 피해 +0.5% (구매 횟수 무제한 · 환생해도 유지)
     const goldOwned = Math.floor((S.gold || 0) / GOLD_DMG_COST);
     h += '<div class="card" style="background:#42200633;border-color:#f59e0b"><div class="row"><strong>💰 골드 영구 강화</strong><span class="r4">최종 피해 +' + goldDmgUpPct() + '%</span></div>' +
-      '<div class="sub">50억 G마다 <b>최종 피해 +0.1%</b> · 구매 횟수 <b>무제한</b> · 환생해도 유지</div>' +
+      '<div class="sub">50억 G마다 <b>최종 피해 +0.5%</b> · 구매 횟수 <b>무제한</b> · 환생해도 유지</div>' +
       '<div class="tiny">보유 🪙 <b>' + fmt(S.gold || 0) + '</b> G · 보유 강화 <b>' + fmt(S.goldDmgUp || 0) + '회</b> · 다음 구매 ' + fmt(GOLD_DMG_COST) + ' G (지금 ' + goldOwned + '회 가능)</div>' +
-      '<div class="stat-btns"><button class="btn amber" onclick="G.buyGoldDmg()"' + ((S.gold || 0) < GOLD_DMG_COST ? ' disabled' : '') + '>🪙 ' + fmt(GOLD_DMG_COST) + ' G → 최종 피해 +0.1%</button></div></div>';
+      '<div class="stat-btns"><button class="btn amber" onclick="G.buyGoldDmg()"' + ((S.gold || 0) < GOLD_DMG_COST ? ' disabled' : '') + '>🪙 ' + fmt(GOLD_DMG_COST) + ' G → 최종 피해 +0.5%</button></div></div>';
     const cost = 500 + S.lv * 50;
     h += '<div class="card"><div class="row"><div><strong>🔄 일반 스탯 초기화</strong><div class="sub">투자한 일반 스탯을 모두 포인트로 돌려받아요</div></div><button class="btn red" onclick="G.resetStat()"' + (S.gold < cost ? ' disabled' : '') + '>' + fmt(cost) + 'G</button></div></div>';
     // v2.3.1: 스탯을 올려 다시 그릴 때 모달 스크롤이 맨 위로 튀지 않게 위치를 유지한다
@@ -7958,7 +8050,7 @@
     const spent = SKILLS_DEF.reduce((a, sk) => a + (S.skills[sk.id] || 0), 0);
     let h = mHead('📚 궁수 스킬트리 (SP ' + S.sp + ')');
     h += '<div class="card"><div class="row"><strong>스킬 마스터</strong><span class="r4">' + spent + ' / 100 SP</span></div>' +
-      '<div class="tiny">레벨업마다 +1 SP (Lv.100까지 총 100) · 기본 9종 70 SP + 환생 전용 3종 30 SP = 100 SP 딱 맞춤<br>🌟 환생 전용은 해금 환생부터 <b>1환생당 +1Lv</b>씩 올릴 수 있어요 (사냥 본능 20환 · 약점 간파 50환 · 신궁의 영역 100환)</div></div>';
+      '<div class="tiny">레벨업마다 +1 SP (Lv.' + MAX_LEVEL + '까지 총 ' + MAX_LEVEL + ') · 기본 9종 70 SP + 환생 전용 3종 30 SP = 100 SP<br>🌟 환생 전용은 해금 환생부터 <b>1환생당 +1Lv</b>씩 올릴 수 있어요 (사냥 본능 20환 · 약점 간파 50환 · 신궁의 영역 100환)</div></div>';
     SKILLS_DEF.forEach(sk => {
       const lv = S.skills[sk.id] || 0;
       const rebLock = (sk.rebReq || 0) > S.rebirth;
@@ -8094,10 +8186,11 @@
       list.forEach(o => {
         const it = o.it, i = o.idx;
         const rc = itemCardCls(it);
-        h += '<div class="' + rc + '" style="cursor:pointer" onclick="G.openCompare(' + i + ')">' + itemTag(it) + ' <strong>+' + it.up + '</strong>';
+        h += '<div class="' + rc + '" style="cursor:pointer' + (it.locked ? ';border-color:#b45309' : '') + '" onclick="G.openCompare(' + i + ')">' + (it.locked ? '🔒 ' : '') + itemTag(it) + ' <strong>+' + it.up + '</strong>';
         h += itemStatsHtml(it);
-        h += '<div class="tiny">판매 ' + fmt(sellPrice(it)) + 'G · 분해 💎' + salvageValue(it).stones + '</div>';
+        h += '<div class="tiny">' + (it.locked ? '🔒 잠금됨 · 판매·분해 제외' : '판매 ' + fmt(sellPrice(it)) + 'G · 분해 💎' + salvageValue(it).stones) + '</div>';
         h += '<div class="bag-acts">' +
+          '<button class="btn" style="flex:0 0 100%;padding:5px 0;font-size:10px;background:' + (it.locked ? '#b45309' : '#3f3f46') + '" onclick="event.stopPropagation();G.toggleLock(' + i + ')">' + (it.locked ? '🔓 잠금 해제' : '🔒 잠금') + '</button>' +
           '<button class="btn" style="background:#9a3412" onclick="event.stopPropagation();G.upBagQuick(' + i + ')">🔨 강화</button>' +
           '<button class="btn purple" onclick="event.stopPropagation();G.openBagGem(' + i + ')">💎 보석</button>' +
           '<button class="btn green" onclick="event.stopPropagation();G.equipBag(' + i + ')">장착</button>' +
@@ -8121,6 +8214,14 @@
   G.cmpEquip = () => { const idx = cmpIdx; hideCompare(); G.equipBag(idx); };
   G.cmpSell = () => { const idx = cmpIdx; hideCompare(); G.sellItem(idx); };
   G.cmpSalvage = () => { const idx = cmpIdx; hideCompare(); G.salvageItem(idx); };
+  G.cmpLock = () => {
+    const it = S.bag[cmpIdx];
+    if (!it) return;
+    it.locked = !it.locked;
+    save(); openCompare(cmpIdx);
+    if (modalBg.classList.contains('open')) openBag(true);
+    toast(it.locked ? '🔒 잠금 — 판매·분해에서 제외돼요.' : '🔓 잠금 해제');
+  };
   G.cmpUp = () => { const idx = cmpIdx; hideCompare(); G.upBagQuick(idx); };
   G.cmpGem = () => { const idx = cmpIdx; hideCompare(); openBagGem(idx); };
   G.toggleAuto = (kind) => {
@@ -8181,9 +8282,18 @@
     if (it) it.gems = [];
     return gems.length;
   }
+  // v3.0.0: 아이템 잠금 — 잠근 장비는 실수로 팔리거나 분해되지 않는다
+  G.toggleLock = (idx) => {
+    const it = S.bag[idx];
+    if (!it) return;
+    it.locked = !it.locked;
+    save(); openBag(true);
+    toast(it.locked ? '🔒 ' + it.name + ' 잠금 — 판매·분해에서 제외돼요.' : '🔓 ' + it.name + ' 잠금 해제');
+  };
   G.sellItem = (idx) => {
     const it = S.bag[idx];
     if (!it) return;
+    if (it.locked) return toast('🔒 잠금된 장비예요. 잠금을 먼저 해제해야 판매할 수 있어요.');
     const price = sellPrice(it);
     S.gold += price;
     const back = returnItemGems(it);
@@ -8194,6 +8304,7 @@
   G.salvageItem = (idx, withStones) => {
     const it = S.bag[idx];
     if (!it) return;
+    if (it.locked) return toast('🔒 잠금된 장비예요. 잠금을 먼저 해제해야 분해할 수 있어요.');
     const useStones = !!withStones && it.rarity === 6;
     if (useStones && S.stones < TRANS_STONE_COST) {
       return toast('💎 강화석이 부족해요 (필요 ' + TRANS_STONE_COST + '개 · 보유 ' + fmt(S.stones) + '개)');
@@ -8244,32 +8355,34 @@
     bagResult(msg, 'ok');
   };
   G.bulkSell = (maxRar) => {
-    let cnt = 0, gold = 0, gback = 0;
+    let cnt = 0, gold = 0, gback = 0, skip = 0;
     S.bag = S.bag.filter(it => {
       if (it.rarity <= maxRar && it.rarity <= 5) {
+        if (it.locked) { skip++; return true; }   // v3.0.0: 잠근 장비는 일괄 판매에서 제외
         cnt++; gold += sellPrice(it); gback += returnItemGems(it);
         return false;
       }
       return true;
     });
-    if (!cnt) return toast('판매할 해당 등급 장비가 없어요.');
+    if (!cnt) return toast(skip ? '🔒 잠긴 장비 ' + skip + '개는 판매하지 않았어요.' : '판매할 해당 등급 장비가 없어요.');
     S.gold += gold;
-    toast('💰 ' + cnt + '개 판매: +' + fmt(gold) + 'G' + (gback ? ' · 💎 보석 ' + gback + '개 회수' : ''));
+    toast('💰 ' + cnt + '개 판매: +' + fmt(gold) + 'G' + (gback ? ' · 💎 보석 ' + gback + '개 회수' : '') + (skip ? ' · 🔒 ' + skip + '개 제외' : ''));
     save(); renderHUD(); openBag(true);
   };
   G.bulkSalvage = (maxRar) => {
-    let cnt = 0, stn = 0, gold = 0, gback = 0;
+    let cnt = 0, stn = 0, gold = 0, gback = 0, skip = 0;
     S.bag = S.bag.filter(it => {
       if (it.rarity <= maxRar && it.rarity <= 5) {
+        if (it.locked) { skip++; return true; }   // v3.0.0: 잠근 장비는 일괄 분해에서 제외
         const v = salvageValue(it);
         cnt++; stn += v.stones; gold += v.gold; gback += returnItemGems(it);
         return false;
       }
       return true;
     });
-    if (!cnt) return toast('분해할 해당 등급 장비가 없어요.');
+    if (!cnt) return toast(skip ? '🔒 잠긴 장비 ' + skip + '개는 분해하지 않았어요.' : '분해할 해당 등급 장비가 없어요.');
     S.stones += stn; S.gold += gold;
-    toast('🔨 ' + cnt + '개 분해: 💎+' + stn + ', 🪙+' + fmt(gold) + 'G' + (gback ? ' · 💎 보석 ' + gback + '개 회수' : ''));
+    toast('🔨 ' + cnt + '개 분해: 💎+' + stn + ', 🪙+' + fmt(gold) + 'G' + (gback ? ' · 💎 보석 ' + gback + '개 회수' : '') + (skip ? ' · 🔒 ' + skip + '개 제외' : ''));
     save(); renderHUD(); openBag(true);
   };
 
@@ -8298,10 +8411,33 @@
   /* --- 도감 --- */
   function openDex() {
     const eqCnt = Object.keys(S.dexEquip).length;
-    const bossCnt = Object.keys(S.dexBoss).length;
+    const bossCnt = ZONES.filter(z => S.dexBoss[z.id]).length;
+    const eqTotal = SLOTS.length * RARITY.length;      // v3.0.0: 11티어까지 반영한 동적 총수 (5부위 × 9등급)
+    const bossTotal = ZONES.length;                    // v3.0.0: 6사냥터 기준
     const titles = Object.keys(S.titles);
+    const st = calcStats(true);
+    const bd = st.bd;
     let h = mHead('📖 장비·보스 도감');
-    h += '<div class="card"><strong>영구 도감 보너스</strong><div class="sub">장비 ' + eqCnt + '/40종 (+' + eqCnt + '% 공격력) · 보스 ' + bossCnt + '/10종 (+' + (bossCnt * 3) + '% 공격력) — 환생해도 유지!</div></div>';
+    // v3.0.0: 내 캐릭터 기준 공격력 계산 1~4단계를 한눈에
+    {
+      const pp = bd.pctParts;
+      const parts = [];
+      if (pp.str) parts.push('힘 ' + fmt1(pp.str) + '%');
+      if (pp.gem) parts.push('루비 ' + fmt1(pp.gem) + '%');
+      if (pp.skill) parts.push('스킬 ' + fmt1(pp.skill) + '%');
+      if (pp.job) parts.push('승급 ' + fmt1(pp.job) + '%');
+      if (pp.dex) parts.push('도감 ' + fmt1(pp.dex) + '%');
+      if (pp.title) parts.push('칭호 ' + fmt1(pp.title) + '%');
+      h += '<div class="card" style="border-color:#60a5fa"><strong>⚔️ 내 공격력 계산 내역</strong>' +
+        '<div class="sub">1️⃣ 기본 합산 — 레벨 ' + fmt(bd.lvBase) + ' + 활 ' + fmt(bd.weapon) + ' + 반지 ' + fmt(bd.ring) + ' = <b>' + fmt(bd.sum) + '</b></div>' +
+        '<div class="sub">2️⃣ 세트 곱연산 — ×' + bd.setMult.toFixed(2) + ' → <b>' + fmt(bd.setAtk) + '</b></div>' +
+        '<div class="sub">3️⃣ % 보너스 합산 — ' + (parts.length ? parts.join(' · ') : '없음') + ' = 총 +' + fmt1(bd.pctSum) + '% → <b>' + fmt(bd.pctAtk) + '</b>' +
+        (bd.buff ? ' <span style="color:#fbbf24">→ 버프 ×1.35 = ' + fmt(bd.buffedAtk) + '</span>' : '') + '</div>' +
+        '<div class="sub">4️⃣ 최종 피해 — 신궁의 영역 +' + fmt1(bd.divinePct) + '% · 골드 강화 +' + fmt1(bd.goldPct) + '% · 환생 보너스 +' + fmt1(bd.rebirthPct) + '% → ×' + bd.finalDmg.toFixed(3) + '</div>' +
+        '<div style="margin-top:6px;font-size:13px;font-weight:900;color:#fbbf24">최종 공격력 ' + fmt(bd.buffedAtk) + ' → ' + fmt(bd.displayAtk) + '</div>' +
+        '<div class="tiny" style="margin-top:3px">괄호 안 최종 수치는 이 배율을 한 번만 곱한 값이에요 (전투 계산도 같은 배율 1회).</div></div>';
+    }
+    h += '<div class="card"><strong>영구 도감 보너스</strong><div class="sub">장비 ' + eqCnt + '/' + eqTotal + '종 (+' + eqCnt + '% 공격력) · 보스 ' + bossCnt + '/' + bossTotal + '종 (+' + (bossCnt * 3) + '% 공격력) — 환생해도 유지!</div></div>';
     h += '<div class="card"><strong>사냥터 보스 도감</strong><div style="margin-top:6px;display:flex;flex-direction:column;gap:4px">';
     ZONES.forEach(z => {
       const c = S.dexBoss[z.id] || 0;
@@ -8318,7 +8454,7 @@
     const nextReb = S.rebirth + 1;
     const gain = 20;   // v2.1: 매 환생 +20pt 고정
     let h = mHead('🔄 환생 (Rebirth)');
-    h += '<div class="card"><div class="row"><strong>' + S.rebirth + '환생 → ' + nextReb + '환생</strong><span class="r4">Lv.100 필요</span></div>';
+    h += '<div class="card"><div class="row"><strong>' + S.rebirth + '환생 → ' + nextReb + '환생</strong><span class="r4">Lv.' + MAX_LEVEL + ' 필요</span></div>';
     h += '<div class="sub" style="margin-top:6px">✅ <strong>유지</strong>: 장착·가방 장비, 보석, 강화 수치, 파괴방지권, 강화석, 물약·소환석, 펫(레벨 포함), 도감, <strong>칭호(개당 영구 공격력 +2%)</strong>, <strong>무한 초월 보스 처치 기록</strong>, 영구 파밍 포인트<br>💰 <strong>골드도 그대로 유지</strong>됩니다<br><br>';
     h += '🔄 <strong>초기화</strong>: 레벨(Lv.1), 경험치, 스킬 포인트·스킬, 일반 스탯, 승급 단계, <strong>끝판왕 1~5단계 진행(1단계부터 다시)</strong><br><br>';
     h += '🎁 <strong>환생 보상</strong>: 영구 파밍 <strong>+' + gain + 'pt</strong> 지급 (누적 ' + (S.permTotal + gain) + 'pt) — 매 환생 고정 +20pt';
@@ -8330,7 +8466,7 @@
         '<div class="sub">사냥 본능 해금 상한 Lv.' + skillLvCap(instDef) + ' → 포이즌 화살 발동 ' + Math.min(20, skillLvCap(instDef) * POISON.procPerLv) + '% · 포이즌 파편 ' + poisonFragmentCount() + '방향</div>' +
         '<div class="tiny">해금 스킬은 환생 1회당 +1Lv (사냥 본능 20환 · 약점 간파 50환 · 신궁의 영역 100환)<br>포이즌 파편은 30·35·40·45·50환마다 +1방향 (기본 3 → 최대 8방향)</div></div>';
     }
-    h += '<button class="btn purple" style="width:100%;padding:12px;font-size:13px" onclick="G.doRebirth()"' + (S.lv < MAX_LEVEL ? ' disabled' : '') + '>' + (S.lv >= MAX_LEVEL ? '🌟 지금 환생하기 (+' + gain + 'pt)' : 'Lv.100 달성 시 환생 가능') + '</button>';
+    h += '<button class="btn purple" style="width:100%;padding:12px;font-size:13px" onclick="G.doRebirth()"' + (S.lv < MAX_LEVEL ? ' disabled' : '') + '>' + (S.lv >= MAX_LEVEL ? '🌟 지금 환생하기 (+' + gain + 'pt)' : 'Lv.' + MAX_LEVEL + ' 달성 시 환생 가능') + '</button>';
     openModal(h);
   }
   G.openRebirth = openRebirth;
@@ -8356,7 +8492,7 @@
     openModal(mHead('🔄 환생 완료!') +
       '<div class="card"><strong>' + S.rebirth + '환생 달성!</strong><div class="sub">영구 파밍 +' + gain + 'pt 지급 (누적 ' + S.permTotal + 'pt)</div>' +
       '<div class="sub">📊 스탯 창에서 영구 스탯 7종(파밍 3 + 전투 4)에 분배하세요!</div></div>' +
-      '<div class="card"><div class="sub">다시 Lv.100을 찍으면 다음 환생에서도 +20pt를 받습니다.</div></div>' +
+      '<div class="card"><div class="sub">다시 Lv.' + MAX_LEVEL + '을 찍으면 다음 환생에서도 +20pt를 받습니다.</div></div>' +
       '<div class="card"><div class="sub">⚔️ <strong>끝판왕 1~5단계 진행 초기화</strong> — 1단계부터 다시 도전합니다. <strong>무한 초월 보스 기록</strong>과 이미 얻은 <strong>칭호</strong>(개당 영구 공격력 +2%)는 그대로 유지됩니다.</div></div>');
   };
 
@@ -8559,7 +8695,7 @@
     h += '<button class="menu-btn" onclick="G.openSave()"><span class="ic">💾</span>저장/불러오기</button>';
     h += '<button class="menu-btn' + (S.lv >= MAX_LEVEL ? ' hot' : '') + '" onclick="G.openRebirth()"><span class="ic">🔄</span>환생</button>';
     h += '</div>';
-    h += '<div class="card" style="margin-top:10px"><div class="tiny">아처 RPG ' + VER_TEXT + ' · Lv.100 만렙 · 무제한 환생<br>자동 저장됩니다. 환생 시 레벨·스킬·일반 스탯·승급만 초기화되고 골드는 유지돼요.</div></div>';
+    h += '<div class="card" style="margin-top:10px"><div class="tiny">아처 RPG ' + VER_TEXT + ' · Lv.' + MAX_LEVEL + ' 만렙 · 무제한 환생<br>자동 저장됩니다. 환생 시 레벨·스킬·일반 스탯·승급만 초기화되고 골드는 유지돼요.</div></div>';
     openModal(h);
   }
   G.openMenu = openMenu;
