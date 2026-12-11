@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v3.0.0 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v3.1.0 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -393,6 +393,16 @@
   .grade-tbl th, .grade-tbl td { padding: 3px 4px; border-top: 1px solid #27272a; text-align: left; }
   .grade-tbl th { color: #a1a1aa; font-size: 9px; border-top: none; }
   .grade-tbl td.g { font-weight: 900; color: #fca5a5; text-align: center; width: 34px; }
+  /* --- v3.1.0: 레이드 선택 (👑 태초 · 🌌 창세) 나란히 --- */
+  .raid-pick { display: flex; gap: 6px; margin-bottom: 10px; }
+  .raid-pick-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 8px 4px; border-radius: 10px; border: 1px solid #3f3f46; background: #18181b;
+    color: #e4e4e7; font-weight: 800; cursor: pointer;
+  }
+  .raid-pick-btn .rp-t { font-size: 11.5px; }
+  .raid-pick-btn .rp-s { font-size: 9px; font-weight: 700; opacity: 0.82; }
+  .raid-pick-btn.on { border-color: #a855f7; background: linear-gradient(135deg,#3b0764,#4c1d95); color: #f5d0fe; }
 
   /* --- 티어 배지 · 절대 퍼센트 --- */
   .tt {
@@ -458,7 +468,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v3.0.0</span>
+        <span class="ver-badge" id="uiVer">v3.1.0</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -562,6 +572,7 @@
   /* ================= 상수 ================= */
   const SAVE_KEY = 'archer_rpg_v2';
   const MAX_LEVEL = 110;              // v3.0.0: 만렙 Lv.100 → Lv.110
+  const REBIRTH_LV = 100;             // v3.1.0: 환생 가능 조건은 Lv.100 (만렙 Lv.110까지 계속 사냥 가능)
   const BAG_PER_SLOT = 20;            // v2.3.7: 부위별 가방 칸 10→20 (활·갑옷·투구·신발·반지)
   const BAG_MAX = BAG_PER_SLOT * 5;    // 총 100칸
   const UP_MAX = 20;
@@ -613,6 +624,7 @@
   const RAID_SEC = 60;
   const RAID_FEE = 500000;   // v2.1까지 골드 입장료 — v2.2부터 '레이드 입장권' 1장 소모
   const RAID_HP = 500000000000;          // 5,000억 (60초 딜량 측정용 · 사실상 못 잡는 체력)
+  const RAID_HP11 = 1000000000000;       // v3.1.0: 🌌 창세 레이드 1조 (등급 기준도 2배로 함께 올려 같은 딜량 = 같은 등급)
   const RAID_CONSOL_STONE = 20;          // 조각 0개 획득 시 위로 보상 강화석
   // p: 조각 1개 획득 확률 · extra: 추가 +1개 확률
   const RAID_GRADES = [
@@ -623,6 +635,30 @@
     { g: 'SS',  min: 300000000,  p: 1,    extra: 0 },
     { g: 'SSS', min: 1000000000, p: 1,    extra: 0.30 },
   ];
+  // v3.1.0: 레이드 2종 — 👑 태초 레이드(10티어 절대) · 🌌 창세 레이드(11티어 절대)
+  //   입장권·49조각 도감·보상 티어를 각각 따로 쓰고, 창세는 보스 HP와 등급 기준을 함께 2배로 올린다
+  const RAID_DEFS = {
+    abs: {
+      key: 'abs', tab: '👑 태초 레이드', name: '👑 태초 레이드 (10T 절대)',
+      bossName: '절대의 수호신', bossEmoji: '👑', hp: RAID_HP, markMult: 1,
+      ticketKey: 'raidTickets', piecesKey: 'absPieces', runKey: 'raidRuns', tier: 10, gradeMult: 1,
+      ticketChance: 0.0005, ticketZone: -1, ticketIcon: '🎫', ticketLabel: '태초 입장권',
+      ticketHint: '사냥터 일반 몹·보스를 잡으면 0.05% 확률로',
+      rewardLabel: '10T 절대', rewardName: '10티어 👑 절대 장비',
+      codexName: '👑 태초 조각 도감', pieceLabel: '👑 태초의 조각',
+    },
+    gen: {
+      key: 'gen', tab: '🌌 창세 레이드', name: '🌌 창세 레이드 (11T 절대)',
+      bossName: '🌌 창세의 수호신', bossEmoji: '🌌', hp: RAID_HP11, markMult: 1.25,
+      ticketKey: 'raidTickets11', piecesKey: 'absPieces11', runKey: 'raidRuns11', tier: 11, gradeMult: 2,
+      ticketChance: 0.001, ticketZone: 5, ticketIcon: '🌌', ticketLabel: '창세 입장권',
+      ticketHint: '🌌 차원의 틈 몹·보스를 잡으면 0.1% 확률로',
+      rewardLabel: '11T 절대', rewardName: '11티어 창세 👑 절대 장비',
+      codexName: '🌌 창세 조각 도감', pieceLabel: '🌌 창세의 조각',
+    },
+  };
+  const RAID_KINDS = ['abs', 'gen'];
+  function raidDef(rk) { return RAID_DEFS[rk] || RAID_DEFS.abs; }
 
   // v2.3.6: 5부위를 모두 같은 세트로 맞추면 5셋(풀셋) 효과까지 발동한다
   const SETS = {
@@ -701,7 +737,7 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v3.0.0';
+  const VER_TEXT = 'v3.1.0';   // v3.1.0: 환생 Lv.100 · 차원의 틈 Lv.110 · 🌌 창세 레이드(11T 절대)
   // v2.3.10: 💎 강화석 판매 — 상점에서 1개당 1,000,000 G
   const STONE_SELL_PRICE = 1000000;
   // 영구 파밍 3종 한도 (pt)
@@ -734,8 +770,7 @@
     tickMs: 1000,
     milestones: [30, 35, 40, 45, 50],
   };
-  // v2.2 레이드 입장권(사냥터 몹·보스 0.05% 드랍)
-  const RAID_TICKET_CHANCE = 0.0005;
+  // v3.1.0 레이드 입장권은 RAID_DEFS로 정의 — 태초 0.05%(모든 사냥터) · 창세 0.1%(🌌 차원의 틈에서만)
   // v2.2 상점 가격
   const EGG_PRICE = { normal: 500000, high: 5000000 };
   const GEMBOX_PRICE = 10000000;
@@ -775,13 +810,13 @@
       hp: 155000, atk: 1150, exp: 25000, gold: 16500, tiers: [9], tierLabel: '9티어 장비' },
     { id: 4, name: '✨ 태초의 성역', reqLv: 90, bgIdx: 9, mobName: '성역 수호자', mobEmoji: '💠', bossName: '태초의 신수', bossEmoji: '🔱',
       hp: 480000, atk: 2400, exp: 72000, gold: 48000, tiers: [10], tierLabel: '10티어 장비' },
-    { id: 5, name: '🌌 차원의 틈', reqLv: 100, bgIdx: 10, mobName: '차원 표류자', mobEmoji: '🌀', bossName: '차원의 군주', bossEmoji: '🌌',
+    { id: 5, name: '🌌 차원의 틈', reqLv: 110, bgIdx: 10, mobName: '차원 표류자', mobEmoji: '🌀', bossName: '차원의 군주', bossEmoji: '🌌',
       hp: 1200000, atk: 4500, exp: 180000, gold: 110000, tierWeights: [[10, 65], [11, 35]], tierLabel: '10티어 65% · 11티어 35%' },
   ];
   // 구세이브 인덱스 이관표는 ZONE_MAP_VER와 함께 위에서 정의한다
   function zoneIdx() { return clamp(Math.floor(+S.zone || 0), 0, ZONES.length - 1); }
   function zoneBgIdx() { const z = ZONES[zoneIdx()]; return z && z.bgIdx !== undefined ? z.bgIdx : zoneIdx(); }
-  // 사냥터별 티어 뽑기 — Lv.100 차원의 틈만 10티어 65% · 11티어 35%
+  // 사냥터별 티어 뽑기 — 🌌 차원의 틈(Lv.110)만 10티어 65% · 11티어 35%
   function rollZoneTier(zi) {
     const z = ZONES[clamp(Math.floor(+zi || 0), 0, ZONES.length - 1)];
     if (!z) return 1;
@@ -1265,7 +1300,7 @@
       permAlloc: { exp: 0, mobCap: 0, regen: 0, cd: 0, critDmg: 0, bossDmg: 0, poisonHit: 0 },
       goldDmgUp: 0,   // v3.0.0: 골드 영구 강화 구매 횟수 (50억 G당 최종 피해 +0.5%)
       migrated_v239_arrow_refund: true,   // v2.3.9: 신규 세이브는 '추가 화살' 환불이 이미 반영됨
-      expTickets: 0, raidTickets: 0,
+      expTickets: 0, raidTickets: 0, raidTickets11: 0,
       finalResetVer: FINAL_RESET_VER, stoneResetVer: STONE_RESET_VER,
       migrated_v221_supreme_gem_wipe: true,   // v2.2.1: 기존 세이브의 최상급 보석 1회 초기화 플래그 (신규 세이브는 처음부터 true)
       promo: 0, finalCleared: 0, transKills: 0,
@@ -1277,7 +1312,8 @@
       presets: null, activePreset: 0,
       dexEquip: {}, dexBoss: {}, titles: {},
       buffs: { atkUntil: 0, expUntil: 0, dropUntil: 0 },
-      absPieces: new Array(ABS_TOTAL).fill(0), raidRuns: 0, transPieces: 0,
+      absPieces: new Array(ABS_TOTAL).fill(0), absPieces11: new Array(ABS_TOTAL).fill(0),
+      raidRuns: 0, raidRuns11: 0, transPieces: 0,
       ais: initAis(), aiTick: Date.now(),
       lastSaved: Date.now(),
     };
@@ -1323,6 +1359,7 @@
   function gemCount(type, tier) { return S.gems[gemKey(type, tier)] || 0; }
 
   let supremeWipeNotice = 0;   // v2.2.1 마이그레이션에서 실제로 지운 최상급 보석 수 (부팅 안내용)
+  let zoneLockNotice = 0;      // v3.1.0: 잠긴 사냥터(🌌 차원의 틈 Lv.110)에 있던 세이브를 아래 사냥터로 보정했을 때 안내용
   // 저장 데이터를 기본값에 병합하고 모든 수치를 정규화한다 (localStorage 복원·파일/코드 불러오기 공용)
   function migrateState(p) {
     const d = defaultState();
@@ -1433,6 +1470,15 @@
     }
     s.zoneMapVer = ZONE_MAP_VER;
     s.zone = clamp(Math.floor(+s.zone || 0), 0, ZONES.length - 1);
+    // v3.1.0: 🌌 차원의 틈 입장 조건이 Lv.100 → Lv.110으로 올라, 예전 세이브가 잠긴 사냥터에 있으면
+    //   입장 가능한 가장 높은 사냥터로 1회 보정한다 (레벨·장비·골드·환생 기록은 그대로)
+    if (ZONES[s.zone] && s.lv < ZONES[s.zone].reqLv) {
+      let nz = 0;
+      for (let i = 0; i < ZONES.length; i++) if (s.lv >= ZONES[i].reqLv) nz = i;
+      zoneLockNotice = s.zone + 1;
+      s.zone = nz;
+      s.kills = 0; s.nextBoss = 15;
+    }
     // 사냥터 난이도 10단계: 0 노멀 · 1 하드 · 2 나이트메어 · 3 헬 · 4 인페르노 · 5 토먼트 · 6 카오스 · 7 어비스 · 8 아포칼립스 · 9 이터널
     // zoneClear[zone] = 해금 단계(0 미클리어, N = N-1단계 보스 처치)
     s.zoneDiff = clamp(Math.floor(+s.zoneDiff || 0), 0, DIFF_MAX);
@@ -1453,6 +1499,7 @@
     if (srcStoneVer < STONE_RESET_VER) s.stones = 0;
     s.stoneResetVer = STONE_RESET_VER;
     s.raidTickets = Math.max(0, Math.floor(+s.raidTickets || 0));
+    s.raidTickets11 = Math.max(0, Math.floor(+s.raidTickets11 || 0));   // v3.1.0: 🌌 창세 레이드 입장권
     s.protects = Math.max(0, Math.floor(+s.protects || 0));
     s.summons = Math.max(0, Math.floor(+s.summons || 0));
     s.expTickets = Math.max(0, Math.floor(+s.expTickets || 0));
@@ -1473,7 +1520,11 @@
     BUFF_KEYS.forEach(k => { s.buffs[k] = Math.max(0, Math.floor(+s.buffs[k] || 0)); });
     const pieces = Array.isArray(s.absPieces) ? s.absPieces : [];
     s.absPieces = new Array(ABS_TOTAL).fill(0).map((_, i) => Math.max(0, Math.floor(+pieces[i] || 0)));
+    // v3.1.0: 🌌 창세 조각 도감 49칸 (구세이브는 전부 0에서 시작)
+    const pieces11 = Array.isArray(s.absPieces11) ? s.absPieces11 : [];
+    s.absPieces11 = new Array(ABS_TOTAL).fill(0).map((_, i) => Math.max(0, Math.floor(+pieces11[i] || 0)));
     s.raidRuns = Math.max(0, Math.floor(+s.raidRuns || 0));
+    s.raidRuns11 = Math.max(0, Math.floor(+s.raidRuns11 || 0));
     // v2.3.8: 🌈 초월 조각 (불멸 장비 분해로 획득 · 초월 장비 수치 리롤 재료)
     s.transPieces = Math.max(0, Math.floor(+s.transPieces || 0));
     if (typeof s.aiTick !== 'number') s.aiTick = Date.now();
@@ -6129,6 +6180,8 @@
       if (S.lv >= MAX_LEVEL) {
         S.exp = 0;
         toast('🎉 만렙 Lv.' + MAX_LEVEL + ' 달성! 🔄 환생이 가능해요');
+      } else if (S.lv === REBIRTH_LV) {
+        toast('🔄 Lv.' + REBIRTH_LV + ' 달성! 지금 환생할 수 있어요 (계속 사냥하면 Lv.' + MAX_LEVEL + '까지)');
       } else if (PROMO_REQ.indexOf(S.lv) >= 0) {
         toast('🎖️ Lv.' + S.lv + ' 달성! 승급 시험에 도전할 수 있어요');
       }
@@ -6152,10 +6205,15 @@
       S.expTickets++;
       toast('🎟️ 경험치 던전 입장권 획득! (보유 ' + S.expTickets + '장)');
     }
-    // 🎫 레이드 입장권: 사냥터 모든 몹·보스 처치 시 0.05% 드랍 (v2.2)
-    if (Math.random() < RAID_TICKET_CHANCE) {
+    // 🎫 태초 레이드 입장권: 사냥터 모든 몹·보스 처치 시 0.05%
+    if (Math.random() < RAID_DEFS.abs.ticketChance) {
       S.raidTickets = (S.raidTickets || 0) + 1;
-      toast('🎫 레이드 입장권 획득! (보유 ' + S.raidTickets + '장)');
+      toast('🎫 태초 레이드 입장권 획득! (보유 ' + S.raidTickets + '장)');
+    }
+    // 🌌 창세 레이드 입장권: 🌌 차원의 틈 몹·보스 처치 시 0.1% (v3.1.0)
+    if (S.zone === RAID_DEFS.gen.ticketZone && Math.random() < RAID_DEFS.gen.ticketChance) {
+      S.raidTickets11 = (S.raidTickets11 || 0) + 1;
+      toast('🌌 창세 레이드 입장권 획득! (보유 ' + S.raidTickets11 + '장)');
     }
     if (m.boss && !m.summon) S.dexBoss[S.zone] = (S.dexBoss[S.zone] || 0) + 1;
     // 보스 처치 → 그 사냥터의 다음 난이도 해금 (노멀→하드→나이트메어→헬→인페르노)
@@ -7000,6 +7058,7 @@
     const z = ZONES[zoneIdx()];
     const d = zoneDiff();
     if (S.lv >= MAX_LEVEL) return '만렙 · ' + z.name + ' 사냥 중';
+    if (S.lv >= REBIRTH_LV) return '🔄 환생 가능 · ' + z.name + ' 사냥 중';
     const buffed = buffActive('exp');
     const st = calcStats();
     const exMul = st.expMult || 1;
@@ -7061,7 +7120,8 @@
     $('hpTxt').textContent = 'HP ' + fmt(player.hp) + '/' + fmt(st.maxHp);
     const expPct = S.lv >= MAX_LEVEL ? 100 : clamp(S.exp / need * 100, 0, 100);
     $('expBar').style.width = expPct + '%';
-    $('expTxt').textContent = S.lv >= MAX_LEVEL ? 'MAX · 환생 가능!' : 'EXP ' + expPct.toFixed(0) + '%';
+    $('expTxt').textContent = S.lv >= MAX_LEVEL ? 'MAX · 환생 가능!'
+      : ((S.lv >= REBIRTH_LV ? '🔄 환생 가능 · ' : '') + 'EXP ' + expPct.toFixed(0) + '%');
     const expLine = $('expLine');
     if (expLine) expLine.textContent = S.lv >= MAX_LEVEL ? '경험치 ' + fmt(S.exp) + ' / MAX' : 'EXP ' + fmt(S.exp) + ' / ' + fmt(need);
     updateExpLeft();
@@ -7095,7 +7155,7 @@
     $('btnAuto').classList.toggle('on', !!S.auto);
 
     const rbtn = $('btnRebirth');
-    if (S.lv >= MAX_LEVEL) { rbtn.style.display = 'inline-block'; rbtn.classList.add('rebirth-ready'); }
+    if (S.lv >= REBIRTH_LV) { rbtn.style.display = 'inline-block'; rbtn.classList.add('rebirth-ready'); }
     else { rbtn.style.display = 'none'; rbtn.classList.remove('rebirth-ready'); }
     $('skStorm').classList.toggle('lock', S.skills.storm <= 0);
     updateBuffHud();
@@ -8454,26 +8514,29 @@
     const nextReb = S.rebirth + 1;
     const gain = 20;   // v2.1: 매 환생 +20pt 고정
     let h = mHead('🔄 환생 (Rebirth)');
-    h += '<div class="card"><div class="row"><strong>' + S.rebirth + '환생 → ' + nextReb + '환생</strong><span class="r4">Lv.' + MAX_LEVEL + ' 필요</span></div>';
+    h += '<div class="card"><div class="row"><strong>' + S.rebirth + '환생 → ' + nextReb + '환생</strong><span class="r4">Lv.' + REBIRTH_LV + ' 이상</span></div>';
     h += '<div class="sub" style="margin-top:6px">✅ <strong>유지</strong>: 장착·가방 장비, 보석, 강화 수치, 파괴방지권, 강화석, 물약·소환석, 펫(레벨 포함), 도감, <strong>칭호(개당 영구 공격력 +2%)</strong>, <strong>무한 초월 보스 처치 기록</strong>, 영구 파밍 포인트<br>💰 <strong>골드도 그대로 유지</strong>됩니다<br><br>';
     h += '🔄 <strong>초기화</strong>: 레벨(Lv.1), 경험치, 스킬 포인트·스킬, 일반 스탯, 승급 단계, <strong>끝판왕 1~5단계 진행(1단계부터 다시)</strong><br><br>';
     h += '🎁 <strong>환생 보상</strong>: 영구 파밍 <strong>+' + gain + 'pt</strong> 지급 (누적 ' + (S.permTotal + gain) + 'pt) — 매 환생 고정 +20pt';
     h += '</div></div>';
     h += '<div class="card"><div class="sub">영구 스탯 포인트는 환생해도 사라지지 않고 계속 쌓입니다. (파밍 3종: 경험치·유지수·리젠 + 전투 4종: 쿨감·치피·보스피해·포이즌 명중)</div></div>';
+    h += '<div class="card" style="background:#0e749033;border-color:#38bdf8"><div class="row"><strong>🔄 환생 조건 Lv.' + REBIRTH_LV + '</strong><span class="tiny">만렙 Lv.' + MAX_LEVEL + '</span></div>' +
+      '<div class="sub">Lv.' + REBIRTH_LV + '만 넘으면 언제든 환생할 수 있어요. 환생하지 않고 계속 사냥하면 Lv.' + MAX_LEVEL + '까지 레벨업되고, Lv.101~' + MAX_LEVEL + '도 레벨업마다 스탯 +5 · SP +1을 받습니다.</div>' +
+      '<div class="tiny">🌌 차원의 틈 입장은 Lv.' + ZONES[5].reqLv + '입니다.</div></div>';
     {
       const instDef = SKILLS_DEF.find(x => x.id === 'instinct');
       h += '<div class="card" style="background:#3b076433;border-color:#a855f7"><strong>🌟 환생 전용</strong>' +
         '<div class="sub">사냥 본능 해금 상한 Lv.' + skillLvCap(instDef) + ' → 포이즌 화살 발동 ' + Math.min(20, skillLvCap(instDef) * POISON.procPerLv) + '% · 포이즌 파편 ' + poisonFragmentCount() + '방향</div>' +
         '<div class="tiny">해금 스킬은 환생 1회당 +1Lv (사냥 본능 20환 · 약점 간파 50환 · 신궁의 영역 100환)<br>포이즌 파편은 30·35·40·45·50환마다 +1방향 (기본 3 → 최대 8방향)</div></div>';
     }
-    h += '<button class="btn purple" style="width:100%;padding:12px;font-size:13px" onclick="G.doRebirth()"' + (S.lv < MAX_LEVEL ? ' disabled' : '') + '>' + (S.lv >= MAX_LEVEL ? '🌟 지금 환생하기 (+' + gain + 'pt)' : 'Lv.' + MAX_LEVEL + ' 달성 시 환생 가능') + '</button>';
+    h += '<button class="btn purple" style="width:100%;padding:12px;font-size:13px" onclick="G.doRebirth()"' + (S.lv < REBIRTH_LV ? ' disabled' : '') + '>' + (S.lv >= REBIRTH_LV ? '🌟 지금 환생하기 (+' + gain + 'pt)' : 'Lv.' + REBIRTH_LV + ' 달성 시 환생 가능') + '</button>';
     openModal(h);
   }
   G.openRebirth = openRebirth;
   G.doRebirth = () => {
     if (raidBlock()) return;
     if (dungeon.on) return toast('🎟️ 경험치 던전 중에는 환생할 수 없어요.');
-    if (S.lv < MAX_LEVEL) return;
+    if (S.lv < REBIRTH_LV) return toast('Lv.' + REBIRTH_LV + '부터 환생할 수 있어요.');
     S.rebirth++;
     const gain = 20;                        // v2.1: 매 환생 +20pt 고정
     S.permPts += gain;
@@ -8492,7 +8555,7 @@
     openModal(mHead('🔄 환생 완료!') +
       '<div class="card"><strong>' + S.rebirth + '환생 달성!</strong><div class="sub">영구 파밍 +' + gain + 'pt 지급 (누적 ' + S.permTotal + 'pt)</div>' +
       '<div class="sub">📊 스탯 창에서 영구 스탯 7종(파밍 3 + 전투 4)에 분배하세요!</div></div>' +
-      '<div class="card"><div class="sub">다시 Lv.' + MAX_LEVEL + '을 찍으면 다음 환생에서도 +20pt를 받습니다.</div></div>' +
+      '<div class="card"><div class="sub">다시 Lv.' + REBIRTH_LV + '을 찍으면 다음 환생에서도 +20pt를 받습니다.</div></div>' +
       '<div class="card"><div class="sub">⚔️ <strong>끝판왕 1~5단계 진행 초기화</strong> — 1단계부터 다시 도전합니다. <strong>무한 초월 보스 기록</strong>과 이미 얻은 <strong>칭호</strong>(개당 영구 공격력 +2%)는 그대로 유지됩니다.</div></div>');
   };
 
@@ -8687,15 +8750,15 @@
     h += '<button class="menu-btn" onclick="G.openDex()"><span class="ic">📖</span>도감</button>';
     h += '<button class="menu-btn" onclick="G.openTower()"><span class="ic">🚧</span>보스타워<span class="tiny">공사중</span></button>';
     h += '<button class="menu-btn' + (S.expTickets > 0 ? ' hot' : '') + '" onclick="G.enterDungeon()"><span class="ic">🎟️</span>경치던전(' + S.expTickets + ')</button>';
-    h += '<button class="menu-btn' + ((S.raidTickets || 0) > 0 ? ' hot' : '') + '" onclick="G.openRaid(\'entry\')"><span class="ic">⚔️</span>레이드<span class="tiny">🎫' + (S.raidTickets || 0) + '</span></button>';
+    h += '<button class="menu-btn' + (((S.raidTickets || 0) > 0 || (S.raidTickets11 || 0) > 0) ? ' hot' : '') + '" onclick="G.openRaid(\'entry\')"><span class="ic">⚔️</span>레이드<span class="tiny">🎫' + (S.raidTickets || 0) + ' · 🌌' + (S.raidTickets11 || 0) + '</span></button>';
     h += '<button class="menu-btn" onclick="G.openFinal()"><span class="ic">⚔️</span>끝판왕</button>';
     h += '<button class="menu-btn" onclick="G.openPromote()"><span class="ic">🎖️</span>승급</button>';
     h += '<button class="menu-btn" onclick="G.doSummon()"><span class="ic">👹</span>소환(' + S.summons + ')</button>';
     h += '<button class="menu-btn' + (pending > 0 ? ' hot' : '') + '" onclick="G.openStat()"><span class="ic">📊</span>스탯' + (pending > 0 ? ' +' + pending : '') + '</button>';
     h += '<button class="menu-btn" onclick="G.openSave()"><span class="ic">💾</span>저장/불러오기</button>';
-    h += '<button class="menu-btn' + (S.lv >= MAX_LEVEL ? ' hot' : '') + '" onclick="G.openRebirth()"><span class="ic">🔄</span>환생</button>';
+    h += '<button class="menu-btn' + (S.lv >= REBIRTH_LV ? ' hot' : '') + '" onclick="G.openRebirth()"><span class="ic">🔄</span>환생</button>';
     h += '</div>';
-    h += '<div class="card" style="margin-top:10px"><div class="tiny">아처 RPG ' + VER_TEXT + ' · Lv.' + MAX_LEVEL + ' 만렙 · 무제한 환생<br>자동 저장됩니다. 환생 시 레벨·스킬·일반 스탯·승급만 초기화되고 골드는 유지돼요.</div></div>';
+    h += '<div class="card" style="margin-top:10px"><div class="tiny">아처 RPG ' + VER_TEXT + ' · Lv.' + MAX_LEVEL + ' 만렙 · 환생 Lv.' + REBIRTH_LV + ' · 무제한 환생<br>자동 저장됩니다. 환생 시 레벨·스킬·일반 스탯·승급만 초기화되고 골드는 유지돼요.</div></div>';
     openModal(h);
   }
   G.openMenu = openMenu;
@@ -8727,132 +8790,168 @@
   };
 
   /* ================= ⚔️ 타임어택 협동 레이드 & 👑 절대 조각 도감 ================= */
-  const raid = { on: false, startAt: 0, endAt: 0, dmg: 0, boss: null, arrows: [], ai: [], marks: [], died: false, nextAtkAt: 0 };
+  const raid = { on: false, startAt: 0, endAt: 0, dmg: 0, boss: null, arrows: [], ai: [], marks: [], died: false, nextAtkAt: 0, def: 'abs', hp: RAID_HP };
   let raidTab = 'entry';
+  let raidKind = 'abs';   // v3.1.0: 현재 고른 레이드 ('abs' 👑 태초 · 'gen' 🌌 창세)
 
-  function absCount() { let n = 0; S.absPieces.forEach(c => { if (c > 0) n++; }); return n; }
-  function absSurplus() { return S.absPieces.reduce((a, c) => a + Math.max(0, c - 1), 0); }
-  function raidGradeOf(dmg) {
+  function absPiecesOf(rk) {
+    const key = raidDef(rk).piecesKey;
+    const arr = Array.isArray(S[key]) ? S[key] : [];
+    const out = new Array(ABS_TOTAL).fill(0);
+    for (let i = 0; i < ABS_TOTAL; i++) out[i] = Math.max(0, Math.floor(+arr[i] || 0));
+    S[key] = out;
+    return S[key];
+  }
+  function raidTickets(rk) { return Math.max(0, Math.floor(+(S[raidDef(rk).ticketKey] || 0))); }
+  function absCount(rk) { let n = 0; absPiecesOf(rk).forEach(c => { if (c > 0) n++; }); return n; }
+  function absSurplus(rk) { return absPiecesOf(rk).reduce((a, c) => a + Math.max(0, c - 1), 0); }
+  function raidGradeOf(dmg, rk) {
+    const def = raidDef(rk);
     let g = RAID_GRADES[0];
-    RAID_GRADES.forEach(x => { if (dmg >= x.min) g = x; });
+    RAID_GRADES.forEach(x => { if (dmg >= x.min * def.gradeMult) g = x; });
     return g;
   }
-  function grantAbsPieces(n) {
+  function grantAbsPieces(n, rk) {
+    const arr = absPiecesOf(rk);
     const got = [];
     for (let i = 0; i < n; i++) {
       // 1~49번 완전 랜덤 — 빈 칸 우선 없이 매번 뽑아서 중복 조각도 나온다
       const idx = rnd(ABS_TOTAL);
-      S.absPieces[idx] = (S.absPieces[idx] || 0) + 1;
+      arr[idx] = (arr[idx] || 0) + 1;
       got.push(idx + 1);
     }
     return got;
   }
 
-  function gradeTableHtml(cur) {
-    const ranges = {
-      C: '0 ~ 500만 미만', B: '500만 ~ 2,000만 미만', A: '2,000만 ~ 8,000만 미만',
-      S: '8,000만 ~ 3억 미만', SS: '3억 ~ 10억 미만', SSS: '10억 이상',
-    };
+  function gradeTableHtml(cur, rk) {
+    const def = raidDef(rk);
     let h = '<table class="grade-tbl"><tr><th>등급</th><th>내 딜량</th><th>조각 보상</th></tr>';
     RAID_GRADES.slice().reverse().forEach(x => {
+      const lo = x.min * def.gradeMult;
+      const nx = RAID_GRADES[RAID_GRADES.indexOf(x) + 1];
+      const range = nx ? (fmt(lo) + ' ~ ' + fmt(nx.min * def.gradeMult - 1) + ' 미만') : (fmt(lo) + ' 이상');
       let rew = (x.p >= 1) ? '1개 확정' : (Math.round(x.p * 100) + '% 확률 1개');
       if (x.extra > 0) rew += ' + ' + Math.round(x.extra * 100) + '% 확률 +1개';
-      h += '<tr' + (x.g === cur ? ' style="background:#450a0a"' : '') + '><td class="g">' + x.g + '</td><td>' + ranges[x.g] + '</td><td>' + rew + '</td></tr>';
+      h += '<tr' + (x.g === cur ? ' style="background:#450a0a"' : '') + '><td class="g">' + x.g + '</td><td>' + range + '</td><td>' + rew + '</td></tr>';
     });
     return h + '</table><div class="tiny" style="margin-top:4px">조각 0개인 판에는 위로 보상으로 💎 강화석 +' + RAID_CONSOL_STONE + '개</div>';
   }
 
-  function openRaid(tab) {
+  // v3.1.0: 👑 태초(10T 절대) · 🌌 창세(11T 절대) 레이드 선택 카드 — 입장권과 조각 도감은 각각 따로
+  function raidPickHtml() {
+    let h = '<div class="raid-pick">';
+    RAID_KINDS.forEach(k => {
+      const d = RAID_DEFS[k];
+      h += '<button class="raid-pick-btn' + (k === raidKind ? ' on' : '') + '" onclick="G.openRaid(\'' + raidTab + '\',\'' + k + '\')">' +
+        '<span class="rp-t">' + d.tab + '</span>' +
+        '<span class="rp-s">' + d.rewardLabel + ' · ' + d.ticketIcon + ' ' + raidTickets(k) + '장</span>' +
+        '<span class="rp-s">🧩 ' + absCount(k) + '/49</span></button>';
+    });
+    return h + '</div>';
+  }
+
+  function openRaid(tab, rk) {
     if (typeof tab === 'string') raidTab = (tab === 'pieces') ? 'pieces' : 'entry';
-    const got = absCount(), sur = absSurplus();
+    if (rk && RAID_DEFS[rk]) raidKind = rk;
+    const def = raidDef(raidKind);
+    const got = absCount(raidKind), sur = absSurplus(raidKind);
     let h = mHead('⚔️ 절대 레이드');
+    h += raidPickHtml();
     h += '<div class="tabs">';
-    h += '<div class="tab' + (raidTab === 'entry' ? ' active' : '') + '" onclick="G.openRaid(\'entry\')">⚔️ 레이드</div>';
-    h += '<div class="tab' + (raidTab === 'pieces' ? ' active' : '') + '" onclick="G.openRaid(\'pieces\')">🧩 조각 도감 ' + got + '/49</div>';
+    h += '<div class="tab' + (raidTab === 'entry' ? ' active' : '') + '" onclick="G.openRaid(\'entry\',\'' + raidKind + '\')">⚔️ ' + def.tab + '</div>';
+    h += '<div class="tab' + (raidTab === 'pieces' ? ' active' : '') + '" onclick="G.openRaid(\'pieces\',\'' + raidKind + '\')">🧩 조각 도감 ' + got + '/49</div>';
     h += '</div>';
     if (raidTab === 'entry') {
-      const rt = S.raidTickets || 0;
-      h += '<div class="card" style="border-color:#f87171"><div class="row"><strong>⚔️ 타임어택 협동 레이드</strong><span class="tiny">🎫 입장권 ' + rt + '장</span></div>';
-      h += '<div class="sub">60초 동안 거대 보스(<strong>5,000억 HP</strong>)에게 최대 딜량을 넣으세요. 랭킹 AI 아처 3명이 함께 활을 쏩니다.<br>보스가 <strong>2.5~3.5초마다 경고 장판</strong>을 깔아 공격하니 피하거나 버티세요. HP가 0이 되면 그때까지의 딜량으로 종료됩니다.<br>v2.2부터 <strong>레이드 입장권 1장</strong>이 필요하고, 사냥터 일반 몹·보스를 잡으면 0.05% 확률로 떨어집니다.</div>';
-      h += '<button class="btn red" style="width:100%;margin-top:8px;padding:12px;font-size:13px" onclick="G.startRaid()"' + (rt < 1 ? ' disabled' : '') + '>' +
-        (rt < 1 ? '🎫 입장권 없음 · 사냥으로 0.05% 획득' : '⚔️ 입장하기 (🎫 1장 사용)') + '</button></div>';
-      h += '<div class="card"><strong>딜량 등급 기준</strong>' + gradeTableHtml('') + '</div>';
-      h += '<div class="card"><div class="row"><strong>🧩 절대 조각</strong><span class="r8">' + got + ' / 49</span></div>';
+      const rt = raidTickets(raidKind);
+      h += '<div class="card" style="border-color:#f87171"><div class="row"><strong>' + def.tab + '</strong><span class="tiny">' + def.ticketIcon + ' ' + def.ticketLabel + ' ' + rt + '장</span></div>';
+      h += '<div class="sub">60초 동안 거대 보스(<strong>' + bigHp(def.hp) + ' HP</strong>)에게 최대 딜량을 넣으세요. 랭킹 AI 아처 3명이 함께 활을 쏩니다.<br>보스가 <strong>2.5~3.5초마다 경고 장판</strong>을 깔아 공격하니 피하거나 버티세요. HP가 0이 되면 그때까지의 딜량으로 종료됩니다.<br><strong>' + def.ticketIcon + ' ' + def.ticketLabel + ' 1장</strong>이 필요하고, ' + def.ticketHint + ' 떨어집니다.</div>';
+      h += '<button class="btn red" style="width:100%;margin-top:8px;padding:12px;font-size:13px" onclick="G.startRaid(\'' + raidKind + '\')"' + (rt < 1 ? ' disabled' : '') + '>' +
+        (rt < 1 ? def.ticketIcon + ' 입장권 없음 · ' + def.ticketHint : '⚔️ 입장하기 (' + def.ticketIcon + ' 1장 사용)') + '</button></div>';
+      h += '<div class="card"><strong>딜량 등급 기준</strong>' + gradeTableHtml('', raidKind) + '</div>';
+      h += '<div class="card"><div class="row"><strong>' + def.codexName + '</strong><span class="r8">' + got + ' / 49</span></div>';
       h += '<div class="sub">중복 여유분 <strong>' + sur + '개</strong> · 7×7 도감에서 빈 칸을 탭하면 여유분 3개로 1칸을 열 수 있어요.</div>';
-      h += '<button class="btn purple" style="width:100%;margin-top:6px" onclick="G.openRaid(\'pieces\')">🧩 조각 도감 열기</button></div>';
-      h += '<div class="card"><div class="tiny">레이드 횟수 ' + (S.raidRuns || 0) + '회 · 불멸·초월·절대 등급은 자동 판매·분해에서 제외됩니다.</div></div>';
+      h += '<button class="btn purple" style="width:100%;margin-top:6px" onclick="G.openRaid(\'pieces\',\'' + raidKind + '\')">🧩 조각 도감 열기</button></div>';
+      h += '<div class="card"><div class="tiny">' + def.name + ' · 레이드 ' + (S[def.runKey] || 0) + '회 · 완성 보상 ' + def.rewardName + '<br>두 입장권은 따로 쌓입니다 — 🎫 태초는 모든 사냥터 0.05%, 🌌 창세는 🌌 차원의 틈에서만 0.1%.<br>불멸·초월·절대 등급은 자동 판매·분해에서 제외됩니다.</div></div>';
     } else {
+      const arr = absPiecesOf(raidKind);
       let cells = '';
       for (let i = 0; i < ABS_TOTAL; i++) {
-        const c = S.absPieces[i] || 0;
-        cells += '<button class="abcell' + (c > 0 ? ' on' : '') + '" onclick="G.absCell(' + i + ')">' +
-          (c > 0 ? '<span style="position:absolute;left:1px;top:0;font-size:7px">👑</span>' : '') +
+        const c = arr[i] || 0;
+        cells += '<button class="abcell' + (c > 0 ? ' on' : '') + '" onclick="G.absCell(' + i + ',\'' + raidKind + '\')">' +
+          (c > 0 ? '<span style="position:absolute;left:1px;top:0;font-size:7px">' + (raidKind === 'gen' ? '🌌' : '👑') + '</span>' : '') +
           '<span class="n">' + (i + 1) + '</span>' + (c > 1 ? '<span class="c">×' + c + '</span>' : '') + '</button>';
       }
-      h += '<div class="card"><div class="row"><strong>👑 절대 조각 도감</strong><span class="r8">' + got + ' / 49</span></div>';
+      h += '<div class="card"><div class="row"><strong>' + def.codexName + '</strong><span class="r8">' + got + ' / 49</span></div>';
       h += '<div class="sub">중복 여유분 <strong>' + sur + '개</strong> · 빈 칸을 탭하면 여유분 3개를 써서 그 칸을 열 수 있어요.</div>';
       h += '<div class="abs-grid">' + cells + '</div></div>';
       if (got >= ABS_TOTAL) {
         h += '<div class="card" style="border-color:#ff4d4d"><strong class="r8">49칸 완성!</strong>' +
-          '<div class="sub">부위를 골라 10티어 👑 절대 장비(×20.0 · 수치 85~120% · 3소켓 확정 · 랜덤 세트)를 받으세요. 수령하면 각 칸에서 1개씩 차감됩니다.</div>' +
-          '<button class="btn" style="width:100%;margin-top:8px;padding:11px;background:linear-gradient(135deg,#ff4d4d,#fbbf24);color:#1c1917" onclick="G.absReward()">👑 절대 장비 받기</button></div>';
+          '<div class="sub">부위를 골라 ' + def.rewardName + '(×20.0 · 수치 85~120% · 3소켓 확정 · 랜덤 세트)를 받으세요. 수령하면 각 칸에서 1개씩 차감됩니다.</div>' +
+          '<button class="btn" style="width:100%;margin-top:8px;padding:11px;background:linear-gradient(135deg,#ff4d4d,#fbbf24);color:#1c1917" onclick="G.absReward(\'' + raidKind + '\')">' + (raidKind === 'gen' ? '🌌 창세 절대 장비 받기' : '👑 절대 장비 받기') + '</button></div>';
       } else {
-        h += '<div class="card"><strong>49칸 완성 보상</strong><div class="sub">모든 칸을 채우면 원하는 부위의 10티어 👑 절대 장비를 받습니다. (현재 ' + got + '/49)</div></div>';
+        h += '<div class="card"><strong>49칸 완성 보상</strong><div class="sub">모든 칸을 채우면 원하는 부위의 ' + def.rewardName + '를 받습니다. (현재 ' + got + '/49)</div></div>';
       }
-      h += '<div class="card"><div class="tiny">레이드 결과 등급이 높을수록 조각을 더 받습니다. 중복 조각은 ×수량으로 표시됩니다.</div></div>';
+      h += '<div class="card"><div class="tiny">' + (raidKind === 'abs' ? '🌌 창세 레이드 조각은 위의 🌌 창세 레이드 버튼에서 따로 모읍니다.' : '👑 태초 레이드 조각은 위의 👑 태초 레이드 버튼에서 따로 모읍니다.') + '<br>레이드 결과 등급이 높을수록 조각을 더 받습니다. 중복 조각은 ×수량으로 표시됩니다.</div></div>';
     }
     openModal(h);
   }
   G.openRaid = openRaid;
-  G.startRaid = () => startRaid();
+  G.startRaid = (rk) => startRaid(rk);
 
-  G.absCell = (i) => {
+  G.absCell = (i, rk) => {
+    const kind = RAID_DEFS[rk] ? rk : 'abs';
+    const arr = absPiecesOf(kind);
     if (i < 0 || i >= ABS_TOTAL) return;
-    const cur = S.absPieces[i] || 0;
+    const cur = arr[i] || 0;
     if (cur > 0) return toast('조각 #' + (i + 1) + ' · ' + cur + '개 보유');
-    if (absSurplus() < 3) return toast('중복 조각 여유분이 3개 필요해요. (현재 ' + absSurplus() + '개)');
+    if (absSurplus(kind) < 3) return toast('중복 조각 여유분이 3개 필요해요. (현재 ' + absSurplus(kind) + '개)');
     let need = 3;
-    const order = S.absPieces.map((c, k) => ({ k: k, c: c })).filter(o => o.c > 1).sort((a, b) => b.c - a.c);
-    order.forEach(o => { while (need > 0 && S.absPieces[o.k] > 1) { S.absPieces[o.k]--; need--; } });
-    S.absPieces[i] = 1;
-    save(); renderHUD(); openRaid('pieces');
-    toast('🧩 중복 3개 → ' + (i + 1) + '번 조각 해금! (' + absCount() + '/49)');
+    const order = arr.map((c, k) => ({ k: k, c: c })).filter(o => o.c > 1).sort((a, b) => b.c - a.c);
+    order.forEach(o => { while (need > 0 && arr[o.k] > 1) { arr[o.k]--; need--; } });
+    arr[i] = 1;
+    save(); renderHUD(); openRaid('pieces', kind);
+    toast('🧩 중복 3개 → ' + (i + 1) + '번 조각 해금! (' + absCount(kind) + '/49)');
   };
 
-  G.absReward = () => {
-    if (absCount() < ABS_TOTAL) return toast('49칸을 모두 모아야 해요. (' + absCount() + '/49)');
-    let h = mHead('👑 절대 장비 선택');
-    h += '<div class="card"><div class="sub">받을 부위를 고르세요. 10티어(태초) · 👑 절대 등급 · ×20.0 × 수치 85~120% · 3소켓 확정 · 세트는 랜덤입니다.</div></div>';
+  G.absReward = (rk) => {
+    const kind = RAID_DEFS[rk] ? rk : 'abs';
+    const def = raidDef(kind);
+    if (absCount(kind) < ABS_TOTAL) return toast('49칸을 모두 모아야 해요. (' + absCount(kind) + '/49)');
+    let h = mHead(def.rewardName + ' 선택');
+    h += '<div class="card"><div class="sub">받을 부위를 고르세요. ' + def.rewardName + ' · ×20.0 × 수치 85~120% · 3소켓 확정 · 세트는 랜덤입니다.</div></div>';
     h += '<div class="abs-parts">';
     SLOTS.forEach(sl => {
-      h += '<button class="btn" style="background:linear-gradient(135deg,#ff4d4d,#fbbf24);color:#1c1917" onclick="G.absClaim(\'' + sl + '\')">' + SLOT_ICON[sl] + ' ' + SLOT_KR[sl] + '<br><span style="font-size:9px;font-weight:800">' + TIER_NAMES[sl][9] + '</span></button>';
+      h += '<button class="btn" style="background:linear-gradient(135deg,#ff4d4d,#fbbf24);color:#1c1917" onclick="G.absClaim(\'' + sl + '\',\'' + kind + '\')">' + SLOT_ICON[sl] + ' ' + SLOT_KR[sl] + '<br><span style="font-size:9px;font-weight:800">' + TIER_NAMES[sl][def.tier - 1] + '</span></button>';
     });
     h += '</div>';
-    h += '<button class="btn gray" style="width:100%;margin-top:8px" onclick="G.openRaid(\'pieces\')">돌아가기</button>';
+    h += '<button class="btn gray" style="width:100%;margin-top:8px" onclick="G.openRaid(\'pieces\',\'' + kind + '\')">돌아가기</button>';
     openModal(h);
   };
 
-  G.absClaim = (slot) => {
-    if (absCount() < ABS_TOTAL) return toast('49칸을 모두 모아야 해요.');
+  G.absClaim = (slot, rk) => {
+    const kind = RAID_DEFS[rk] ? rk : 'abs';
+    const def = raidDef(kind);
+    if (absCount(kind) < ABS_TOTAL) return toast('49칸을 모두 모아야 해요.');
     if (SLOTS.indexOf(slot) < 0) return;
     if (bagSlotFull(slot)) return toast('🎒 ' + SLOT_KR[slot] + ' 칸이 가득 찼어요. 자리를 비우고 다시 받으세요.');
-    const it = makeItem(slot, 8, 10);
+    const it = makeItem(slot, 8, def.tier);
     S.dexEquip[it.slot + '_8'] = true;
     S.bag.push(it);
-    for (let k = 0; k < ABS_TOTAL; k++) S.absPieces[k] = Math.max(0, (S.absPieces[k] || 0) - 1);
+    const arr = absPiecesOf(kind);
+    for (let k = 0; k < ABS_TOTAL; k++) arr[k] = Math.max(0, (arr[k] || 0) - 1);
     save(); renderHUD();
     const pct = it.pct || 100;
     const grade = pct >= 120 ? '🌟 SSS · 최고 수치!' : (pct >= 115 ? '💥 SS · 초극악' : (pct >= 110 ? '✨ S · 대박' : (pct >= 101 ? '🎉 A · 상급' : 'B · 기본')));
-    let h = mHead('👑 절대 장비 획득');
+    let h = mHead((kind === 'gen' ? '🌌 창세' : '👑') + ' 절대 장비 획득');
     h += '<div class="' + itemCardCls(it) + '"><div class="row"><div style="flex:1">' + itemTag(it) + ' <strong>+' + it.up + '</strong>';
     h += '<div class="sub">' + itemStatsText(it) + ' · 소켓 0/' + it.sockets + '구 · ' + SETS[it.set].name + '세트</div>';
-    h += '<div class="tiny">👑 절대 수치 <b style="color:#fbbf24">' + pct + '%</b> · 기본 ×20.0 → 실제 ×' + (20 * pct / 100).toFixed(1) + '</div>';
+    h += '<div class="tiny">' + (kind === 'gen' ? '🌌 창세' : '👑 절대') + ' 수치 <b style="color:#fbbf24">' + pct + '%</b> · ' + it.tier + '티어 기본 ×20.0 → 실제 ×' + (20 * pct / 100).toFixed(1) + '</div>';
     h += '</div></div></div>';
     h += '<div class="card"><div class="sub">수치 등급 <b>' + grade + '</b></div><div class="tiny">가방의 ' + SLOT_ICON[slot] + ' ' + SLOT_KR[slot] + ' 탭에서 확인·장착할 수 있어요.</div></div>';
     h += '<div class="stat-btns"><button class="btn green" onclick="G.openBag()">🎒 가방 보기</button>' +
-      '<button class="btn gray" onclick="G.openRaid(\'pieces\')">🏆 도감으로</button></div>';
+      '<button class="btn gray" onclick="G.openRaid(\'pieces\',\'' + kind + '\')">🏆 도감으로</button></div>';
     openModal(h);
-    toast('👑 [절대] ' + it.name + ' (' + pct + '% · ' + it.sockets + '소켓) 획득!');
+    toast((kind === 'gen' ? '🌌 ' : '👑 ') + '[절대] ' + it.name + ' (' + pct + '% · ' + it.sockets + '소켓) 획득!');
   };
 
   function raidShootFrom(shooter, st) {
@@ -8939,11 +9038,13 @@
     tickOne('poisonFrag', raid.poisonFrag, POISON.fragDot);
   }
 
-  function startRaid() {
+  function startRaid(rk) {
     if (raid.on) return;
+    const kind = RAID_DEFS[rk] ? rk : raidKind;
+    const def = raidDef(kind);
     if (dungeon.on) return toast('🎟️ 경험치 던전 중에는 레이드에 입장할 수 없어요.');
-    if ((S.raidTickets || 0) < 1) return toast('🎫 레이드 입장권이 없어요. 사냥터 몹·보스를 잡으면 0.05% 확률로 떨어집니다.');
-    S.raidTickets -= 1;
+    if (raidTickets(kind) < 1) return toast(def.ticketIcon + ' ' + def.ticketLabel + '이 없어요. ' + def.ticketHint + ' 떨어집니다.');
+    S[def.ticketKey] = raidTickets(kind) - 1;
     if (battle.kind) exitBattle();
     closeModal();
     monsters = []; arrows = []; fx = [];
@@ -8952,6 +9053,7 @@
     player.x = W / 2; player.y = H - 150;
     const bossR = Math.max(38, Math.min(58, Math.round(W * 0.15)));
     raid.on = true; raid.startAt = Date.now(); raid.endAt = Date.now() + RAID_SEC * 1000;
+    raid.def = kind; raid.hp = def.hp;
     raid.dmg = 0; raid.arrows = []; raid.marks = []; raid.died = false;
     raid.poisonBody = null; raid.poisonFrag = null;
     raid.nextAtkAt = Date.now() + 1800;
@@ -8968,7 +9070,7 @@
     $('specialHud').classList.remove('on');
     renderHUD(); renderZones();
     updateRaidHud();
-    toast('⚔️ 협동 레이드 시작! 60초간 최대 딜량을 넣으세요!');
+    toast('⚔️ ' + def.tab + ' 시작! 60초간 최대 딜량을 넣으세요!');
     save();
   }
 
@@ -8976,9 +9078,9 @@
     if (!raid.on) return;
     const left = Math.max(0, raid.endAt - Date.now());
     $('raidTimer').textContent = buffMmss(Math.ceil(left / 1000));
-    const dmgPct = raid.dmg / RAID_HP * 100;
+    const dmgPct = raid.dmg / Math.max(1, raid.hp || RAID_HP) * 100;
     $('raidDmg').textContent = '딜량 ' + fmt(raid.dmg) + ' · 보스 피해 ' + dmgPct.toFixed(4) + '%';
-    $('raidGrade').textContent = raidGradeOf(raid.dmg).g;
+    $('raidGrade').textContent = raidGradeOf(raid.dmg, raid.def).g;
     // 실제 누적 딜량 비율대로 깎인다 (5,000억 기준)
     $('raidHpFill').style.width = clamp(100 - dmgPct, 0, 100) + '%';
     $('raidTimeFill').style.width = clamp(left / (RAID_SEC * 1000) * 100, 0, 100) + '%';
@@ -8993,38 +9095,42 @@
 
   function finishRaid(early) {
     if (!raid.on) return;
+    const kind = raid.def || 'abs';
+    const def = raidDef(kind);
     const dmg = Math.round(raid.dmg);
     const died = !!raid.died;
     raid.on = false; raid.arrows = []; raid.marks = []; raid.died = false;
     $('stage').classList.remove('raid');
     $('raidHud').classList.remove('on');
-    const g = raidGradeOf(dmg);
+    const g = raidGradeOf(dmg, kind);
     // 등급별 확률 판정: C 10% · B 25% · A 50% · S 75% · SS 확정 1개 · SSS 확정 1개 + 30%로 +1개
     let n = (Math.random() < g.p) ? 1 : 0;
     if (n > 0 && g.extra > 0 && Math.random() < g.extra) n += 1;
-    const got = n > 0 ? grantAbsPieces(n) : [];
+    const got = n > 0 ? grantAbsPieces(n, kind) : [];
     let consol = 0;
     if (!n) { consol = RAID_CONSOL_STONE; S.stones += consol; }
-    S.raidRuns = (S.raidRuns || 0) + 1;
+    S[def.runKey] = Math.max(0, Math.floor(+(S[def.runKey] || 0))) + 1;
     player.hp = calcStats().maxHp;
     save(); renderHUD(); renderZones(); refreshHpBar();
-    let h = mHead('⚔️ 레이드 결과');
+    let h = mHead('⚔️ ' + def.tab + ' 결과');
     h += '<div class="card"><div class="row"><strong>달성 등급</strong><span style="font-size:20px;font-weight:900;color:#fca5a5">' + g.g + '</span></div>';
     h += '<div class="sub">내 누적 딜량 <strong>' + fmt(dmg) + '</strong>' + (died ? ' · 💀 HP 소진 (전투 불능)' : (early ? ' · 중간 종료' : ' · 60초 완주')) + '</div>';
     h += got.length
-      ? '<div class="sub">획득한 👑 절대의 조각 <strong>' + got.length + '개</strong> · ' + got.map(x => '#' + x).join(' · ') + '</div>'
-      : '<div class="sub">👑 절대의 조각 <strong>0개</strong> — 이번 판은 조각이 나오지 않았어요.</div>';
+      ? '<div class="sub">획득한 ' + def.pieceLabel + ' <strong>' + got.length + '개</strong> · ' + got.map(x => '#' + x).join(' · ') + '</div>'
+      : '<div class="sub">' + def.pieceLabel + ' <strong>0개</strong> — 이번 판은 조각이 나오지 않았어요.</div>';
     if (consol) h += '<div class="sub" style="color:#fbbf24">🎁 위로 보상: 💎 강화석 +' + consol + '개</div>';
-    h += '<div class="sub">도감 현재 <strong>' + absCount() + ' / 49</strong>칸 · 중복 조각은 ×수량으로 쌓입니다.</div></div>';
-    h += '<div class="card"><strong>등급 기준</strong>' + gradeTableHtml(g.g) + '</div>';
-    h += '<div class="stat-btns"><button class="btn purple" onclick="G.openRaid(\'pieces\')">🧩 조각 도감 보기</button><button class="btn gray" onclick="G.close()">닫기</button></div>';
+    h += '<div class="sub">' + def.codexName + ' 현재 <strong>' + absCount(kind) + ' / 49</strong>칸 · 중복 조각은 ×수량으로 쌓입니다.</div></div>';
+    h += '<div class="card"><strong>등급 기준</strong>' + gradeTableHtml(g.g, kind) + '</div>';
+    h += '<div class="stat-btns"><button class="btn purple" onclick="G.openRaid(\'pieces\',\'' + kind + '\')">🧩 조각 도감 보기</button><button class="btn gray" onclick="G.close()">닫기</button></div>';
     openModal(h);
-    toast('⚔️ 레이드 종료 · ' + g.g + '등급 · 절대 조각 ' + got.length + '개' + (consol ? ' · 💎+' + consol : ''));
+    toast('⚔️ ' + def.tab + ' 종료 · ' + g.g + '등급 · ' + def.pieceLabel + ' ' + got.length + '개' + (consol ? ' · 💎+' + consol : ''));
   }
 
   function tickRaid() {
     const st = calcStats();
     const boss = raid.boss;
+    const def = raidDef(raid.def);
+    const raidHp = Math.max(1, raid.hp || def.hp);
     drawBg('raid');
     tickHpRegen(st);
 
@@ -9033,8 +9139,8 @@
     drawMagicCircle(boss.x, boss.y + boss.r * 0.92, boss.r * 1.28, frame * 0.6, 'rgba(216,140,255,0.9)');
     drawSprite('guardian', boss.r, boss.x, boss.y, { face: 1, flash: boss.flash, scale: pulse, phase: 0 });
     if (boss.flash > 0) boss.flash--;
-    drawEntityLabel('절대의 수호신 · ' + bigHp(RAID_HP) + ' HP', boss.x, boss.y + boss.r + 14, '#ffc9c9', 9);
-    drawEntityLabel('누적 피해 ' + (raid.dmg / RAID_HP * 100).toFixed(4) + '%', boss.x, boss.y + boss.r + 26, '#fbbf24', 8);
+    drawEntityLabel(def.bossName + ' · ' + bigHp(raidHp) + ' HP', boss.x, boss.y + boss.r + 14, '#ffc9c9', 9);
+    drawEntityLabel('누적 피해 ' + (raid.dmg / raidHp * 100).toFixed(4) + '%', boss.x, boss.y + boss.r + 26, '#fbbf24', 8);
 
     // --- 보스 반격: 2.5~3.5초마다 경고 장판 → 폭발 피해 (피하거나 버티기) ---
     const nowT = Date.now();
@@ -9055,7 +9161,7 @@
           if (Math.random() * 100 < Math.min(45, st.dodge * 0.5)) {
             fx.push({ x: player.x, y: player.y - 18, text: '회피!', color: '#7dd3fc', life: 18 });
           } else {
-            const raw = st.maxHp * (0.09 + Math.random() * 0.05);
+            const raw = st.maxHp * (0.09 + Math.random() * 0.05) * (def.markMult || 1);
             const mit = Math.min(0.5, st.def / (st.def + 4000 + S.lv * 120));
             const taken = Math.max(1, Math.round(raw * (1 - mit) * (1 - st.dmgRed)));
             player.hp -= taken;
@@ -9236,6 +9342,10 @@
     const wipedN = supremeWipeNotice;
     supremeWipeNotice = 0;
     setTimeout(() => toast('💎 보유 중이던 최상급 보석 ' + fmt(wipedN) + '개를 1회 정리했어요. (v2.2.1 · 새로 얻은 보석은 그대로 유지)'), 1200);
+  }
+  if (zoneLockNotice > 0) {
+    zoneLockNotice = 0;
+    setTimeout(() => toast('🌌 차원의 틈은 Lv.' + ZONES[5].reqLv + '부터예요. 지금 레벨에 맞춰 사냥터를 옮겨 두었어요.'), 1500);
   }
 
   const offSec = Math.min(43200, Math.max(0, Math.floor((Date.now() - (S.lastSaved || Date.now())) / 1000)));
