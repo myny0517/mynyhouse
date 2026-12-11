@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v3.1.0 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v3.1.1 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -57,6 +57,23 @@
   .diff-opt .dm { display: block; font-size: 10px; color: #a1a1aa; margin-top: 3px; line-height: 1.35; }
   .diff-opt .dtag { margin-left: auto; font-size: 10px; font-weight: 900; color: #86efac; white-space: nowrap; }
   .diff-opt.lock .dtag { color: #a1a1aa; }
+  .diff-opt.eternal { border-color: #a16207; }
+  .diff-opt .dm.et { color: #fcd34d; }
+  /* v3.1.1: 난이도 팝업 상단 고정 — 스크롤해도 사라지지 않는 '현재 사냥 중' 카드 */
+  .cur-pin {
+    position: sticky; z-index: 4; top: 24px;
+    background: #3f3f46; border: 1px solid #52525b; border-radius: 11px;
+    padding: 8px 10px; margin-bottom: 8px;
+    box-shadow: 0 8px 14px -8px #000, 0 0 0 3px #18181b;
+  }
+  .cur-pin.here { background: #14321f; border-color: #22c55e; }
+  .cur-pin .cp-row { display: flex; align-items: center; gap: 9px; }
+  .cur-pin .cp-ic { font-size: 20px; }
+  .cur-pin .cp-body { display: flex; flex-direction: column; min-width: 0; }
+  .cur-pin .cp-t { font-size: 12px; font-weight: 900; color: #f4f4f5; }
+  .cur-pin .cp-s { font-size: 10px; color: #d4d4d8; margin-top: 2px; line-height: 1.3; }
+  .cur-pin .cp-tag { margin-left: auto; font-size: 10px; font-weight: 900; color: #86efac; white-space: nowrap; }
+  .cur-pin .cp-et { font-size: 10px; color: #fcd34d; margin-top: 5px; font-weight: 800; }
   .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .bar-bg { background: #27272a; border-radius: 99px; height: 12px; position: relative; overflow: hidden; }
   .bar-fill { height: 100%; transition: width 0.15s; }
@@ -468,7 +485,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v3.1.0</span>
+        <span class="ver-badge" id="uiVer">v3.1.1</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -737,7 +754,7 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v3.1.0';   // v3.1.0: 환생 Lv.100 · 차원의 틈 Lv.110 · 🌌 창세 레이드(11T 절대)
+  const VER_TEXT = 'v3.1.1';   // v3.1.1: Lv.100~109 남은 마릿수 표시 · 난이도 팝업 현재 난이도 상단 고정 · 사냥터별 이터널 최초 클리어 보상
   // v2.3.10: 💎 강화석 판매 — 상점에서 1개당 1,000,000 G
   const STONE_SELL_PRICE = 1000000;
   // 영구 파밍 3종 한도 (pt)
@@ -1299,6 +1316,7 @@
       alloc: { str: 0, agi: 0, crt: 0, vit: 0 },
       permAlloc: { exp: 0, mobCap: 0, regen: 0, cd: 0, critDmg: 0, bossDmg: 0, poisonHit: 0 },
       goldDmgUp: 0,   // v3.0.0: 골드 영구 강화 구매 횟수 (50억 G당 최종 피해 +0.5%)
+      eternalCleared: {},   // v3.1.1: 사냥터 id 0..5별 이터널(10단계) 보스 최초 클리어 여부
       migrated_v239_arrow_refund: true,   // v2.3.9: 신규 세이브는 '추가 화살' 환불이 이미 반영됨
       expTickets: 0, raidTickets: 0, raidTickets11: 0,
       finalResetVer: FINAL_RESET_VER, stoneResetVer: STONE_RESET_VER,
@@ -1384,6 +1402,11 @@
       poisonHit: clamp(Math.floor(+oldPerm.poisonHit || 0), 0, PERM_POISON_MAX),
     };
     s.goldDmgUp = Math.max(0, Math.floor(+s.goldDmgUp || 0));
+    // v3.1.1: 사냥터별 이터널 최초 클리어 기록 (없는 구세이브는 빈 객체 · 잃는 것 없음)
+    if (!s.eternalCleared || typeof s.eternalCleared !== 'object' || Array.isArray(s.eternalCleared)) s.eternalCleared = {};
+    const etSrc = s.eternalCleared;
+    s.eternalCleared = {};
+    ZONES.forEach(zz => { if (etSrc[zz.id] || etSrc[String(zz.id)]) s.eternalCleared[zz.id] = true; });
     if (permRefund > 0) s.permPts = Math.max(0, Math.floor(+s.permPts || 0)) + permRefund;
     // v2.2 환생 전용 스킬 3종이 없는 구세이브도 새 스킬 키를 0으로 채운다
     s.skills = Object.assign(emptySkills(), p.skills || {});
@@ -6225,6 +6248,14 @@
         save(); renderZones();
         toast(ZONE_DIFFS[up].icon + ' ' + ZONES[S.zone].name + ' [' + ZONE_DIFFS[up].name + '] 난이도 해금!');
       }
+      // v3.1.1: 사냥터별 👑 이터널(10단계) 보스 최초 클리어 → 골드 영구 강화 +2회 (최종 피해 +1.0%) · 환생해도 유지
+      if (S.zoneDiff === DIFF_MAX && !eternalDone(S.zone)) {
+        if (!S.eternalCleared || typeof S.eternalCleared !== 'object') S.eternalCleared = {};
+        S.eternalCleared[S.zone] = true;
+        S.goldDmgUp = Math.max(0, Math.floor(S.goldDmgUp || 0)) + 2;
+        save(); renderHUD(); renderZones();
+        toast('👑 [' + ZONES[S.zone].name + '] 이터널 최초 클리어! 💰 골드 영구 강화 +2회 (+1.0%)');
+      }
     }
     if (S.kills >= S.nextBoss) { bossPending = true; S.nextBoss += 15; }
     renderHUD();
@@ -7058,7 +7089,7 @@
     const z = ZONES[zoneIdx()];
     const d = zoneDiff();
     if (S.lv >= MAX_LEVEL) return '만렙 · ' + z.name + ' 사냥 중';
-    if (S.lv >= REBIRTH_LV) return '🔄 환생 가능 · ' + z.name + ' 사냥 중';
+    // v3.1.1: Lv.100~109는 환생 가능 상태라도 남은 마릿수를 계속 보여준다 (환생 가능 표시는 경험치 바에 있음)
     const buffed = buffActive('exp');
     const st = calcStats();
     const exMul = st.expMult || 1;
@@ -7172,7 +7203,7 @@
     const max = Math.max(0, bar.scrollWidth - bar.clientWidth);
     bar.scrollLeft = clamp(Math.round(offset), 0, max);
   }
-  window.addEventListener('resize', () => { centerActiveZone(); });
+  window.addEventListener('resize', () => { centerActiveZone(); pinTopOffset(); });
 
   function renderZones() {
     const bar = $('zoneBar');
@@ -7196,8 +7227,11 @@
     requestAnimationFrame(centerActiveZone);
   }
 
-  /* --- 사냥터 난이도 선택 (노멀 / 하드 / 나이트메어 / 헬 / 인페르노) --- */
+  /* --- 사냥터 난이도 선택 (노멀 / 하드 / … / 이터널) --- */
   function maxDiffOf(zid) { return clamp(Math.floor(S.zoneClear[zid] || 0), 0, DIFF_MAX); }
+  // v3.1.1: 사냥터별 이터널 최초 클리어 여부
+  function eternalDone(zid) { return !!((S.eternalCleared || {})[zid]); }
+  function eternalCount() { return ZONES.filter(zz => eternalDone(zz.id)).length; }
   // v2.3.8: 난이도 카드에 "등급 상향 폭"과 "🌈 초월 드랍 확률"을 함께 보여준다
   function diffRarityHint(k) {
     if (k <= 0) return '🌈 초월 드랍 없음 · 기본 등급 확률';
@@ -7209,24 +7243,43 @@
     const z = ZONES[zid];
     if (!z) return;
     const cleared = maxDiffOf(zid);
+    const isHere = (S.zone === zid);
+    const curZ = ZONES[clamp(zoneIdx(), 0, ZONES.length - 1)];
+    const curD = zoneDiff();
     let h = mHead('🗺️ ' + z.name + ' <span class="tiny">Lv.' + z.reqLv + ' 입장</span>');
+    // v3.1.1: 10단계 목록을 스크롤해도 현재 사냥 중인 난이도가 상단에 남도록 sticky 카드
+    h += '<div class="cur-pin' + (isHere ? ' here' : '') + '">' +
+      '<div class="cp-row"><span class="cp-ic">' + (isHere ? curD.icon : '🟢') + '</span><span class="cp-body">' +
+      '<span class="cp-t">' + (isHere ? ('지금 사냥 중 · ' + curD.name) : ('지금 사냥 중 · ' + curZ.name + ' ' + curD.icon + ' ' + curD.name)) + '</span>' +
+      '<span class="cp-s">' + (isHere
+        ? ('몹 HP ×' + curD.hp + ' · 공격 ×' + curD.atk + ' · EXP ×' + curD.exp + ' · 골드 ×' + curD.gold)
+        : ('이 창은 ' + z.name + ' 난이도 선택 · 아래에서 고르세요')) + '</span></span>' +
+      '<span class="cp-tag">' + (isHere ? '현재' : '내 사냥터') + '</span></div>' +
+      (isHere && eternalDone(zid) ? '<div class="cp-et">👑 이터널 최초 클리어 완료 · 💰 골드 영구 강화 +2회 (+1.0%) 반영됨</div>' : '') +
+      '</div>';
     h += '<div class="card"><div class="sub">' + z.mobEmoji + ' ' + z.mobName + ' · ' + z.bossEmoji + ' ' + z.bossName + ' · ' + z.tierLabel + '</div>' +
       '<div class="tiny">그 난이도의 보스를 처치하면 다음 난이도가 열립니다 · ' + ZONE_DIFFS.map(d => d.name).join(' → ') + '</div></div>';
     ZONE_DIFFS.forEach(d => {
       const unlocked = d.key <= cleared;
       const isCur = (S.zone === zid && S.zoneDiff === d.key);
       const need = d.key > 0 ? ZONE_DIFFS[d.key - 1].name + ' 보스 처치로 해금' : '';
-      h += '<button class="diff-opt' + (isCur ? ' cur' : '') + (unlocked ? '' : ' lock') + '" onclick="G.pickZone(' + zid + ',' + d.key + ')">' +
+      const isEt = d.key === DIFF_MAX;
+      h += '<button class="diff-opt' + (isCur ? ' cur' : '') + (unlocked ? '' : ' lock') + (isEt ? ' eternal' : '') + '" onclick="G.pickZone(' + zid + ',' + d.key + ')">' +
         '<span class="di">' + d.icon + '</span><span><span class="dn">' + d.name + '</span>' +
         '<span class="dm">몹 HP ×' + d.hp + ' · 공격 ×' + d.atk + ' · EXP ×' + d.exp + ' · 골드 ×' + d.gold + '</span>' +
         '<span class="dm" style="color:#c4b5fd">' + diffRarityHint(d.key) + '</span>' +
+        (isEt ? '<span class="dm et">👑 최초 클리어 보상 · 💰 골드 영구 강화 +2회 (+1.0%) ' + (eternalDone(zid) ? '<b style="color:#86efac">✅ 완료</b>' : '<b style="color:#fbbf24">미완료</b>') + '</span>' : '') +
         (unlocked ? '' : '<span class="dm" style="color:#f87171">🔒 ' + need + '</span>') + '</span>' +
         '<span class="dtag">' + (isCur ? '현재' : (unlocked ? '입장' : '잠금')) + '</span></button>';
     });
     h += '<div class="card"><div class="tiny" style="line-height:1.5">난이도가 높을수록 상위 등급(영웅~불멸)이 더 잘 나오고, <b>하드부터 🌈 초월 장비가 극악한 확률로 떨어집니다.</b> 장비 드랍률 자체는 그대로(일반 8% · 사냥터 보스 50% · 소환 보스 100%)이고, 초월은 드랍된 장비의 등급만 승격시키는 별도 판정입니다.</div></div>';
+    const eN = eternalCount();
+    h += '<div class="card"><div class="tiny" style="line-height:1.5">👑 <b>이터널 최초 클리어</b> — 사냥터 ' + ZONES.length + '곳의 👑 이터널(10단계) 보스를 처음 잡을 때마다 <b>💰 골드 영구 강화 +2회 (최종 피해 +1.0%)</b>를 바로 더합니다. 환생해도 유지되고, 전부 클리어하면 총 +' + (ZONES.length * 1.0).toFixed(1) + '%.</div>' +
+      '<div class="tiny" style="margin-top:3px;color:' + (eN >= ZONES.length ? '#86efac' : '#a1a1aa') + '">👑 이터널 클리어 진행 ' + eN + ' / ' + ZONES.length + '</div></div>';
     h += '<div class="card"><div class="tiny">해금 현황 · ' + ZONE_DIFFS.map((d, i) => d.icon + ' ' + d.name + ' ' + (i === 0 || cleared >= i ? '✅' : '—')).join(' / ') + '</div></div>';
     h += '<button class="btn gray" style="width:100%;margin-top:2px" onclick="G.close()">닫기</button>';
     openModal(h);
+    pinTopOffset();
   }
   function pickZone(zid, d) {
     const z = ZONES[zid];
@@ -7268,6 +7321,13 @@
     }
   }
   function closeModal() { modalBg.classList.remove('open'); hideCompare(); }
+  // v3.1.1: 고정 헤더(.m-head) 바로 아래에 '지금 사냥 중' 카드를 붙인다 (스크롤해도 남는다)
+  function pinTopOffset() {
+    const pin = modalBox.querySelector('.cur-pin');
+    const hd = modalBox.querySelector('.m-head');
+    if (!pin || !hd) return;
+    pin.style.top = Math.max(0, hd.offsetHeight - 14) + 'px';
+  }
   modalBg.addEventListener('click', e => { if (e.target === modalBg) closeModal(); });
   function mHead(t) {
     return '<div class="m-head"><div class="m-title">' + t + '</div><button class="x-btn" onclick="G.close()">닫기</button></div>';
