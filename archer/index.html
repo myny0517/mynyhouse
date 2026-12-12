@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v3.1.1 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v3.2.0 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -59,6 +59,8 @@
   .diff-opt.lock .dtag { color: #a1a1aa; }
   .diff-opt.eternal { border-color: #a16207; }
   .diff-opt .dm.et { color: #fcd34d; }
+  /* v3.2.0: 난이도 이름 옆 추정 EXP/초 — 모든 줄 같은 크기·색·굵기 (현재 난이도 강조 없음) */
+  .diff-opt .dre { font-size: 10.5px; font-weight: 800; color: #a1a1aa; margin-left: 6px; white-space: nowrap; }
   /* v3.1.1: 난이도 팝업 상단 고정 — 스크롤해도 사라지지 않는 '현재 사냥 중' 카드 */
   .cur-pin {
     position: sticky; z-index: 4; top: 24px;
@@ -116,6 +118,9 @@
     font-size: 9.5px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.4;
   }
   .mob-chip b { color: #fbbf24; font-size: 10.5px; }
+  /* v3.2.0: 몹 수 칩과 EXP/초 칩을 한 줄에 나란히 */
+  .chip-row { display: flex; align-items: center; gap: 4px; align-self: flex-start; }
+  .mob-chip.exp b { color: #86efac; }
   .mini-btn {
     border: 1px solid #52525b; background: rgba(24,24,27,0.92); color: #fff;
     border-radius: 7px; padding: 4px 6px; font-size: 10px; font-weight: 800; cursor: pointer;
@@ -485,7 +490,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v3.1.1</span>
+        <span class="ver-badge" id="uiVer">v3.2.0</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -560,7 +565,7 @@
       <div class="qa-row" id="dungeonRow" style="display:none">
         <button class="mini-btn" id="btnDungeon" style="grid-column:span 6;background:linear-gradient(135deg,#6d28d9,#a855f7);border-color:#c084fc">🎟️ 경치던전 (0)</button>
       </div>
-      <div class="mob-chip" id="mobChip">👾 <b id="mobChipN">0</b>마리</div>
+      <div class="chip-row" id="chipRow"><div class="mob-chip" id="mobChip">👾 <b id="mobChipN">0</b>마리</div><div class="mob-chip exp" id="expRateChip" style="display:none">📈 <b id="expRateN">0</b>/초</div></div>
     </div>
     <div class="toast" id="toast">사냥을 시작해 보세요!</div>
 
@@ -754,7 +759,7 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v3.1.1';   // v3.1.1: Lv.100~109 남은 마릿수 표시 · 난이도 팝업 현재 난이도 상단 고정 · 사냥터별 이터널 최초 클리어 보상
+  const VER_TEXT = 'v3.2.0';   // v3.2.0: 사냥 중 EXP/초 칩(최근 10초 실제 획득의 초당 평균) · 난이도 목록 옆 추정 EXP/초(해금된 난이도만)
   // v2.3.10: 💎 강화석 판매 — 상점에서 1개당 1,000,000 G
   const STONE_SELL_PRICE = 1000000;
   // 영구 파밍 3종 한도 (pt)
@@ -6195,6 +6200,7 @@
     if (st.expMult > 1) n = Math.round(n * st.expMult);
     if (st.permExpPct > 0) n = Math.round(n * (1 + st.permExpPct / 100));   // 영구 경험치 배율
     S.exp += n;
+    noteExpGain(n);   // v3.2.0: 사냥 중 EXP/초 — 배율까지 적용된 실제 획득량만 기록
     let leveled = false;
     while (S.lv < MAX_LEVEL && S.exp >= expNeed(S.lv)) {
       S.exp -= expNeed(S.lv);
@@ -7072,6 +7078,7 @@
     }
 
     updateMobChip();
+    updateExpRateChip();
     frame++;
   }
   let frame = 0;
@@ -7127,6 +7134,53 @@
     if (!show) return;
     const n = monsters.length;
     if (n !== mobChipLast) { mobChipLast = n; mobChipNEl.textContent = fmt(n); }
+  }
+
+  /* ===== v3.2.0 사냥 중 EXP/초 =====
+     이론값이 아니라 gainExp()가 실제로 더한 경험치를 10초 롤링 창에 모아 초당 평균을 낸다.
+     10초가 안 쌓였으면 쌓인 시간(최소 1초)으로 나누고, 획득이 끊기면 창이 비면서 0으로 떨어졌다가 칩이 숨는다. */
+  const EXP_RATE_MS = 10000;
+  let expRateSamples = [];   // { t: 획득 시각(ms), v: 실제 더해진 경험치 }
+  let expRateChipEl = null, expRateNEl = null, expRateShown = null, expRateLast = '', expRateAt = 0;
+  function noteExpGain(n) {
+    const v = Math.max(0, Number(n) || 0);
+    if (!v) return;
+    const now = Date.now();
+    expRateSamples.push({ t: now, v: v });
+    const cut = now - EXP_RATE_MS;
+    while (expRateSamples.length && expRateSamples[0].t < cut) expRateSamples.shift();
+  }
+  function expRateNow() {
+    const now = Date.now();
+    const cut = now - EXP_RATE_MS;
+    while (expRateSamples.length && expRateSamples[0].t < cut) expRateSamples.shift();
+    if (!expRateSamples.length) return 0;
+    let sum = 0;
+    for (let i = 0; i < expRateSamples.length; i++) sum += expRateSamples[i].v;
+    const span = clamp(now - expRateSamples[0].t, 1000, EXP_RATE_MS);   // 10초가 안 쌓였으면 쌓인 시간으로 나눈다
+    return sum / (span / 1000);
+  }
+  // 만/억 축약 (bigHp와 같은 표기 · 만은 소수 첫째 자리까지)
+  function expRateShort(n) {
+    n = Math.max(0, Number(n) || 0);
+    if (n >= 1e8) return (Math.round(n / 1e8 * 10) / 10).toLocaleString('ko-KR') + '억';
+    if (n >= 1e4) return (Math.round(n / 1e4 * 10) / 10).toLocaleString('ko-KR') + '만';
+    if (n >= 10) return fmt(n);
+    if (n >= 1) return (Math.round(n * 10) / 10).toLocaleString('ko-KR');
+    if (n > 0) return '<0.1';
+    return '0';
+  }
+  function updateExpRateChip() {
+    if (!expRateChipEl) { expRateChipEl = $('expRateChip'); expRateNEl = $('expRateN'); }
+    if (!expRateChipEl || !expRateNEl) return;
+    const show = !raid.on && expRateSamples.length > 0;   // 레이드 중에는 몹 수 칩처럼 숨긴다
+    if (show !== expRateShown) { expRateChipEl.style.display = show ? '' : 'none'; expRateShown = show; }
+    if (!show) return;
+    const now = Date.now();
+    if (now - expRateAt < 200) return;    // 초당 5회만 다시 계산
+    expRateAt = now;
+    const t = expRateShort(expRateNow());
+    if (t !== expRateLast) { expRateNEl.textContent = t; expRateLast = t; }
   }
   function renderHUD() {
     const st = calcStats();
@@ -7239,6 +7293,32 @@
     const top = Math.pow(DIFF_RARITY_STEP, k * 6);
     return '상위 등급 최대 ×' + top.toFixed(1) + ' · 🌈 초월 ' + (trP * 100).toFixed(2) + '% (보스 ' + (trP * 200).toFixed(2) + '%)';
   }
+  // v3.2.0: 그 사냥터·난이도에서 지금 스펙으로 얻는 EXP/초 추정
+  //   몹 HP ÷ 화살 한 발 기대 피해(치명타 기대값 · 최종 피해 반영) → 올림 = 잡는 데 드는 타수
+  //   초당 발사 수 × 더블 애로우 기대 발수 ÷ 타수 = 초당 처치 수 → 사냥터 리젠 상한과 비교해 느린 쪽
+  //   → 경험치 버프 · 탐욕 세트 · 영구 경험치 배율까지 곱한다
+  function estKillsPerSec(zid, dkey) {
+    const z = ZONES[clamp(zid, 0, ZONES.length - 1)];
+    const d = ZONE_DIFFS[clamp(dkey, 0, DIFF_MAX)];
+    const st = calcStats();
+    const mobHp = Math.max(1, Math.round(z.hp * d.hp));
+    const critP = clamp(st.crit, 0, 90) / 100;
+    const avgHit = Math.max(1, st.atk * (1 - critP + critP * st.critDmg) * (st.finalDmg || 1));
+    const hits = Math.max(1, Math.ceil(mobHp / avgHit));
+    const interval = Math.max(7, Math.round(28 / st.aspd));             // 기본 사격 간격(프레임)
+    const byAtk = (60 / interval) * (1 + Math.min(100, st.arrowPct || 0) / 100) / hits;
+    const byRegen = 60 / huntRegenFrames();                             // 사냥터 리젠 상한
+    return Math.min(byAtk, byRegen);
+  }
+  function estExpPerSec(zid, dkey) {
+    const z = ZONES[clamp(zid, 0, ZONES.length - 1)];
+    const d = ZONE_DIFFS[clamp(dkey, 0, DIFF_MAX)];
+    const st = calcStats();
+    const mobExp = Math.max(1, Math.round(z.exp * d.exp));
+    const mult = (buffActive('exp') ? 1.5 : 1) * (st.expMult || 1) * (1 + (st.permExpPct || 0) / 100);
+    return estKillsPerSec(zid, dkey) * mobExp * mult;
+  }
+  function expRateLine(zid, dkey) { return '📈 약 ' + expRateShort(estExpPerSec(zid, dkey)) + '/초'; }
   function openZonePick(zid) {
     const z = ZONES[zid];
     if (!z) return;
@@ -7266,12 +7346,15 @@
       const isEt = d.key === DIFF_MAX;
       h += '<button class="diff-opt' + (isCur ? ' cur' : '') + (unlocked ? '' : ' lock') + (isEt ? ' eternal' : '') + '" onclick="G.pickZone(' + zid + ',' + d.key + ')">' +
         '<span class="di">' + d.icon + '</span><span><span class="dn">' + d.name + '</span>' +
+        (unlocked ? '<span class="dre">' + expRateLine(zid, d.key) + '</span>' : '') +
         '<span class="dm">몹 HP ×' + d.hp + ' · 공격 ×' + d.atk + ' · EXP ×' + d.exp + ' · 골드 ×' + d.gold + '</span>' +
         '<span class="dm" style="color:#c4b5fd">' + diffRarityHint(d.key) + '</span>' +
         (isEt ? '<span class="dm et">👑 최초 클리어 보상 · 💰 골드 영구 강화 +2회 (+1.0%) ' + (eternalDone(zid) ? '<b style="color:#86efac">✅ 완료</b>' : '<b style="color:#fbbf24">미완료</b>') + '</span>' : '') +
         (unlocked ? '' : '<span class="dm" style="color:#f87171">🔒 ' + need + '</span>') + '</span>' +
         '<span class="dtag">' + (isCur ? '현재' : (unlocked ? '입장' : '잠금')) + '</span></button>';
     });
+    h += '<div class="card"><div class="tiny" style="line-height:1.5">📈 <b>EXP/초</b>는 지금 공격력·공격 속도·치명타와 이 사냥터의 리젠 속도로 계산한 추정치예요. 기본 사격(더블 애로우 포함)만 세므로 오토로 스킬까지 쓰면 실제 획득이 조금 더 높고, 장비·버프가 좋아지면 같이 올라갑니다. 잠긴 난이도는 보스를 잡아 열린 뒤에 표시됩니다.' +
+      (S.lv >= MAX_LEVEL ? ' <b style="color:#fbbf24">지금은 만렙이라 실제로는 경험치가 쌓이지 않아요.</b>' : '') + '</div></div>';
     h += '<div class="card"><div class="tiny" style="line-height:1.5">난이도가 높을수록 상위 등급(영웅~불멸)이 더 잘 나오고, <b>하드부터 🌈 초월 장비가 극악한 확률로 떨어집니다.</b> 장비 드랍률 자체는 그대로(일반 8% · 사냥터 보스 50% · 소환 보스 100%)이고, 초월은 드랍된 장비의 등급만 승격시키는 별도 판정입니다.</div></div>';
     const eN = eternalCount();
     h += '<div class="card"><div class="tiny" style="line-height:1.5">👑 <b>이터널 최초 클리어</b> — 사냥터 ' + ZONES.length + '곳의 👑 이터널(10단계) 보스를 처음 잡을 때마다 <b>💰 골드 영구 강화 +2회 (최종 피해 +1.0%)</b>를 바로 더합니다. 환생해도 유지되고, 전부 클리어하면 총 +' + (ZONES.length * 1.0).toFixed(1) + '%.</div>' +
