@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v3.2.0 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v3.3.0 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -118,9 +118,9 @@
     font-size: 9.5px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.4;
   }
   .mob-chip b { color: #fbbf24; font-size: 10.5px; }
-  /* v3.2.0: 몹 수 칩과 EXP/초 칩을 한 줄에 나란히 */
-  .chip-row { display: flex; align-items: center; gap: 4px; align-self: flex-start; }
-  .mob-chip.exp b { color: #86efac; }
+  /* v3.3.0: 🎨 그래픽 모드 3종 버튼 (2D 카툰 · 16비트 도트 · 네온 다크) */
+  .gfx-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+  .gfx-btns .btn { padding: 8px 2px; font-size: 10px; line-height: 1.3; letter-spacing: -0.3px; white-space: normal; }
   .mini-btn {
     border: 1px solid #52525b; background: rgba(24,24,27,0.92); color: #fff;
     border-radius: 7px; padding: 4px 6px; font-size: 10px; font-weight: 800; cursor: pointer;
@@ -490,7 +490,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v3.2.0</span>
+        <span class="ver-badge" id="uiVer">v3.3.0</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -565,7 +565,7 @@
       <div class="qa-row" id="dungeonRow" style="display:none">
         <button class="mini-btn" id="btnDungeon" style="grid-column:span 6;background:linear-gradient(135deg,#6d28d9,#a855f7);border-color:#c084fc">🎟️ 경치던전 (0)</button>
       </div>
-      <div class="chip-row" id="chipRow"><div class="mob-chip" id="mobChip">👾 <b id="mobChipN">0</b>마리</div><div class="mob-chip exp" id="expRateChip" style="display:none">📈 <b id="expRateN">0</b>/초</div></div>
+      <div class="mob-chip" id="mobChip">👾 <b id="mobChipN">0</b>마리</div>
     </div>
     <div class="toast" id="toast">사냥을 시작해 보세요!</div>
 
@@ -759,7 +759,7 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v3.2.0';   // v3.2.0: 사냥 중 EXP/초 칩(최근 10초 실제 획득의 초당 평균) · 난이도 목록 옆 추정 EXP/초(해금된 난이도만)
+  const VER_TEXT = 'v3.3.0';   // v3.3.0: 사냥 중 EXP/초 칩 제거(난이도 목록 옆 추정 EXP/초는 유지) · 🖌️ 2D 카툰 그래픽 업그레이드 · ✨ 네온 다크 테마 추가
   // v2.3.10: 💎 강화석 판매 — 상점에서 1개당 1,000,000 G
   const STONE_SELL_PRICE = 1000000;
   // 영구 파밍 3종 한도 (pt)
@@ -1387,7 +1387,7 @@
   function migrateState(p) {
     const d = defaultState();
     const s = Object.assign(d, p || {});
-    s.gfxMode = (p && p.gfxMode === 'pixel') ? 'pixel' : 'cartoon';
+    s.gfxMode = (p && (p.gfxMode === 'pixel' || p.gfxMode === 'neon')) ? p.gfxMode : 'cartoon';   // v3.3.0: cartoon | pixel | neon (구세이브 기본 cartoon)
     s.alloc = Object.assign({ str: 0, agi: 0, crt: 0, vit: 0 }, p.alloc || {});
     // v2.1 영구 파밍 3종: 구 4대 영구 스탯(str/agi/crt/vit)에 투자한 포인트는 전액 환불한다
     const oldPerm = (p && p.permAlloc && typeof p.permAlloc === 'object') ? p.permAlloc : {};
@@ -1799,7 +1799,7 @@
     const r = cv.parentElement.getBoundingClientRect();
     W = Math.max(240, Math.round(r.width));
     H = Math.max(240, Math.round(r.height));
-    DPR = Math.min(2, window.devicePixelRatio || 1);
+    DPR = Math.min(3, window.devicePixelRatio || 1);   // v3.3.0: 레티나 최대 3배 — 고배율 아이폰에서도 선·벡터가 쨍하게
     cv.width = Math.round(W * DPR);
     cv.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1812,7 +1812,7 @@
   const SPRC = new Map();
   const BGC = { key: '', cv: null };
   let artEpoch = 0;
-  function invalidateArt() { artEpoch++; SPRC.clear(); BGC.key = ''; BGC.cv = null; pixClearCache(); }
+  function invalidateArt() { artEpoch++; SPRC.clear(); BGC.key = ''; BGC.cv = null; pixClearCache(); neonClearCache(); }
 
   function seeded(seed) {
     let s = (seed | 0) >>> 0 || 7;
@@ -3051,6 +3051,7 @@
   const PIX_DOT = 1.85;         // 화면 1도트 ≈ 1.85 CSS px
   const PIX_SPAN = 3.4;         // 스프라이트 상자 = 3.4r (아트 좌표 −1.7 ~ 1.7)
   function pixMode() { return S.gfxMode === 'pixel'; }
+  function neonMode() { return S.gfxMode === 'neon'; }   // v3.3.0: ✨ 네온 다크
   function pixSnap(v, u) { u = u || 2; return Math.round(v / u) * u; }
 
   // 아트 좌표(−1.7~1.7, 1 = r)를 저해상도 도트 격자에 찍는 펜
@@ -5075,7 +5076,7 @@
       g.restore();
     }
   }
-  /* --- 스프라이트 캐시 --- */
+  /* --- 스프라이트 캐시 (v3.3.0: 통일된 외곽선 · 위/아래 입체 명암 추가) --- */
   function getSprite(kind, r, small) {
     const rr = Math.max(6, Math.round(r));
     const key = 'k:' + kind + ':' + rr + ':' + artEpoch + ':' + DPR;
@@ -5083,16 +5084,36 @@
     if (s) return s;
     const pad = Math.round(rr * (kind === 'guardian' ? 1.92 : (small ? 1.55 : 1.70)));
     const w = pad * 2, h = pad * 2;
+    const cw = Math.max(2, Math.ceil(w * DPR)), ch = Math.max(2, Math.ceil(h * DPR));
+    // 1) 아트
+    const art = document.createElement('canvas');
+    art.width = cw; art.height = ch;
+    const ag = art.getContext('2d');
+    ag.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ag.translate(w / 2, h / 2);
+    ag.lineJoin = 'round'; ag.lineCap = 'round';
+    ag.scale(rr, rr);
+    try { drawCreatureShape(ag, kind, 1, rr); } catch (_) {}
+    // 2) 위쪽 하이라이트 · 아래쪽 그림자 (실루엣 안쪽에만)
+    ag.setTransform(1, 0, 0, 1, 0, 0);
+    ag.globalCompositeOperation = 'source-atop';
+    const vg = ag.createLinearGradient(0, 0, 0, ch);
+    vg.addColorStop(0, 'rgba(255,255,255,0.22)');
+    vg.addColorStop(0.30, 'rgba(255,255,255,0.06)');
+    vg.addColorStop(0.56, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(8,4,16,0.30)');
+    ag.fillStyle = vg; ag.fillRect(0, 0, cw, ch);
+    ag.globalCompositeOperation = 'source-over';
+    // 3) 실루엣 → 통일된 잉크 외곽선 (뒤에 깔아 캐릭터·몹·보스 윤곽이 또렷해진다)
+    const sil = neonTintOf(art, '#ffffff');
+    const ring = neonRing(sil, Math.max(0.9, rr * 0.055) * DPR, INK);
+    // 4) 최종 = 외곽선 + 아트
     const cv = document.createElement('canvas');
-    cv.width = Math.max(2, Math.ceil(w * DPR));
-    cv.height = Math.max(2, Math.ceil(h * DPR));
+    cv.width = cw; cv.height = ch;
     const g = cv.getContext('2d');
-    g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    g.translate(w / 2, h / 2);
-    g.lineJoin = 'round'; g.lineCap = 'round';
-    g.scale(rr, rr);
-    try { drawCreatureShape(g, kind, 1, rr); } catch (_) {}
-    s = { cv: cv, w: w, h: h, white: null };
+    g.drawImage(ring, 0, 0);
+    g.drawImage(art, 0, 0);
+    s = { cv: cv, w: w, h: h, white: null, col: null };
     SPRC.set(key, s);
     return s;
   }
@@ -5107,6 +5128,157 @@
     g.fillRect(0, 0, cv.width, cv.height);
     s.white = cv;
     return cv;
+  }
+  /* ================= ✨ 네온 다크 렌더러 (v3.3.0) =================
+     고해상도 벡터 실루엣 + 네온 발광 외곽선 + 다크 실루엣 + 가산 발광 디테일.
+     스프라이트는 (종류·크기)별로 한 번만 만들어 캐시한다 — 프레임마다 다시 그리지 않는다. */
+  const NEONC = new Map();      // 네온 스프라이트 캐시
+  const GLOWC = new Map();      // 바닥·오라 발광 스프라이트 캐시 (색별)
+  const TRAILC = new Map();     // 화살 꼬리 발광 캐시 (색별)
+  const NEON_COL = {
+    slime: '#2bffa8', goblin: '#b4ff3a', boar: '#ff9d3a', skel: '#3fe4ff',
+    wyvern: '#b071ff', knight: '#5b8cff', golem: '#ffc63a', eye: '#ff3f8e',
+    imp: '#ff4646', crystal: '#3affea', guardian: '#ff5ec8', archer: '#64f6ff',
+  };
+  function neonClearCache() { NEONC.clear(); }
+  function isBossKind(kind) { return /Boss$/.test(kind) || kind === 'guardian'; }
+  function neonColor(kind) {
+    const base = String(kind).replace(/Boss$/, '');
+    if (NEON_COL[base]) return NEON_COL[base];
+    if (base.indexOf('pet:') === 0) return '#7bf7c8';
+    return '#6ef7ff';
+  }
+  function neonRgba(c, a) {
+    if (typeof c === 'string' && c.charAt(0) === '#' && c.length >= 7) return pixA(c, a);
+    return c;
+  }
+  function neonTintOf(src, col) {
+    const cv = document.createElement('canvas');
+    cv.width = src.width; cv.height = src.height;
+    const g = cv.getContext('2d');
+    g.drawImage(src, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = col;
+    g.fillRect(0, 0, cv.width, cv.height);
+    return cv;
+  }
+  // 실루엣을 rad만큼 부풀린 뒤 원본을 빼서 테두리(링)만 남기고 색을 입힌다
+  function neonRing(sil, rad, col) {
+    const cv = document.createElement('canvas');
+    cv.width = sil.width; cv.height = sil.height;
+    const g = cv.getContext('2d');
+    const N = 14;
+    for (let i = 0; i < N; i++) {
+      const a = i / N * Math.PI * 2;
+      g.drawImage(sil, Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    g.globalCompositeOperation = 'destination-out';
+    g.drawImage(sil, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = col;
+    g.fillRect(0, 0, cv.width, cv.height);
+    return cv;
+  }
+  function glowSprite(col) {
+    let c = GLOWC.get(col);
+    if (c) return c;
+    const cv = document.createElement('canvas');
+    cv.width = 64; cv.height = 64;
+    const g = cv.getContext('2d');
+    const grd = g.createRadialGradient(32, 32, 1, 32, 32, 32);
+    grd.addColorStop(0, neonRgba(col, 0.95));
+    grd.addColorStop(0.34, neonRgba(col, 0.40));
+    grd.addColorStop(0.68, neonRgba(col, 0.11));
+    grd.addColorStop(1, neonRgba(col, 0));
+    g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+    GLOWC.set(col, cv);
+    return cv;
+  }
+  function trailSprite(col) {
+    let c = TRAILC.get(col);
+    if (c) return c;
+    const cv = document.createElement('canvas');
+    cv.width = 64; cv.height = 16;
+    const g = cv.getContext('2d');
+    const lg = g.createLinearGradient(2, 8, 62, 8);
+    lg.addColorStop(0, neonRgba(col, 0));
+    lg.addColorStop(0.42, neonRgba(col, 0.34));
+    lg.addColorStop(1, neonRgba(col, 0.95));
+    g.fillStyle = lg;
+    g.beginPath(); g.moveTo(2, 8); g.lineTo(62, 1.6); g.lineTo(62, 14.4); g.closePath(); g.fill();
+    const lg2 = g.createLinearGradient(12, 8, 62, 8);
+    lg2.addColorStop(0, 'rgba(255,255,255,0)');
+    lg2.addColorStop(1, 'rgba(255,255,255,0.85)');
+    g.fillStyle = lg2;
+    g.beginPath(); g.moveTo(12, 8); g.lineTo(62, 6.3); g.lineTo(62, 9.7); g.closePath(); g.fill();
+    TRAILC.set(col, cv);
+    return cv;
+  }
+  function getNeonSprite(kind, r) {
+    const rr = Math.max(6, Math.round(r));
+    const key = 'n:' + kind + ':' + rr + ':' + artEpoch + ':' + DPR;
+    let s = NEONC.get(key);
+    if (s) return s;
+    const boss = isBossKind(kind);
+    const pad = Math.round(rr * (kind === 'guardian' ? 1.92 : 1.70));
+    const w = pad * 2, h = pad * 2;
+    const cw = Math.max(2, Math.ceil(w * DPR)), ch = Math.max(2, Math.ceil(h * DPR));
+    // 1) 원본 아트 — 색·눈·무기 하이라이트를 발광 디테일로 쓴다
+    const base = document.createElement('canvas');
+    base.width = cw; base.height = ch;
+    const bg2 = base.getContext('2d');
+    bg2.setTransform(DPR, 0, 0, DPR, 0, 0);
+    bg2.translate(w / 2, h / 2);
+    bg2.lineJoin = 'round'; bg2.lineCap = 'round';
+    bg2.scale(rr, rr);
+    try { drawCreatureShape(bg2, kind, 1, rr); } catch (_) {}
+    const sil = neonTintOf(base, '#ffffff');
+    const col = neonColor(kind);
+    const hot = mixHex(col, '#ffffff', 0.45);
+    const dark = neonTintOf(sil, '#07040f');
+    const neonBody = neonTintOf(sil, col);
+    const rimR = Math.max(1.2, rr * 0.09) * DPR;
+    const rim = neonRing(sil, rimR, col);
+    const rimHot = neonRing(sil, Math.max(0.7, rimR * 0.42), hot);
+    const out = document.createElement('canvas');
+    out.width = cw; out.height = ch;
+    const o = out.getContext('2d');
+    // 2) 바깥 발광 (보스는 조금 더 넓게 — 다만 실루엣이 살아있게 과하지 않게)
+    o.save();
+    o.shadowColor = col;
+    o.shadowBlur = Math.round((boss ? rr * 0.70 : rr * 0.85) * DPR);
+    o.globalAlpha = boss ? 0.58 : 0.9;
+    o.drawImage(neonBody, 0, 0);
+    o.globalAlpha = boss ? 0.32 : 0.62;
+    o.drawImage(neonBody, 0, 0);
+    o.restore();
+    // 3) 다크 실루엣 (살짝 줄여 네온 테두리가 남게)
+    o.save();
+    const k = boss ? 0.958 : 0.945;
+    o.translate(cw / 2, ch / 2); o.scale(k, k); o.translate(-cw / 2, -ch / 2);
+    o.globalAlpha = 0.97;
+    o.drawImage(dark, 0, 0);
+    o.restore();
+    // 4) 눈·무기 등 밝은 부분을 가산 발광
+    o.save();
+    o.globalCompositeOperation = 'lighter';
+    o.globalAlpha = boss ? 0.30 : 0.44;
+    o.drawImage(base, 0, 0);
+    o.restore();
+    // 5) 선명한 네온 외곽선 + 블룸
+    o.save();
+    o.globalCompositeOperation = 'lighter';
+    o.shadowColor = col;
+    o.shadowBlur = Math.round(rr * 0.45 * DPR);
+    o.globalAlpha = 0.95;
+    o.drawImage(rim, 0, 0);
+    o.shadowBlur = Math.round(rr * 0.16 * DPR);
+    o.globalAlpha = 1;
+    o.drawImage(rimHot, 0, 0);
+    o.restore();
+    s = { cv: out, w: w, h: h, white: null, col: col };
+    NEONC.set(key, s);
+    return s;
   }
   function drawCreatureShape(g, kind, r, realR) {
     switch (kind) {
@@ -5142,11 +5314,61 @@
     const base = creatureKind(m);
     return base + ((m.boss || m.summon || m.isBattle) ? 'Boss' : '');
   }
+  /* --- 발밑 그림자 · 네온 바닥 발광 · 보스 오라 --- */
+  function drawContactShadow(x, y, r) {
+    ctx.save();
+    ctx.fillStyle = '#05030a';
+    ctx.globalAlpha = 0.30;
+    ctx.beginPath(); ctx.ellipse(x, y, r * 0.74, r * 0.20, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = 0.18;
+    ctx.beginPath(); ctx.ellipse(x, y, r * 0.52, r * 0.13, 0, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function drawGroundGlow(x, y, r, col) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.8;
+    ctx.drawImage(glowSprite(col), x - r * 1.35, y - r * 0.42, r * 2.7, r * 0.84);
+    ctx.restore();
+  }
+  function drawBossAura(x, y, r, col, phase) {
+    const ph = phase || 0;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // 바닥 오라
+    ctx.globalAlpha = 0.34 + 0.10 * Math.sin(frame * 0.09 + ph);
+    ctx.drawImage(glowSprite(col), x - r * 1.55, y + r * 0.42, r * 3.1, r * 1.05);
+    // 위로 솟는 오라
+    ctx.globalAlpha = 0.09 + 0.04 * Math.sin(frame * 0.11 + ph);
+    ctx.drawImage(glowSprite(col), x - r * 0.9, y - r * 1.5, r * 1.8, r * 2.6);
+    // 회전하는 이중 링
+    ctx.globalAlpha = 0.7;
+    ctx.save();
+    ctx.translate(x, y + r * 0.62); ctx.scale(1, 0.40);
+    ctx.strokeStyle = neonRgba(col, 0.80);
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([9, 13]);
+    ctx.lineDashOffset = -frame * 0.55 - ph * 4;
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.62, 0, 7); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = neonRgba(col, 0.7);
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.30, 0, 7); ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+  }
   function drawSprite(kind, r, x, y, opt) {
     if (S.gfxMode === 'pixel') { drawPixelSprite(kind, r, x, y, opt); return; }
     const o = opt || {};
-    const s = getSprite(kind, r);
+    const neon = S.gfxMode === 'neon';
+    const s = neon ? getNeonSprite(kind, r) : getSprite(kind, r);
+    const boss = isBossKind(kind);
     const bob = Math.sin(frame * 0.085 + (o.phase || 0)) * r * 0.05;
+    if (boss) drawBossAura(x, y + bob, r, neon ? neonColor(kind) : (kind === 'guardian' ? '#c084fc' : '#ff8a4d'), o.phase || 0);
+    // 바닥 발광은 보스·플레이어·펫만 (일반 몹은 스프라이트에 구운 발광으로 충분 — 프레임 비용 절약)
+    if (neon && (boss || kind === 'archer' || kind.indexOf('pet:') === 0)) drawGroundGlow(x, y + r * 0.80, r * (boss ? 1.35 : 0.95), neonColor(kind));
+    else if (!neon) drawContactShadow(x, y + r * 0.80, r);
     ctx.save();
     ctx.translate(x, y + bob);
     if (o.face < 0) ctx.scale(-1, 1);
@@ -5163,7 +5385,15 @@
   /* --- 마법진 --- */
   function drawMagicCircle(x, y, r, t, col) {
     if (S.gfxMode === 'pixel') { drawPixelCircle(x, y, r, t, col); return; }
+    const neon = S.gfxMode === 'neon';
     ctx.save();
+    if (neon) {
+      // shadowBlur는 모바일에서 프레임을 죽이므로, 바닥 빛무리(캐시 스프라이트)로 같은 발광감을 낸다
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.30;
+      ctx.drawImage(glowSprite('#7df9ff'), x - r * 1.7, y - r * 1.05, r * 3.4, r * 2.1);
+      ctx.globalAlpha = 1;
+    }
     ctx.translate(x, y); ctx.scale(1, 0.42);
     ctx.rotate(t * 0.35);
     ctx.strokeStyle = col; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.6;
@@ -5192,8 +5422,13 @@
   /* --- 체력바 --- */
   function drawHpBar(x, y, w, pct, boss) {
     if (S.gfxMode === 'pixel') { drawPixelHpBar(x, y, w, pct, boss); return; }
+    const neon = S.gfxMode === 'neon';
     const h = boss ? 4.6 : 3.6;
     const bw = w;
+    if (neon) {
+      // 반투명 발광 테 — composite를 바꾸지 않아 몹이 많아도 프레임 비용이 거의 없다
+      pRR(ctx, x - bw / 2 - 2.6, y - 2.6, bw + 5.2, h + 5.2, (h + 5.2) / 2, boss ? 'rgba(255,92,92,0.30)' : 'rgba(255,138,138,0.26)');
+    }
     pRR(ctx, x - bw / 2 - 1, y - 1, bw + 2, h + 2, (h + 2) / 2, 'rgba(10,8,14,0.85)');
     pRR(ctx, x - bw / 2, y, bw, h, h / 2, 'rgba(52,26,34,0.85)');
     const fw = Math.max(0, bw * clamp(pct, 0, 1));
@@ -5205,41 +5440,63 @@
     }
   }
 
-  /* --- 화살 --- */
+  /* --- 화살 (v3.3.0: 발광 꼬리·잔상 · 촉 잔광) --- */
   function drawArrowAt(a) {
     if (S.gfxMode === 'pixel') { drawPixelArrow(a); return; }
+    const neon = S.gfxMode === 'neon';
     const sp = Math.hypot(a.vx, a.vy) || 1;
     const ux = a.vx / sp, uy = a.vy / sp;
     const ang = Math.atan2(uy, ux);
+    const col = a.color || '#ffe066';
     ctx.save();
     ctx.translate(a.x, a.y);
     ctx.rotate(ang);
     ctx.lineCap = 'round';
-    // 잔상 (뒤로 갈수록 투명)
+    // 꼬리 빛 · 잔상
     ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = a.color;
-    ctx.globalAlpha = 0.14; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(-15, 0); ctx.lineTo(-2, 0); ctx.stroke();
-    ctx.globalAlpha = 0.26; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-11, 0); ctx.lineTo(-1, 0); ctx.stroke();
-    ctx.globalAlpha = 0.95; ctx.strokeStyle = '#fffbdc'; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(1, 0); ctx.stroke();
+    const tr = trailSprite(col);
+    ctx.globalAlpha = neon ? 0.95 : 0.78;
+    ctx.drawImage(tr, -30, -8, 34, 16);
+    if (neon) { ctx.globalAlpha = 0.55; ctx.drawImage(tr, -46, -5, 48, 10); }
+    // 밝은 심
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = neon ? mixHex(col, '#ffffff', 0.6) : '#fffbdc';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(2, 0); ctx.stroke();
+    // 촉 빛무리
+    ctx.globalAlpha = neon ? 0.9 : 0.6;
+    ctx.drawImage(glowSprite(col), -9, -9, 20, 20);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     // 촉
     ctx.beginPath();
-    ctx.moveTo(7.5, 0); ctx.lineTo(0.5, 3.0); ctx.lineTo(-1.5, 0); ctx.lineTo(0.5, -3.0);
+    ctx.moveTo(8.5, 0); ctx.lineTo(1, 3.2); ctx.lineTo(-1.8, 0); ctx.lineTo(1, -3.2);
     ctx.closePath();
-    ctx.fillStyle = a.color; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,251,220,0.9)'; ctx.lineWidth = 0.9; ctx.stroke();
+    ctx.fillStyle = neon ? mixHex(col, '#ffffff', 0.35) : col; ctx.fill();
+    ctx.strokeStyle = neon ? '#ffffff' : 'rgba(255,251,220,0.9)'; ctx.lineWidth = neon ? 0.8 : 0.9; ctx.stroke();
     // 깃
     ctx.beginPath();
     ctx.moveTo(-8, 0); ctx.lineTo(-12.5, 2.4); ctx.lineTo(-11.5, 0); ctx.lineTo(-12.5, -2.4);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+    ctx.fillStyle = neon ? mixHex(col, '#ffffff', 0.5) : 'rgba(255,255,255,0.75)'; ctx.fill();
     ctx.restore();
   }
 
   /* --- 이펙트 --- */
   function drawFx(f) {
+    // shadowBlur는 프레임을 크게 깎는다 — 폭풍 낙뢰(개수가 적고 연출이 큰 것)만 발광을 주고,
+    // 치명타는 미리 구운 발광 스프라이트(glowSprite)로 같은 느낌을 낸다
+    if (S.gfxMode === 'neon' && f.type === 'bolt') {
+      ctx.save();
+      ctx.shadowColor = f.color || '#7df9ff';
+      ctx.shadowBlur = 10;
+      drawFxCore(f);
+      ctx.restore();
+      return;
+    }
+    drawFxCore(f);
+  }
+  function drawFxCore(f) {
     if (f.text) {
       if (S.gfxMode === 'pixel') {
         const raw = String(f.text);
@@ -5261,14 +5518,32 @@
       if (S.gfxMode === 'pixel') { drawPixelSpark(f); return; }
       const t = 1 - f.life / 18;
       const rr = (f.r || 8) * (0.35 + t * 1.5);
+      const col = f.color || '#fff3b0';
+      // 타격 코어 빛무리
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.max(0, 0.85 * (1 - t));
+      ctx.drawImage(glowSprite(col), f.x - rr * 1.6, f.y - rr * 1.6, rr * 3.2, rr * 3.2);
+      ctx.restore();
       ctx.save(); ctx.translate(f.x, f.y); ctx.rotate((f.a || 0) + t);
       ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = f.color || '#fff3b0'; ctx.lineWidth = 2.2 * (1 - t) + 0.6;
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2 * (1 - t) + 0.6;
       for (let i = 0; i < 6; i++) {
         const ang = i / 6 * Math.PI * 2;
         ctx.beginPath();
         ctx.moveTo(Math.cos(ang) * rr * 0.3, Math.sin(ang) * rr * 0.3);
         ctx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+        ctx.stroke();
+      }
+      // 짧은 파편
+      ctx.globalAlpha = Math.max(0, 0.8 * (1 - t));
+      ctx.strokeStyle = mixHex(col, '#ffffff', 0.55);
+      ctx.lineWidth = 1.6 * (1 - t) + 0.4;
+      for (let i = 0; i < 4; i++) {
+        const ang = i / 4 * Math.PI * 2 + t * 1.4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ang) * rr * 0.55, Math.sin(ang) * rr * 0.55);
+        ctx.lineTo(Math.cos(ang) * rr * 1.15, Math.sin(ang) * rr * 1.15);
         ctx.stroke();
       }
       ctx.restore();
@@ -5277,19 +5552,29 @@
     if (f.type === 'rain') {
       if (S.gfxMode === 'pixel') { drawPixelRain(f); return; }
       const t = 1 - f.life / 16;
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = f.color || '#c084fc';
+      const col = f.color || '#c084fc';
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
       ctx.lineCap = 'round';
-      for (let i = 0; i < 3; i++) {
-        const ox = (i - 1) * 9 + Math.sin(i * 2.1) * 3;
-        const y0 = f.y - 46 * (1 - t) + i * 4;
-        ctx.globalAlpha = Math.max(0, 0.85 * (1 - t));
-        ctx.lineWidth = 3.4 - i * 0.6;
+      // 위에서 내리궁는 화살 5줄
+      for (let i = 0; i < 5; i++) {
+        const ox = (i - 2) * 7 + Math.sin(i * 2.1) * 3;
+        const y0 = f.y - 54 * (1 - t) + i * 4;
+        ctx.globalAlpha = Math.max(0, 0.9 * (1 - t));
+        ctx.lineWidth = 3.4 - i * 0.4;
+        ctx.strokeStyle = i % 2 ? mixHex(col, '#ffffff', 0.55) : col;
         ctx.beginPath();
-        ctx.moveTo(f.x + ox + 8, y0 - 14);
-        ctx.lineTo(f.x + ox - 2, y0 + 4);
+        ctx.moveTo(f.x + ox + 9, y0 - 17);
+        ctx.lineTo(f.x + ox - 3, y0 + 5);
         ctx.stroke();
       }
+      // 바닥 충격 링 · 빛무리
+      const q = Math.min(1, t * 1.6);
+      ctx.globalAlpha = Math.max(0, 0.75 * (1 - t * 0.9));
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4 * (1 - t) + 0.7;
+      ctx.beginPath(); ctx.ellipse(f.x, f.y + 10, 6 + q * 26, (6 + q * 26) * 0.40, 0, 0, 7); ctx.stroke();
+      ctx.globalAlpha = Math.max(0, 0.5 * (1 - t));
+      ctx.drawImage(glowSprite(col), f.x - 26, f.y - 14, 52, 48);
       ctx.restore();
       return;
     }
@@ -5297,20 +5582,95 @@
       if (S.gfxMode === 'pixel') { drawPixelHeal(f); return; }
       const t = 1 - f.life / 22;
       ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.max(0, 0.5 * (1 - t));
+      ctx.drawImage(glowSprite('#4ade80'), f.x - 34 - t * 18, f.y - 40 - t * 16, 68 + t * 40, 80 + t * 36);
       ctx.globalAlpha = Math.max(0, 0.75 * (1 - t));
       ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(f.x, f.y, 16 + t * 34, 0, 7); ctx.stroke();
       ctx.globalAlpha = Math.max(0, 0.45 * (1 - t));
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(f.x, f.y, 8 + t * 20, 0, 7); ctx.stroke();
-      ctx.globalAlpha = Math.max(0, 0.9 * (1 - t));
-      ctx.fillStyle = '#bbf7d0';
-      for (let i = 0; i < 3; i++) {
-        const a = i * 2.1 + t * 2;
-        const px = f.x + Math.cos(a) * (10 + t * 30), py = f.y + Math.sin(a) * (8 + t * 24) - t * 16;
+      // 위로 떠오르는 반짝임
+      for (let i = 0; i < 7; i++) {
+        const a = i * 1.7 + t * 2;
+        const px = f.x + Math.cos(a) * (10 + t * 30), py = f.y + Math.sin(a) * (8 + t * 24) - t * (16 + i * 5);
+        ctx.globalAlpha = Math.max(0, 0.9 * (1 - t));
+        ctx.fillStyle = i % 2 ? '#bbf7d0' : '#86efac';
         ctx.fillRect(px - 1.4, py - 5, 2.8, 10);
         ctx.fillRect(px - 5, py - 1.4, 10, 2.8);
       }
+      ctx.restore();
+      return;
+    }
+    if (f.type === 'crit') {
+      if (S.gfxMode === 'pixel') return;
+      const p = 1 - Math.max(0, f.life) / 20;
+      const col = f.color || '#ffe066';
+      const R = f.r || 16;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      // 플래시
+      if (p < 0.45) {
+        const a = 1 - p / 0.45;
+        const r2 = R * (1.7 + p * 3.4);
+        ctx.globalAlpha = 0.8 * a;
+        ctx.drawImage(glowSprite('#ffffff'), f.x - r2, f.y - r2, r2 * 2, r2 * 2);
+        ctx.globalAlpha = 0.7 * a;
+        ctx.drawImage(glowSprite(col), f.x - r2 * 0.8, f.y - r2 * 0.8, r2 * 1.6, r2 * 1.6);
+      }
+      // 충격파 링
+      const q = 1 - Math.pow(1 - p, 2.2);
+      ctx.globalAlpha = Math.max(0, 0.9 * (1 - p));
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3.6 * (1 - p) + 0.8;
+      ctx.beginPath(); ctx.arc(f.x, f.y, R * (0.45 + q * 2.2), 0, 7); ctx.stroke();
+      ctx.globalAlpha = Math.max(0, 0.5 * (1 - p));
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(f.x, f.y, R * (0.3 + q * 1.35), 0, 7); ctx.stroke();
+      // 파편
+      ctx.globalAlpha = Math.max(0, 1 - p * 1.15);
+      ctx.strokeStyle = mixHex(col, '#ffffff', 0.55);
+      ctx.lineWidth = 2.2 * (1 - p) + 0.6;
+      const sd = (R * 0.37) % 6.28;
+      for (let i = 0; i < 7; i++) {
+        const a2 = i / 7 * Math.PI * 2 + sd;
+        const r0 = R * (0.5 + p * 0.9);
+        const r1 = r0 + R * (0.45 + p * 0.55) * (i % 2 ? 0.7 : 1);
+        ctx.beginPath();
+        ctx.moveTo(f.x + Math.cos(a2) * r0, f.y + Math.sin(a2) * r0);
+        ctx.lineTo(f.x + Math.cos(a2) * r1, f.y + Math.sin(a2) * r1);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+    if (f.type === 'bolt') {
+      if (S.gfxMode === 'pixel') return;
+      const p = 1 - Math.max(0, f.life) / 14;
+      const col = f.color || '#7dd3fc';
+      const top = f.y - 96;
+      const sd = f.s || 0.5;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.max(0, 1 - p * 1.2);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3.2 * (1 - p) + 0.8;
+      ctx.beginPath();
+      let px = f.x + Math.sin(sd * 9) * 8, py = top;
+      ctx.moveTo(px, py);
+      for (let i = 1; i <= 5; i++) {
+        py = top + (f.y - top) * (i / 5);
+        px = f.x + Math.sin(sd * 17 + i * 2.3) * (8 - i * 0.6);
+        ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = Math.max(0, 0.9 - p);
+      ctx.strokeStyle = mixHex(col, '#ffffff', 0.7);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.globalAlpha = Math.max(0, 0.55 * (1 - p));
+      ctx.drawImage(glowSprite(col), f.x - 20, f.y - 34, 40, 52);
       ctx.restore();
       return;
     }
@@ -5738,7 +6098,7 @@
 
   function buildBg(mode) {
     const cv = document.createElement('canvas');
-    const bd = Math.min(2, DPR);
+    const bd = DPR;   // v3.3.0: 배경 캐시도 DPR(최대 3배)에 맞춰 선명하게
     cv.width = Math.max(2, Math.round(W * bd));
     cv.height = Math.max(2, Math.round(H * bd));
     const g = cv.getContext('2d');
@@ -5766,6 +6126,42 @@
     const rg = g.createRadialGradient(W * 0.5, H * 0.26, W * 0.04, W * 0.5, H * 0.26, W * 1.05);
     rg.addColorStop(0, T.glow); rg.addColorStop(0.55, 'rgba(255,255,255,0.04)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    // 3-1) v3.3.0: 하늘 광원(해·달) + 빛줄기
+    const sunX = W * (mode === 'raid' ? 0.64 : 0.36), sunY = H * ((mode === 'battle' || mode === 'raid') ? 0.19 : 0.23);
+    const sunR = Math.min(W, H) * 0.075;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    const sg = g.createRadialGradient(sunX, sunY, 1, sunX, sunY, sunR * 5.2);
+    sg.addColorStop(0, 'rgba(255,255,255,0.40)');
+    sg.addColorStop(0.14, T.glow);
+    sg.addColorStop(0.52, 'rgba(255,255,255,0.05)');
+    sg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sg; g.fillRect(0, 0, W, H * 0.72);
+    for (let i = 0; i < 4; i++) {
+      const ang = Math.PI * (0.12 + i * 0.20) + (rng() - 0.5) * 0.14;
+      const len = Math.max(W, H) * 1.15;
+      const w0 = 12 + rng() * 26, w1 = w0 * (2.4 + rng() * 1.4);
+      g.save();
+      g.translate(sunX, sunY);
+      g.rotate(ang);
+      const rgd = g.createLinearGradient(0, 0, len, 0);
+      rgd.addColorStop(0, neonRgba(mixHex(T.light, '#ffffff', 0.45), 0.07));
+      rgd.addColorStop(0.40, neonRgba(T.light, 0.030));
+      rgd.addColorStop(1, neonRgba(T.light, 0));
+      g.fillStyle = rgd;
+      g.beginPath();
+      g.moveTo(0, -w0 / 2); g.lineTo(len, -w1 / 2); g.lineTo(len, w1 / 2); g.lineTo(0, w0 / 2);
+      g.closePath(); g.fill();
+      g.restore();
+    }
+    g.restore();
+    // 3-2) 바닥 깊이 밴드 (지평선 부근을 한 단계 눌러 원경과 근경을 분리)
+    const hzl = H * 0.44;
+    const dg = g.createLinearGradient(0, hzl - H * 0.10, 0, hzl + H * 0.07);
+    dg.addColorStop(0, 'rgba(0,0,0,0)');
+    dg.addColorStop(0.52, 'rgba(0,0,0,0.20)');
+    dg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = dg; g.fillRect(0, hzl - H * 0.10, W, H * 0.17);
     // 4) 바닥 얼룩
     for (let i = 0; i < 30; i++) {
       const x = rng() * W, y = rng() * H;
@@ -5872,6 +6268,15 @@
         g.restore();
       }
     }
+    // 8-1) v3.3.0: 바닥 안개 (근경에 깔려 깊이감을 준다)
+    g.save();
+    for (let i = 0; i < 4; i++) {
+      const yy = H * (0.72 + i * 0.075);
+      g.globalAlpha = 0.11 - i * 0.016;
+      g.fillStyle = T.light;
+      g.beginPath(); g.ellipse(W * (0.25 + rng() * 0.5), yy, W * (0.40 + rng() * 0.22), H * 0.038, 0, 0, 7); g.fill();
+    }
+    g.restore();
     // 9) 비네트
     const vg = g.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.30, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.58)');
@@ -5883,14 +6288,232 @@
     return cv;
   }
 
+  /* --- ✨ 네온 다크 배경 (v3.3.0) — 밤하늘·성운·발광 지평선·원근 그리드 --- */
+  const NEON_MODE_TINT = {
+    dungeon: { a: '#4fd8ff', b: '#7c8cff' },
+    battle: { a: '#c58bff', b: '#ff5ec8' },
+    raid: { a: '#ff6a8a', b: '#ffb03d' },
+  };
+  function buildNeonBg(mode) {
+    const cv = document.createElement('canvas');
+    const bd = DPR;
+    cv.width = Math.max(2, Math.round(W * bd));
+    cv.height = Math.max(2, Math.round(H * bd));
+    const g = cv.getContext('2d');
+    g.setTransform(bd, 0, 0, bd, 0, 0);
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    const zi = mode === 'raid' ? 8 : (mode === 'dungeon' ? 3 : (mode === 'battle' ? 8 : zoneBgIdx()));
+    const T = BG_THEME[zi];
+    let A = T.light;
+    let B = '#7c5cff';
+    const tint = NEON_MODE_TINT[mode];
+    if (tint) { A = tint.a; B = tint.b; }
+    const rng = seeded((zi + 1) * 613 + (mode === 'raid' ? 41 : mode === 'dungeon' ? 71 : mode === 'battle' ? 29 : 13) + W * 7);
+
+    // 1) 밤하늘 그라데이션
+    const lg = g.createLinearGradient(0, 0, 0, H);
+    lg.addColorStop(0, '#02030b');
+    lg.addColorStop(0.34, mixHex('#060a1e', A, 0.10));
+    lg.addColorStop(0.58, mixHex('#050713', B, 0.07));
+    lg.addColorStop(1, '#010208');
+    g.fillStyle = lg; g.fillRect(0, 0, W, H);
+
+    // 2) 성운 덩어리
+    for (let i = 0; i < 6; i++) {
+      const x = rng() * W, y = H * (0.02 + rng() * 0.48);
+      const rx = W * (0.22 + rng() * 0.30);
+      const c = i % 2 ? A : B;
+      const grd = g.createRadialGradient(x, y, 1, x, y, rx);
+      grd.addColorStop(0, neonRgba(c, 0.17));
+      grd.addColorStop(0.45, neonRgba(c, 0.06));
+      grd.addColorStop(1, neonRgba(c, 0));
+      g.save(); g.translate(x, y); g.scale(1, 0.62); g.translate(-x, -y);
+      g.fillStyle = grd; g.beginPath(); g.arc(x, y, rx, 0, 7); g.fill();
+      g.restore();
+    }
+
+    // 3) 별
+    for (let i = 0; i < 110; i++) {
+      const x = rng() * W, y = rng() * H * 0.62;
+      const s = rng();
+      g.globalAlpha = 0.22 + s * 0.6;
+      g.fillStyle = s > 0.86 ? mixHex(A, '#ffffff', 0.6) : '#dfe9ff';
+      const sz = s > 0.94 ? 1.7 : 1;
+      g.fillRect(x, y, sz, sz);
+    }
+    g.globalAlpha = 1;
+
+    // 4) 지평선 · 원경 능선 (부드러운 두 겹 실루엣으로 깊이감)
+    const hz = H * (mode === 'battle' || mode === 'raid' ? 0.30 : 0.37);
+    const ridge = (baseY, amp, col, ph) => {
+      g.fillStyle = col;
+      g.beginPath();
+      g.moveTo(-10, H + 10);
+      const steps = 48;
+      for (let i = 0; i <= steps; i++) {
+        const x = -10 + (W + 20) * i / steps;
+        const t = i / steps;
+        const yy = baseY
+          - Math.sin(t * Math.PI * (2.1 + ph * 0.8) + ph * 3.1) * amp
+          - Math.sin(t * Math.PI * (5.2 + ph) + ph * 1.7) * amp * 0.4;
+        g.lineTo(x, yy);
+      }
+      g.lineTo(W + 10, H + 10);
+      g.closePath(); g.fill();
+    };
+    ridge(hz + 6, H * (mode === 'battle' || mode === 'raid' ? 0.030 : 0.055), '#04040f', 0.3);
+    ridge(hz + 9, H * (mode === 'battle' || mode === 'raid' ? 0.018 : 0.034), '#070815', 1.1);
+    // 지평선 발광
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    const hg = g.createLinearGradient(0, hz - 42, 0, hz + 10);
+    hg.addColorStop(0, neonRgba(A, 0));
+    hg.addColorStop(0.65, neonRgba(A, 0.18));
+    hg.addColorStop(1, neonRgba(A, 0.55));
+    g.fillStyle = hg; g.fillRect(0, hz - 42, W, 52);
+    g.fillStyle = neonRgba(mixHex(A, '#ffffff', 0.4), 0.85);
+    g.fillRect(0, hz, W, 1.2);
+    g.restore();
+
+    // 5) 바닥 원근 그리드
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = neonRgba(A, 0.30);
+    g.lineWidth = 1;
+    const vpx = W * 0.5;
+    for (let i = 1; i <= 12; i++) {
+      const t = i / 12;
+      const yy = hz + (H - hz) * Math.pow(t, 1.9);
+      g.globalAlpha = 0.10 + 0.38 * t;
+      g.beginPath(); g.moveTo(0, yy); g.lineTo(W, yy); g.stroke();
+    }
+    for (let i = -8; i <= 8; i++) {
+      g.globalAlpha = 0.07 + 0.20 * (1 - Math.abs(i) / 10);
+      g.beginPath();
+      g.moveTo(vpx + i * W * 0.02, hz);
+      g.lineTo(vpx + i * W * 0.17, H);
+      g.stroke();
+    }
+    g.restore();
+    // 바닥 빛웅덩이
+    for (let i = 0; i < 5; i++) {
+      const x = rng() * W, y = hz + (H - hz) * (0.25 + rng() * 0.7);
+      const rx = W * (0.10 + rng() * 0.20);
+      const grd = g.createRadialGradient(x, y, 1, x, y, rx);
+      grd.addColorStop(0, neonRgba(i % 2 ? A : B, 0.17));
+      grd.addColorStop(1, neonRgba(A, 0));
+      g.save(); g.translate(x, y); g.scale(1, 0.30); g.translate(-x, -y);
+      g.fillStyle = grd; g.beginPath(); g.arc(x, y, rx, 0, 7); g.fill(); g.restore();
+    }
+
+    // 6) 모드별 연출
+    if (mode === 'battle' || mode === 'raid') {
+      const cy = mode === 'raid' ? Math.max(96, H * 0.34) : H * 0.36;
+      const cr = Math.min(W, H) * 0.32;
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      g.strokeStyle = neonRgba(A, 0.55);
+      g.lineWidth = 2;
+      g.beginPath(); g.ellipse(W / 2, cy, cr, cr * 0.72, 0, 0, 7); g.stroke();
+      g.globalAlpha = 0.42; g.lineWidth = 1;
+      g.beginPath(); g.ellipse(W / 2, cy, cr * 0.84, cr * 0.60, 0, 0, 7); g.stroke();
+      g.globalAlpha = 0.8;
+      for (let i = 0; i < 16; i++) {
+        const a = i / 16 * Math.PI * 2;
+        g.beginPath();
+        g.moveTo(W / 2 + Math.cos(a) * cr * 0.90, cy + Math.sin(a) * cr * 0.648);
+        g.lineTo(W / 2 + Math.cos(a) * cr, cy + Math.sin(a) * cr * 0.72);
+        g.stroke();
+      }
+      g.restore();
+    }
+    if (mode === 'dungeon') {
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 7; i++) {
+        const x = W * (0.05 + i * 0.148) + rng() * 8;
+        const w2 = 2 + rng() * 3;
+        const h2 = H * (0.12 + rng() * 0.16);
+        g.globalAlpha = 0.16 + rng() * 0.2;
+        const grd = g.createLinearGradient(0, hz - h2, 0, hz);
+        grd.addColorStop(0, neonRgba(A, 0));
+        grd.addColorStop(1, neonRgba(A, 0.85));
+        g.fillStyle = grd;
+        g.fillRect(x, hz - h2, w2, h2);
+      }
+      g.restore();
+    }
+
+    // 7) 안개 밴드 · 비네트
+    for (let i = 0; i < 5; i++) {
+      const yy = H * (0.40 + i * 0.11);
+      g.save(); g.globalAlpha = 0.05 + i * 0.010;
+      g.fillStyle = mixHex(A, '#0a0a18', 0.55);
+      g.beginPath(); g.ellipse(W * (0.2 + rng() * 0.6), yy, W * (0.30 + rng() * 0.25), H * 0.035, 0, 0, 7); g.fill();
+      g.restore();
+    }
+    const vg2 = g.createRadialGradient(W * 0.5, H * 0.52, Math.min(W, H) * 0.28, W * 0.5, H * 0.52, Math.max(W, H) * 0.80);
+    vg2.addColorStop(0, 'rgba(0,0,0,0)');
+    vg2.addColorStop(1, 'rgba(0,0,0,0.66)');
+    g.fillStyle = vg2; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(0,0,0,0.34)';
+    g.fillRect(0, 0, W, H * 0.10);
+    return cv;
+  }
+
+  /* --- 부유 입자 · 안개 (배경 캐시 위에 얹는 가벼운 동적 레이어) --- */
+  let ambKey = '', ambPts = [];
+  function buildAmbient(mode) {
+    const key = S.gfxMode + '|' + mode + '|' + S.zone + '|' + W + 'x' + H;
+    if (key === ambKey) return;
+    ambKey = key;
+    const neon = S.gfxMode === 'neon';
+    const rng = seeded((S.zone + 1) * 131 + mode.length * 7 + (neon ? 991 : 17) + W);
+    const T = BG_THEME[zoneBgIdx()];
+    const n = neon ? 18 : 16;
+    ambPts = [];
+    for (let i = 0; i < n; i++) {
+      ambPts.push({
+        x: rng() * W, y: rng() * H,
+        r: (neon ? 1.0 : 0.8) + rng() * (neon ? 1.8 : 1.3),
+        vy: -(0.12 + rng() * 0.38), ph: rng() * 6.28, tw: 0.5 + rng() * 2.0,
+        col: neon ? (i % 3 ? '#6ef7ff' : T.light) : (i % 2 ? T.light : '#ffffff'),
+      });
+    }
+  }
+  function drawAmbient(mode) {
+    if (S.gfxMode === 'pixel') return;
+    buildAmbient(mode);
+    const neon = S.gfxMode === 'neon';
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < ambPts.length; i++) {
+      const p = ambPts[i];
+      let y = p.y + p.vy * frame;
+      const span = H + 48;
+      y = ((y % span) + span) % span - 24;
+      const x = p.x + Math.sin(frame * 0.006 * p.tw + p.ph) * 9;
+      const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(frame * 0.03 * p.tw + p.ph));
+      ctx.globalAlpha = (neon ? 0.55 : 0.30) * tw;
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(x, y, p.r * (neon ? 1.2 : 1), 0, 7); ctx.fill();
+      if (neon) {
+        ctx.globalAlpha = 0.18 * tw;
+        ctx.beginPath(); ctx.arc(x, y, p.r * 3.4, 0, 7); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   function drawBg(mode) {
-    const gfx = S.gfxMode === 'pixel' ? 'px' : 'ct';
+    const gfx = S.gfxMode === 'pixel' ? 'px' : (S.gfxMode === 'neon' ? 'ne' : 'ct');
     const key = gfx + '|' + mode + '|' + S.zone + '|' + W + 'x' + H + '|' + DPR + '|' + artEpoch;
-    if (BGC.key !== key) { BGC.key = key; BGC.cv = (gfx === 'px' ? buildPixelBg(mode) : buildBg(mode)); }
+    if (BGC.key !== key) { BGC.key = key; BGC.cv = (gfx === 'px' ? buildPixelBg(mode) : (gfx === 'ne' ? buildNeonBg(mode) : buildBg(mode))); }
     ctx.save();
     ctx.imageSmoothingEnabled = gfx !== 'px';
     ctx.drawImage(BGC.cv, 0, 0, W, H);
     ctx.restore();
+    drawAmbient(mode);
   }
   /* --- 사냥터 장면 --- */
   function drawEntityLabel(txt, x, y, color, size) {
@@ -6200,7 +6823,6 @@
     if (st.expMult > 1) n = Math.round(n * st.expMult);
     if (st.permExpPct > 0) n = Math.round(n * (1 + st.permExpPct / 100));   // 영구 경험치 배율
     S.exp += n;
-    noteExpGain(n);   // v3.2.0: 사냥 중 EXP/초 — 배율까지 적용된 실제 획득량만 기록
     let leveled = false;
     while (S.lv < MAX_LEVEL && S.exp >= expNeed(S.lv)) {
       S.exp -= expNeed(S.lv);
@@ -6610,6 +7232,7 @@
     const dmg = st.atk * (2.2 + S.skills.storm * 0.35) * st.skillBonus;
     monsters.slice().forEach(m => {
       fx.push({ x: m.x, y: m.y, r: 40, life: 16, color: '#38bdf8' });
+      fx.push({ type: 'bolt', x: m.x, y: m.y, life: 14, color: '#8bdcff', s: Math.random() });
       hitMonster(m, dmg);
     });
   }
@@ -6822,9 +7445,10 @@
     // 🌌 신궁의 영역: 최종 피해 배율
     if (st.finalDmg > 1) dmg = Math.max(1, Math.round(dmg * st.finalDmg));
     m.hp -= dmg;
-    m.flash = 7;
+    m.flash = isCrit ? 11 : 7;
     fx.push({ x: m.x + (Math.random() * 12 - 6), y: m.y - 14, text: (isCrit ? '💥' : '') + dmg, color: isCrit ? '#facc15' : '#fff', life: 20, big: isCrit });
     fx.push({ type: 'spark', x: m.x + (Math.random() * 10 - 5), y: m.y - 2, life: 18, r: m.boss ? 16 : 9, color: isCrit ? '#ffe066' : '#fff2b0', a: Math.random() * 3 });
+    if (isCrit) fx.push({ type: 'crit', x: m.x, y: m.y - 2, r: m.boss ? 26 : 16, color: '#ffe066', life: 20 });
     // 🩸 혈기 4세트: 가한 피해의 3% 흡혈 (타격당 최대HP 5% 상한)
     if (st.lifesteal > 0 && player.hp > 0 && player.hp < st.maxHp) {
       const heal = Math.min(Math.max(1, Math.round(st.maxHp * 0.05)), Math.round(dmg * st.lifesteal));
@@ -7078,7 +7702,6 @@
     }
 
     updateMobChip();
-    updateExpRateChip();
     frame++;
   }
   let frame = 0;
@@ -7136,31 +7759,8 @@
     if (n !== mobChipLast) { mobChipLast = n; mobChipNEl.textContent = fmt(n); }
   }
 
-  /* ===== v3.2.0 사냥 중 EXP/초 =====
-     이론값이 아니라 gainExp()가 실제로 더한 경험치를 10초 롤링 창에 모아 초당 평균을 낸다.
-     10초가 안 쌓였으면 쌓인 시간(최소 1초)으로 나누고, 획득이 끊기면 창이 비면서 0으로 떨어졌다가 칩이 숨는다. */
-  const EXP_RATE_MS = 10000;
-  let expRateSamples = [];   // { t: 획득 시각(ms), v: 실제 더해진 경험치 }
-  let expRateChipEl = null, expRateNEl = null, expRateShown = null, expRateLast = '', expRateAt = 0;
-  function noteExpGain(n) {
-    const v = Math.max(0, Number(n) || 0);
-    if (!v) return;
-    const now = Date.now();
-    expRateSamples.push({ t: now, v: v });
-    const cut = now - EXP_RATE_MS;
-    while (expRateSamples.length && expRateSamples[0].t < cut) expRateSamples.shift();
-  }
-  function expRateNow() {
-    const now = Date.now();
-    const cut = now - EXP_RATE_MS;
-    while (expRateSamples.length && expRateSamples[0].t < cut) expRateSamples.shift();
-    if (!expRateSamples.length) return 0;
-    let sum = 0;
-    for (let i = 0; i < expRateSamples.length; i++) sum += expRateSamples[i].v;
-    const span = clamp(now - expRateSamples[0].t, 1000, EXP_RATE_MS);   // 10초가 안 쌓였으면 쌓인 시간으로 나눈다
-    return sum / (span / 1000);
-  }
-  // 만/억 축약 (bigHp와 같은 표기 · 만은 소수 첫째 자리까지)
+  /* ===== v3.3.0: 사냥 중 EXP/초 칩 제거 (난이도 목록 옆 추정 EXP/초는 유지) =====
+     만/억 축약 (bigHp와 같은 표기 · 만은 소수 첫째 자리까지) — 난이도 목록 `📈 약 N/초`가 계속 쓴다. */
   function expRateShort(n) {
     n = Math.max(0, Number(n) || 0);
     if (n >= 1e8) return (Math.round(n / 1e8 * 10) / 10).toLocaleString('ko-KR') + '억';
@@ -7169,18 +7769,6 @@
     if (n >= 1) return (Math.round(n * 10) / 10).toLocaleString('ko-KR');
     if (n > 0) return '<0.1';
     return '0';
-  }
-  function updateExpRateChip() {
-    if (!expRateChipEl) { expRateChipEl = $('expRateChip'); expRateNEl = $('expRateN'); }
-    if (!expRateChipEl || !expRateNEl) return;
-    const show = !raid.on && expRateSamples.length > 0;   // 레이드 중에는 몹 수 칩처럼 숨긴다
-    if (show !== expRateShown) { expRateChipEl.style.display = show ? '' : 'none'; expRateShown = show; }
-    if (!show) return;
-    const now = Date.now();
-    if (now - expRateAt < 200) return;    // 초당 5회만 다시 계산
-    expRateAt = now;
-    const t = expRateShort(expRateNow());
-    if (t !== expRateLast) { expRateNEl.textContent = t; expRateLast = t; }
   }
   function renderHUD() {
     const st = calcStats();
@@ -7613,12 +8201,11 @@
     const sum = saveSummary();
     let h = mHead('💾 저장 관리');
     h += '<div class="card"><div class="row"><div><strong>현재 세이브</strong><div class="sub">' + sum.text + '</div></div><span class="sub">' + sum.when + ' 저장</span></div></div>';
-    const pixOn = S.gfxMode === 'pixel';
-    h += '<div class="card" style="background:#1e1b4b33;border-color:#6366f1"><div class="row"><strong>🎨 그래픽 모드</strong><span class="tiny">' + (pixOn ? '👾 16비트 도트' : '🖌️ 2D 카툰') + '</span></div>' +
+    const GFX_LABEL = { cartoon: '🖌️ 2D 카툰', pixel: '👾 16비트 도트', neon: '✨ 네온 다크' };
+    const gfxBtn = (m) => '<button class="btn ' + (S.gfxMode === m ? 'green' : 'gray') + '" onclick="G.setGfx(\'' + m + '\')">' + GFX_LABEL[m] + '</button>';
+    h += '<div class="card" style="background:#1e1b4b33;border-color:#6366f1"><div class="row"><strong>🎨 그래픽 모드</strong><span class="tiny">' + (GFX_LABEL[S.gfxMode] || GFX_LABEL.cartoon) + '</span></div>' +
       '<div class="sub">사냥·보스·던전·레이드 중에 눌러도 즉시 바뀌고, 진행 상황과 세이브는 그대로예요.</div>' +
-      '<div class="stat-btns" style="margin-top:8px">' +
-      '<button class="btn ' + (pixOn ? 'gray' : 'green') + '" onclick="G.setGfx(\'cartoon\')">🖌️ 2D 카툰</button>' +
-      '<button class="btn ' + (pixOn ? 'green' : 'gray') + '" onclick="G.setGfx(\'pixel\')">👾 16비트 도트</button></div></div>';
+      '<div class="gfx-btns">' + gfxBtn('cartoon') + gfxBtn('pixel') + gfxBtn('neon') + '</div></div>';
     h += '<div class="card"><strong>📁 파일로 백업 / 복원</strong><div class="sub">세이브를 ' + SAVE_FILE_NAME + ' 파일로 내려받거나, 내려받은 파일을 불러와요.</div>' +
       '<div class="stat-btns"><button class="btn green" onclick="G.saveExportFile()">📥 내보내기</button>' +
       '<button class="btn" onclick="G.savePickFile()">📂 불러오기</button></div>' +
@@ -7632,13 +8219,14 @@
   }
 
   G.setGfx = (m) => {
-    m = (m === 'pixel') ? 'pixel' : 'cartoon';
+    m = (m === 'pixel' || m === 'neon') ? m : 'cartoon';   // v3.3.0: cartoon | pixel | neon
     if (S.gfxMode === m) return;
     S.gfxMode = m;
     invalidateArt();
     save(); renderHUD();
     openSave();
-    toast(m === 'pixel' ? '👾 16비트 도트 모드 · 사냥은 그대로 이어져요' : '🖌️ 2D 카툰 모드로 바뀌었어요');
+    toast(m === 'pixel' ? '👾 16비트 도트 모드 · 사냥은 그대로 이어져요'
+      : (m === 'neon' ? '✨ 네온 다크 모드 · 사냥은 그대로 이어져요' : '🖌️ 2D 카툰 모드로 바뀌었어요'));
   };
   G.openSave = openSave;
   G.saveExportFile = () => {
