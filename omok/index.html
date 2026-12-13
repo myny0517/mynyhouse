@@ -987,15 +987,15 @@ function drawBoard(){
     drawStone(ctx, CX(m.x), CY(m.y), R, m.c);
     if(S.settings.numbers){
       ctx.fillStyle = (m.c === 'b' ? '#f3efe6' : '#4a4238');
-      ctx.font = '600 ' + (step*0.52).toFixed(1) + 'px -apple-system,system-ui,sans-serif';
+      ctx.font = '700 ' + (step*0.46).toFixed(1) + 'px -apple-system,system-ui,sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(String(k+1), CX(m.x), CY(m.y)+step*0.03);
     }
   }
   if(last){
-    ctx.strokeStyle = '#e2503a';
-    ctx.lineWidth = Math.max(1.6, step*0.1);
-    ctx.beginPath(); ctx.arc(CX(last.x), CY(last.y), R*0.42, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(226,80,58,.95)';
+    ctx.lineWidth = Math.max(1.4, step*0.075);
+    ctx.beginPath(); ctx.arc(CX(last.x), CY(last.y), R*0.86, 0, Math.PI*2); ctx.stroke();
   }
 
   /* 미리보기 */
