@@ -486,6 +486,7 @@ async function createRoom(){
   if(!r || r.status !== 200){ toast('방을 만들지 못했어요 (' + (r?r.status:'?') + ')'); return; }
 
   S.code = code; S.practice = false; S.room = norm(room); S.myColor = hostColor;
+  sstore('omok.last', code);
   S.preview = null; S.fbCache = null;
   showWaiting();
   connect();
@@ -499,13 +500,14 @@ async function joinRoom(input){
     let got;
     try{ got = await fbRead(code); }
     catch(e){ toast('서버에 연결할 수 없어요'); return; }
-    if(!got.data){ toast('그 코드의 방이 없어요'); return; }
+    if(!got.data){ sstore('omok.last', ''); toast('그 코드의 방이 없어요'); showLobby(); return; }
     const st = norm(got.data);
 
     const mine = (st.players.b && st.players.b.id === S.pid) ? 'b'
                : (st.players.w && st.players.w.id === S.pid) ? 'w' : null;
     if(mine){
       S.code = code; S.practice = false; S.room = st; S.myColor = mine;
+      sstore('omok.last', code);
       if(st.status === 'waiting') showWaiting(); else showGame();
       connect();
       return;
@@ -527,6 +529,7 @@ async function joinRoom(input){
     catch(e){ toast('서버에 연결할 수 없어요'); return; }
     if(r.status === 200){
       S.code = code; S.practice = false; S.room = norm(next); S.myColor = color;
+      sstore('omok.last', code);
       S.preview = null; S.fbCache = null;
       showGame(); connect();
       return;
@@ -547,6 +550,7 @@ function leaveToLobby(msg){
 }
 async function cancelRoom(){
   const code = S.code;
+  sstore('omok.last', '');
   leaveToLobby();
   if(code) await fbDelete(code);
 }
@@ -766,6 +770,7 @@ function lobbyHTML(){
    +   '<div class="row"><input id="joincode" class="inp code" inputmode="numeric" maxlength="4" placeholder="0000" value="'+esc(S.joinCode)+'">'
    +   '<button class="btn" data-act="join">참가</button></div>'
    +   '<p class="hint" style="margin-top:8px">친구에게 받은 4자리 코드를 입력하세요</p></div>'
+   + (store('omok.last') ? '<button class="linkbtn" data-act="resume">이전 방(#'+esc(store('omok.last'))+') 이어하기</button>' : '')
    + '<button class="linkbtn" data-act="practice">기기 하나로 연습하기</button>'
    + '<p class="foot">렌주룰 · 자유 룰 지원 · v1.0</p>'
    + '</div>';
@@ -1122,6 +1127,7 @@ document.addEventListener('click', async ev => {
   if(act === 'join'){ await joinRoom(S.joinCode || ($('#joincode')||{}).value); return; }
   if(act === 'joinInvited'){ await joinRoom(S.invited); return; }
   if(act === 'clearInvite'){ S.invited = null; showLobby(); return; }
+  if(act === 'resume'){ await joinRoom(store('omok.last')); return; }
   if(act === 'practice'){
     S.practice = true; S.code = ''; S.myColor = null;
     S.room = norm({ code:'연습', host:'b', rules:S.rules, players:{b:{id:'p1',nick:'흑'},w:{id:'p2',nick:'백'}},
