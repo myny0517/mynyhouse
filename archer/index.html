@@ -7988,6 +7988,11 @@
     ensureSfxCtx();
     bgmSync(true);
   }
+  // 터치/클릭 때마다 한 번 더 확인 — 아이폰에서 곡이 바뀐 뒤 재생이 막혔으면 여기서 이어 붙인다
+  function onUserGesture() {
+    if (!audioUnlocked) { unlockAudio(); return; }
+    if (S.bgmOn && !bgm.hidden && bgm.el && bgm.el.paused && bgmVolPct() > 0) bgmSync(false);
+  }
 
   /* --- SFX: Web Audio 신스 --- */
   let sfxCtx = null, sfxBus = null, sfxNoise = null;
@@ -10695,7 +10700,7 @@
   });
   // v3.4.0: 아이폰 사파리 오디오 잠금 해제 — 첫 터치/클릭/키 입력에서 BGM 시작
   ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
-    document.addEventListener(ev, unlockAudio, { passive: true });
+    document.addEventListener(ev, onUserGesture, { passive: true });
   });
   window.addEventListener('focus', () => { if (audioUnlocked) bgmSync(false); });
 
