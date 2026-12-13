@@ -604,7 +604,15 @@ async function attemptMove(x, y){
     return s;
   });
   S.busy = false; S.preview = null;
-  if(!res.ok && res.msg) toast(res.msg);
+  if(!res.ok){
+    if(res.msg) toast(res.msg);
+    else {
+      const cur = S.room;
+      if(cur && cur.status === 'playing' && cur.turn !== (S.practice ? cur.turn : myColor(cur))) toast('상대 차례예요');
+      else if(cur && cur.moves.some(m => m.x === x && m.y === y)) toast('이미 돌이 있어요');
+      else toast('방금 판이 바뀌었어요. 한 번 더 눌러 주세요');
+    }
+  }
   updateGame();
 }
 
