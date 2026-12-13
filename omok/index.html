@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f4efe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>오목 · 실시간 대전</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#f4efe4;color:#2b2620;
+ font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+ -webkit-text-size-adjust:100%;overscroll-behavior:none;touch-action:manipulation}
+body{overflow:hidden}
+#app{height:100vh;height:100dvh}
+.hidden{display:none!important}
+.wrap{height:100%;display:flex;flex-direction:column;gap:10px;
+ padding:calc(env(safe-area-inset-top) + 14px) 13px calc(env(safe-area-inset-bottom) + 12px);
+ overflow-y:auto;-webkit-overflow-scrolling:touch}
+h1{font-size:22px;margin:0;letter-spacing:-.3px}
+h2{font-size:15px;margin:0 0 8px;letter-spacing:-.2px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 2px 4px}
+.brand .logo{width:38px;height:38px;border-radius:12px;background:#2b2620;color:#f4efe4;display:flex;align-items:center;justify-content:center;font-size:20px}
+.brand p{margin:1px 0 0;font-size:12px;color:#8b8175}
+.card{background:#fffdf8;border:1px solid #e6dccb;border-radius:16px;padding:13px 13px 14px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.lbl{display:block;font-size:12px;color:#8b8175;margin:2px 0 6px}
+.inp{width:100%;min-height:46px;border:1px solid #e0d5c2;border-radius:12px;background:#fff;color:#2b2620;
+ font-size:16px;padding:0 13px;outline:none;font-family:inherit}
+.inp:focus{border-color:#2f6b4f;box-shadow:0 0 0 3px rgba(47,107,79,.12)}
+.inp.code{letter-spacing:6px;text-align:center;font-size:20px;font-weight:600;flex:1}
+.row{display:flex;gap:8px;align-items:stretch}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.segbtn{flex:1;min-height:42px;border:1px solid #e0d5c2;background:#fffdf8;color:#6b6259;border-radius:11px;
+ font-size:13px;font-family:inherit;font-weight:600;cursor:pointer;padding:0 4px}
+.segbtn.on{background:#2f6b4f;border-color:#2f6b4f;color:#fff}
+.hint{margin:0;font-size:11.5px;color:#9a9084;line-height:1.5}
+.btn{min-height:46px;border-radius:12px;border:1px solid #e0d5c2;background:#fffdf8;color:#3a332b;
+ font-size:15px;font-weight:600;font-family:inherit;padding:0 14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.btn.primary{background:#2f6b4f;border-color:#2f6b4f;color:#fff}
+.btn.primary:disabled{opacity:.45}
+.btn.ghost{background:transparent;border-color:transparent;color:#8b8175;font-weight:500}
+.btn.danger{color:#a5382e;border-color:#eccfc9}
+.btn.full{width:100%}
+.btn.mt{margin-top:10px}
+.linkbtn{border:0;background:transparent;color:#6f665c;font-size:13px;font-family:inherit;text-decoration:underline;padding:10px 0;cursor:pointer}
+.foot{text-align:center;font-size:11px;color:#b3a999;margin:2px 0 6px}
+/* waiting */
+.center{align-items:center;justify-content:center;text-align:center;gap:12px}
+.codebox{font-size:46px;font-weight:700;letter-spacing:10px;padding:14px 6px 14px 16px;border-radius:18px;
+ background:#fffdf8;border:1px dashed #cfc3ad;width:100%;text-align:center}
+/* game */
+.game{gap:8px;overflow:hidden;padding-left:8px;padding-right:8px}
+.ghead{display:flex;align-items:center;gap:7px}
+.chip{border:1px solid #e0d5c2;background:#fffdf8;border-radius:999px;padding:0 11px;height:32px;
+ font-size:13px;font-weight:700;color:#3a332b;display:flex;align-items:center;gap:5px;font-family:inherit;cursor:pointer;letter-spacing:.2px}
+.chip.rules{font-weight:600;color:#6b6259;cursor:default}
+.dot{width:9px;height:9px;border-radius:50%;background:#c9bfae;margin-left:auto;transition:background .2s}
+.dot.live{background:#2f9e63}
+.dot.poll{background:#d9a13b}
+.dot.off{background:#c1463a}
+.icobtn{border:0;background:transparent;font-size:19px;line-height:1;padding:6px;cursor:pointer;color:#6b6259}
+.pbar{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.pill{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#fffdf8;border:1px solid #e6dccb;min-width:0;max-width:44%}
+.pill b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88px}
+.pill span{color:#a49a8c;font-size:11px}
+.pill.on{border-color:#2f6b4f;box-shadow:0 0 0 2px rgba(47,107,79,.13)}
+.pill.w.on{border-color:#2f6b4f}
+.pcount{margin-left:auto;margin-right:auto;color:#9a9084;font-size:12px;font-variant-numeric:tabular-nums;position:absolute;left:50%;transform:translateX(-50%)}
+.pbar{position:relative;justify-content:space-between}
+.stone-dot{width:14px;height:14px;border-radius:50%;flex:none}
+.stone-dot.b{background:radial-gradient(circle at 35% 30%,#5b5b5b,#111)}
+.stone-dot.w{background:radial-gradient(circle at 35% 30%,#fff,#e2dccd);border:1px solid #cbbfa9}
+.status{font-size:12.5px;color:#6f665c;text-align:center;min-height:17px}
+.status b{color:#2f6b4f}
+.boardwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#board{display:block;border-radius:10px;box-shadow:0 3px 12px rgba(90,62,30,.18);touch-action:none;cursor:pointer}
+.reacts{display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.reacts::-webkit-scrollbar{display:none}
+.react{flex:none;border:1px solid #e0d5c2;background:#fffdf8;border-radius:999px;height:34px;padding:0 9px;
+ font-size:11.5px;letter-spacing:-.2px;color:#5d554b;font-family:inherit;cursor:pointer;white-space:nowrap}
+.actions{display:flex;gap:7px}
+.actions .btn{flex:1;min-height:47px}
+.overcard{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);
+ width:min(92%,380px);background:#fffdf8;border:1px solid #e6dccb;border-radius:18px;padding:16px;text-align:center;
+ box-shadow:0 12px 34px rgba(60,40,20,.22);z-index:40}
+.overcard h3{margin:0 0 4px;font-size:19px;letter-spacing:-.3px}
+.overcard p{margin:0 0 12px;font-size:12.5px;color:#8b8175}
+.overcard .btn{margin-top:7px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(30,24,18,.42);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0 12px calc(env(safe-area-inset-bottom) + 12px)}
+.sheet{background:#fffdf8;border-radius:18px;padding:16px;width:100%;max-width:420px;margin-bottom:6px;box-shadow:0 -6px 30px rgba(0,0,0,.16)}
+.sheet h3{margin:0 0 6px;font-size:16px}
+.sheet p{margin:0 0 14px;font-size:13px;color:#7b7266;line-height:1.5}
+.sheet .row{margin-top:8px}
+.sheet .row .btn{flex:1}
+.togrow{display:flex;align-items:center;justify-content:space-between;padding:11px 2px;border-bottom:1px solid #efe7d8;font-size:14px}
+.togrow:last-of-type{border-bottom:0}
+.sw{width:48px;height:28px;border-radius:99px;background:#d8cfbe;position:relative;transition:background .15s;flex:none;border:0;cursor:pointer}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:#2f6b4f}
+.sw.on:after{left:23px}
+/* toast */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 24px);
+ background:rgba(43,38,32,.94);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;z-index:80;
+ max-width:88vw;text-align:center;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal hidden"></div>
+<div id="toast" class="toast hidden"></div>
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   1. 기본 상수 · 유틸
+   ============================================================ */
+const SIZE = 15, NCELL = SIZE*SIZE;
+const DIRS = [[1,0],[0,1],[1,1],[1,-1]];
+const FB = 'https://myny-service-default-rtdb.asia-southeast1.firebasedatabase.app';
+/* 브리프의 /omok/rooms/ 는 RTDB 규칙에서 401(읽기·쓰기 모두). RTDB 규칙상 공개 쓰기가 열린
+   service/ 하위에 오목 전용 트리를 두어 기존 service 데이터(service/data.json, service/meta.json)와 분리한다. */
+const ROOT = FB + '/service/omok/rooms/';
+
+const $ = s => document.querySelector(s);
+const idx = (x,y) => y*SIZE + x;
+const inB = (x,y) => x>=0 && x<SIZE && y>=0 && y<SIZE;
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const S = {
+  screen:'lobby', code:'', room:null, myColor:null, practice:false,
+  rules:'renju', first:'hostBlack', nick:'', joinCode:'',
+  preview:null, busy:false, conn:'off', modal:null, modalData:null,
+  settings:{oneTap:false, numbers:false}, fbCache:null, pid:'', lastSync:0
+};
+
+function store(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){} }
+function sstore(k, v){ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); }catch(e){} }
+
+let toastT = null;
+function toast(msg){
+  if(!msg) return;
+  const el = $('#toast');
+  el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>{ el.classList.add('hidden'); }, 2200);
+}
+
+/* ============================================================
+   2. 오목 규칙 엔진 (렌주룰 금수 · 승리 판정)
+   ============================================================ */
+function emptyBoard(){ return new Uint8Array(NCELL); }
+function boardFromMoves(moves){
+  const b = emptyBoard();
+  for(const m of moves||[]){
+    if(inB(m.x,m.y)) b[idx(m.x,m.y)] = (m.c==='b'?1:2);
+  }
+  return b;
+}
+
+/* --- Zobrist 해시 (금수 재귀 판정 메모용) --- */
+const ZA = new Uint32Array(NCELL*2), ZB = new Uint32Array(NCELL*2);
+(function(){
+  let s = 0x9e3779b9;
+  function rnd(){ s ^= s<<13; s>>>=0; s ^= s>>>17; s ^= s<<5; s>>>=0; return s>>>0; }
+  for(let i=0;i<NCELL*2;i++){ ZA[i]=rnd(); ZB[i]=rnd(); }
+})();
+let H1 = 0, H2 = 0;
+const MEMO = new Map();
+function hAdd(i, bit){ H1 = (H1 ^ ZA[i*2+bit])>>>0; H2 = (H2 ^ ZB[i*2+bit])>>>0; }
+function place(b,i,c){ b[i]=c; hAdd(i, c-1); }
+function unplace(b,i){ const c=b[i]; if(c) hAdd(i, c-1); b[i]=0; }
+function syncHash(b){
+  H1 = 0; H2 = 0;
+  for(let i=0;i<NCELL;i++){ const c=b[i]; if(c) hAdd(i, c-1); }
+  MEMO.clear();
+  return b;
+}
+
+/* (x,y)를 지나 dx,dy 방향으로 이어진 같은 색 줄 정보 */
+function runFrom(b, x, y, dx, dy, col){
+  let n = 1, a = x+dx, c = y+dy;
+  while(inB(a,c) && b[idx(a,c)] === col){ n++; a += dx; c += dy; }
+  const openA = inB(a,c) && b[idx(a,c)] === 0;
+  let p = x-dx, q = y-dy;
+  while(inB(p,q) && b[idx(p,q)] === col){ n++; p -= dx; q -= dy; }
+  const openB = inB(p,q) && b[idx(p,q)] === 0;
+  return { len:n, openA, openB, sx:p+dx, sy:q+dy };
+}
+function onRun(r, dx, dy, x, y){
+  for(let k=0;k<r.len;k++){ if(r.sx+k*dx===x && r.sy+k*dy===y) return true; }
+  return false;
+}
+function runCells(r, dx, dy){
+  const out = [];
+  for(let k=0;k<r.len;k++) out.push({ x:r.sx+k*dx, y:r.sy+k*dy });
+  return out;
+}
+
+/* 이 방향에 '사'가 생기는가: 한 수로 정확히 5가 완성되는 빈 점이 있는가 (그 5에 새 돌이 포함) */
+function hasFourInDir(b, x, y, dx, dy){
+  for(let o=-4;o<=4;o++){
+    if(o === 0) continue;
+    const px = x+o*dx, py = y+o*dy;
+    if(!inB(px,py) || b[idx(px,py)] !== 0) continue;
+    place(b, idx(px,py), 1);
+    const r = runFrom(b, px, py, dx, dy, 1);
+    const ok = (r.len === 5 && onRun(r, dx, dy, x, y));
+    unplace(b, idx(px,py));
+    if(ok) return true;
+  }
+  return false;
+}
+
+/* 이 방향에 '열린 3'이 생기는가: 한 수로 열린 사(양끝이 빈 4)를 만드는 점이 있고,
+   그 점이 흑의 금수 자리가 아니어야 진짜 3이다 */
+function hasThreeInDir(b, x, y, dx, dy, depth){
+  if(depth >= 5) return false;
+  for(let o=-4;o<=4;o++){
+    if(o === 0) continue;
+    const px = x+o*dx, py = y+o*dy;
+    if(!inB(px,py) || b[idx(px,py)] !== 0) continue;
+    place(b, idx(px,py), 1);
+    const r = runFrom(b, px, py, dx, dy, 1);
+    const openFour = (r.len === 4 && r.openA && r.openB && onRun(r, dx, dy, x, y));
+    let forbidden = false;
+    if(openFour) forbidden = isBlackForbidden(b, px, py, depth+1);
+    unplace(b, idx(px,py));
+    if(openFour && !forbidden) return true;
+  }
+  return false;
+}
+
+/* 흑의 금수 여부. b에 (x,y)가 빈 상태로 들어온다. */
+function isBlackForbidden(b, x, y, depth){
+  depth = depth|0;
+  if(!inB(x,y) || b[idx(x,y)] !== 0) return false;
+  const i = idx(x,y);
+  const key = H1+':'+H2+':'+i;
+  const hit = MEMO.get(key);
+  if(hit !== undefined) return hit;
+
+  place(b, i, 1);
+  let five = false, over = false;
+  for(let d=0; d<4; d++){
+    const r = runFrom(b, x, y, DIRS[d][0], DIRS[d][1], 1);
+    if(r.len === 5) five = true;
+    else if(r.len >= 6) over = true;
+  }
+  let res = false;
+  if(!five){
+    if(over){
+      res = true;                      // 장목(6목 이상)
+    } else {
+      let fours = 0, threes = 0;
+      for(let d=0; d<4; d++){
+        const dx = DIRS[d][0], dy = DIRS[d][1];
+        if(fours < 2 && hasFourInDir(b, x, y, dx, dy)) fours++;
+        if(threes < 2 && hasThreeInDir(b, x, y, dx, dy, depth)) threes++;
+        if(fours >= 2 || threes >= 2) break;
+      }
+      res = (fours >= 2) || (threes >= 2);   // 쌍사 · 쌍삼
+    }
+  }
+  unplace(b, i);
+  MEMO.set(key, res);
+  return res;
+}
+
+/* 승리 판정: b는 (x,y)에 방금 둔 상태 */
+function winInfo(b, x, y, color, rules){
+  const col = color === 'b' ? 1 : 2;
+  const need = 5;
+  for(let d=0; d<4; d++){
+    const dx = DIRS[d][0], dy = DIRS[d][1];
+    const r = runFrom(b, x, y, dx, dy, col);
+    const ok = (color === 'b' && rules === 'renju') ? (r.len === 5) : (r.len >= need);
+    if(ok) return { win:true, cells:runCells(r, dx, dy) };
+  }
+  return { win:false };
+}
+
+/* ============================================================
+   3. Firebase REST (ETag 조건부 쓰기 · SSE · 폴링)
+   ============================================================ */
+const roomUrl = code => ROOT + code + '.json';
+
+async function fbRead(code){
+  const r = await fetch(roomUrl(code), { headers:{ 'X-Firebase-ETag':'true' }, cache:'no-store' });
+  if(!r.ok) throw new Error('read '+r.status);
+  const etag = r.headers.get('ETag');
+  const data = await r.json();
+  return { data, etag };
+}
+async function fbWrite(code, obj, etag){
+  const h = { 'Content-Type':'application/json' };
+  if(etag) h['if-match'] = etag;
+  return fetch(roomUrl(code), { method:'PUT', headers:h, body:JSON.stringify(obj), cache:'no-store' });
+}
+async function fbDelete(code){
+  try{ return await fetch(roomUrl(code), { method:'DELETE', cache:'no-store' }); }catch(e){ return null; }
+}
+
+let es = null, pollT = null;
+function setConn(v){
+  S.conn = v;
+  const dot = $('#connDot');
+  if(dot){ dot.className = 'dot ' + (v==='live'?'live': v==='poll'?'poll': v==='self'?'live':'off'); }
+}
+function stopPoll(){ if(pollT){ clearInterval(pollT); pollT = null; } }
+function startPoll(){
+  if(pollT) return;
+  pollT = setInterval(refresh, 1500);
+}
+function disconnect(){
+  if(es){ try{ es.close(); }catch(e){} es = null; }
+  stopPoll();
+}
+function connect(){
+  disconnect();
+  if(S.practice){ setConn('self'); return; }
+  if(!S.code) return;
+  try{
+    es = new EventSource(roomUrl(S.code));
+    es.addEventListener('open', ()=>{ setConn('live'); stopPoll(); });
+    es.addEventListener('put', onSse);
+    es.addEventListener('patch', onSse);
+    es.addEventListener('error', ()=>{ setConn('poll'); startPoll(); });
+  }catch(e){ setConn('poll'); startPoll(); }
+}
+function onSse(ev){
+  let d = null;
+  try{ d = JSON.parse(ev.data); }catch(e){ refresh(); return; }
+  if(d && (d.path === '/' || d.path === '')){
+    S.lastSync = Date.now();
+    applyRoom(d.data);
+  } else {
+    refresh();
+  }
+}
+async function refresh(){
+  if(S.practice || !S.code || S.screen === 'lobby') return;
+  try{
+    const got = await fbRead(S.code);
+    if(got.data){ S.lastSync = Date.now(); applyRoom(got.data); }
+    else if(S.room){ leaveToLobby('방이 닫혔어요'); }
+  }catch(e){ setConn('off'); }
+}
+
+/* ============================================================
+   4. 방 상태 · 동시성
+   ============================================================ */
+function norm(r){
+  r = r || {};
+  const st = {
+    code: String(r.code || S.code || ''),
+    host: (r.host === 'w' ? 'w' : 'b'),
+    rules: (r.rules === 'free' ? 'free' : 'renju'),
+    players: (r.players && typeof r.players === 'object') ? r.players : {},
+    turn: (r.turn === 'b' || r.turn === 'w') ? r.turn : null,
+    moves: Array.isArray(r.moves) ? r.moves.filter(m => m && Number.isInteger(m.x) && Number.isInteger(m.y) && (m.c === 'b' || m.c === 'w')) : [],
+    status: (r.status === 'playing' || r.status === 'over') ? r.status : 'waiting',
+    winner: (r.winner === 'b' || r.winner === 'w') ? r.winner : null,
+    reason: r.reason || '',
+    winline: Array.isArray(r.winline) ? r.winline : null,
+    undo: (r.undo && typeof r.undo === 'object') ? r.undo : null,
+    rematch: (r.rematch && typeof r.rematch === 'object') ? r.rematch : null,
+    react: (r.react && typeof r.react === 'object') ? r.react : null,
+    notice: (r.notice && typeof r.notice === 'object') ? r.notice : null,
+    rev: (+r.rev || 0),
+    created: (+r.created || Date.now()),
+    last: (+r.last || 0)
+  };
+  return st;
+}
+function myColor(st){
+  st = st || S.room;
+  if(!st || S.practice) return null;
+  if(st.players.b && st.players.b.id === S.pid) return 'b';
+  if(st.players.w && st.players.w.id === S.pid) return 'w';
+  return null;
+}
+function nickOf(st, color){
+  const p = st && st.players ? st.players[color] : null;
+  if(p && p.nick) return p.nick;
+  return color === 'b' ? '흑' : '백';
+}
+function other(c){ return c === 'b' ? 'w' : 'b'; }
+
+async function commit(mut){
+  if(S.practice){
+    const next = mut(JSON.parse(JSON.stringify(S.room)));
+    if(next){
+      S.room = norm(next);
+      S.fbCache = null;
+      updateGame();
+      return { ok:true };
+    }
+    return { ok:false };
+  }
+  for(let attempt=0; attempt<4; attempt++){
+    let got;
+    try{ got = await fbRead(S.code); }
+    catch(e){ setConn('off'); return { ok:false, msg:'서버에 연결할 수 없어요' }; }
+    if(!got.data){ leaveToLobby('방이 닫혔어요'); return { ok:false }; }
+    const cur = norm(got.data);
+    const next = mut(JSON.parse(JSON.stringify(cur)));
+    if(!next) return { ok:false };
+    next.rev = (cur.rev || 0) + 1;
+    let r;
+    try{ r = await fbWrite(S.code, next, got.etag); }
+    catch(e){ return { ok:false, msg:'서버에 연결할 수 없어요' }; }
+    if(r.status === 200){
+      setConn('live');
+      applyRoom(next);
+      return { ok:true };
+    }
+    if(r.status !== 412) return { ok:false, msg:'저장하지 못했어요 ('+r.status+')' };
+    await sleep(120 + attempt*140);      // 다른 기기와 겹침 → 최신 상태로 다시 판정
+  }
+  return { ok:false, msg:'잠시 뒤 다시 시도해 주세요' };
+}
+
+function applyRoom(room){
+  if(!room){ if(S.room) leaveToLobby('방이 닫혔어요'); return; }
+  const st = norm(room);
+  const prev = S.room;
+  if(prev && prev.rev === st.rev){ S.room = st; return; }
+  S.room = st;
+  S.fbCache = null;
+  if(!S.practice) S.myColor = myColor(st);
+
+  if(st.notice && (!prev || !prev.notice || prev.notice.at !== st.notice.at)){
+    if(!S.practice && st.notice.to === myColor(st)) toast(st.notice.text);
+  }
+  if(st.react && (!prev || !prev.react || prev.react.at !== st.react.at)){
+    if(!S.practice && st.react.by !== myColor(st)) toast(nickOf(st, st.react.by) + ': ' + st.react.msg);
+  }
+  if(prev && prev.undo && !st.undo && !S.practice){ /* 처리됨 */ }
+
+  if(S.screen === 'waiting' || S.screen === 'lobby'){
+    if(st.status === 'playing' || st.moves.length || st.status === 'over') showGame();
+  }
+  updateGame();
+}
+
+/* ============================================================
+   5. 방 만들기 / 참가 / 나가기
+   ============================================================ */
+function ensureNick(){
+  const v = (S.nick || '').trim();
+  if(!v){ toast('닉네임을 입력해 주세요'); const el = $('#nick'); if(el) el.focus(); return false; }
+  S.nick = v.slice(0,10);
+  store('omok.nick', S.nick);
+  return true;
+}
+function isStale(data){ return !data || !data.created || (Date.now() - data.created > 6*3600*1000); }
+
+async function createRoom(){
+  if(!ensureNick()) return;
+  const hostColor = S.first === 'hostBlack' ? 'b' : (S.first === 'hostWhite' ? 'w' : (Math.random() < 0.5 ? 'b' : 'w'));
+  let code = null;
+  for(let i=0;i<8 && !code;i++){
+    const c = String(1000 + Math.floor(Math.random()*9000));
+    try{
+      const got = await fbRead(c);
+      if(isStale(got.data)) code = c;
+    }catch(e){ toast('서버에 연결할 수 없어요'); return; }
+  }
+  if(!code){ toast('방 코드를 만들지 못했어요'); return; }
+
+  const room = {
+    code, host:hostColor, rules:S.rules,
+    players:{}, turn:'b', moves:[], status:'waiting',
+    winner:null, reason:'', winline:null, undo:null, rematch:null, react:null, notice:null,
+    rev:1, created:Date.now(), last:Date.now()
+  };
+  room.players[hostColor] = { id:S.pid, nick:S.nick, at:Date.now() };
+
+  let r;
+  try{ r = await fbWrite(code, room, null); }
+  catch(e){ toast('서버에 연결할 수 없어요'); return; }
+  if(!r || r.status !== 200){ toast('방을 만들지 못했어요 (' + (r?r.status:'?') + ')'); return; }
+
+  S.code = code; S.practice = false; S.room = norm(room); S.myColor = hostColor;
+  S.preview = null; S.fbCache = null;
+  showWaiting();
+  connect();
+}
+
+async function joinRoom(input){
+  if(!ensureNick()) return;
+  const code = String(input || '').replace(/\D/g,'').slice(0,4);
+  if(code.length !== 4){ toast('4자리 방 코드를 입력해 주세요'); return; }
+  for(let attempt=0; attempt<4; attempt++){
+    let got;
+    try{ got = await fbRead(code); }
+    catch(e){ toast('서버에 연결할 수 없어요'); return; }
+    if(!got.data){ toast('그 코드의 방이 없어요'); return; }
+    const st = norm(got.data);
+
+    const mine = (st.players.b && st.players.b.id === S.pid) ? 'b'
+               : (st.players.w && st.players.w.id === S.pid) ? 'w' : null;
+    if(mine){
+      S.code = code; S.practice = false; S.room = st; S.myColor = mine;
+      if(st.status === 'waiting') showWaiting(); else showGame();
+      connect();
+      return;
+    }
+    const color = !st.players.b ? 'b' : (!st.players.w ? 'w' : null);
+    if(!color){ toast('방이 가득 찼어요'); return; }
+
+    const next = JSON.parse(JSON.stringify(st));
+    next.players[color] = { id:S.pid, nick:S.nick, at:Date.now() };
+    next.rev = (st.rev || 0) + 1;
+    if(next.players.b && next.players.w){
+      next.status = 'playing'; next.turn = 'b';
+      next.moves = []; next.winner = null; next.winline = null; next.reason = '';
+      next.undo = null; next.rematch = null; next.notice = null;
+      next.last = Date.now();
+    }
+    let r;
+    try{ r = await fbWrite(code, next, got.etag); }
+    catch(e){ toast('서버에 연결할 수 없어요'); return; }
+    if(r.status === 200){
+      S.code = code; S.practice = false; S.room = norm(next); S.myColor = color;
+      S.preview = null; S.fbCache = null;
+      showGame(); connect();
+      return;
+    }
+    if(r.status !== 412){ toast('참가하지 못했어요 (' + r.status + ')'); return; }
+    await sleep(120 + attempt*150);
+  }
+  toast('참가하지 못했어요. 다시 시도해 주세요');
+}
+
+function leaveToLobby(msg){
+  disconnect();
+  S.screen = 'lobby'; S.code = ''; S.room = null; S.practice = false;
+  S.myColor = null; S.preview = null; S.busy = false; S.fbCache = null;
+  hideModal();
+  showLobby();
+  if(msg) toast(msg);
+}
+async function cancelRoom(){
+  const code = S.code;
+  leaveToLobby();
+  if(code) await fbDelete(code);
+}
+
+/* ============================================================
+   6. 대국 조작
+   ============================================================ */
+function forbiddenSet(){
+  const st = S.room;
+  if(!st || st.rules !== 'renju' || st.status !== 'playing' || st.turn !== 'b') return null;
+  const key = st.moves.length + ':' + st.rev;
+  if(S.fbCache && S.fbCache.key === key) return S.fbCache.set;
+  const b = syncHash(boardFromMoves(st.moves));
+  const set = new Set();
+  for(let y=0;y<SIZE;y++) for(let x=0;x<SIZE;x++){
+    if(b[idx(x,y)]) continue;
+    if(isBlackForbidden(b, x, y)) set.add(idx(x,y));
+  }
+  S.fbCache = { key, set };
+  return set;
+}
+
+async function attemptMove(x, y){
+  const st = S.room;
+  if(!st) return;
+  if(st.status !== 'playing'){ toast('지금은 둘 수 없어요'); return; }
+  if(S.busy) return;
+  const actor = S.practice ? st.turn : myColor(st);
+  if(!actor){ toast('관전 중이에요'); return; }
+  if(st.turn !== actor){ toast('상대 차례예요'); return; }
+  const b = boardFromMoves(st.moves);
+  if(b[idx(x,y)]){ toast('이미 돌이 있어요'); S.preview = null; updateGame(); return; }
+  if(st.rules === 'renju' && actor === 'b' && isBlackForbidden(syncHash(b), x, y)){
+    toast('금수 자리예요 (렌주룰)');
+    S.preview = null; updateGame(); return;
+  }
+
+  S.busy = true; updateGame();
+  const res = await commit(s => {
+    if(s.status !== 'playing' || s.turn !== actor) return null;
+    const bb = boardFromMoves(s.moves);
+    if(bb[idx(x,y)]) return null;
+    if(s.rules === 'renju' && actor === 'b' && isBlackForbidden(syncHash(bb), x, y)) return null;
+    bb[idx(x,y)] = (actor === 'b' ? 1 : 2);
+    const info = winInfo(bb, x, y, actor, s.rules);
+    s.moves.push({ x, y, c:actor });
+    s.last = Date.now();
+    s.undo = null;
+    if(info.win){
+      s.status = 'over'; s.winner = actor; s.reason = 'five';
+      s.winline = info.cells; s.turn = null;
+    } else {
+      s.turn = other(actor);
+    }
+    return s;
+  });
+  S.busy = false; S.preview = null;
+  if(!res.ok && res.msg) toast(res.msg);
+  updateGame();
+}
+
+async function requestUndo(){
+  const st = S.room; if(!st) return;
+  if(st.status !== 'playing'){ toast('진행 중일 때만 무를 수 있어요'); return; }
+  if(!st.moves.length){ toast('무를 수가 없어요'); return; }
+  const me = S.practice ? st.turn : myColor(st);
+  if(!me){ return; }
+  if(S.practice){ commit(s => { if(!s.moves.length) return null; const last = s.moves.pop(); s.turn = last.c; s.undo = null; s.status='playing'; return s; }); return; }
+  if(st.undo && st.undo.by === me){ toast('이미 요청했어요'); return; }
+  const res = await commit(s => {
+    if(s.status !== 'playing' || !s.moves.length) return null;
+    s.undo = { by:me, at:Date.now(), seq:s.moves.length };
+    return s;
+  });
+  if(res.ok) toast('무르기를 요청했어요');
+}
+async function answerUndo(accept){
+  const st = S.room; if(!st || !st.undo) return;
+  const me = myColor(st);
+  const res = await commit(s => {
+    if(!s.undo) return null;
+    if(accept){
+      const last = s.moves.pop();
+      if(!last) return null;
+      s.undo = null; s.notice = null;
+      s.status = 'playing'; s.winner = null; s.winline = null; s.reason = '';
+      s.turn = last.c; s.last = Date.now();
+    } else {
+      s.notice = { at:Date.now(), to:s.undo.by, text:'무르기 요청이 거절됐어요' };
+      s.undo = null;
+    }
+    return s;
+  });
+  hideModal();
+  if(!res.ok && res.msg) toast(res.msg);
+}
+
+async function resign(){
+  const st = S.room; if(!st) return;
+  if(st.status !== 'playing'){ toast('진행 중일 때만 기권할 수 있어요'); return; }
+  if(S.practice){ commit(s => { s.status='over'; s.winner=other(s.turn); s.reason='resign'; s.turn=null; return s; }); return; }
+  const me = myColor(st);
+  if(!me) return;
+  const res = await commit(s => {
+    if(s.status !== 'playing') return null;
+    s.status = 'over'; s.winner = other(me); s.reason = 'resign';
+    s.turn = null; s.undo = null; s.last = Date.now();
+    return s;
+  });
+  hideModal();
+  if(!res.ok && res.msg) toast(res.msg);
+}
+
+function swapPlayers(p){
+  const out = {};
+  if(p.w) out.b = p.w;
+  if(p.b) out.w = p.b;
+  return out;
+}
+async function requestRematch(){
+  const st = S.room; if(!st) return;
+  if(S.practice){
+    commit(s => { s.moves=[]; s.status='playing'; s.turn='b'; s.winner=null; s.winline=null; s.reason=''; s.rematch=null; s.undo=null; return s; });
+    return;
+  }
+  const me = myColor(st);
+  if(!me) return;
+  if(st.rematch && st.rematch.by !== me){ answerRematch(true); return; }
+  const res = await commit(s => {
+    if(s.status !== 'over') return null;
+    s.rematch = { by:me, at:Date.now() };
+    return s;
+  });
+  if(res.ok) toast('재대국을 요청했어요');
+}
+async function answerRematch(accept){
+  const st = S.room; if(!st || !st.rematch) return;
+  const res = await commit(s => {
+    if(!s.rematch) return null;
+    if(accept){
+      s.players = swapPlayers(s.players);
+      s.moves = []; s.status = 'playing'; s.turn = 'b';
+      s.winner = null; s.winline = null; s.reason = '';
+      s.rematch = null; s.undo = null; s.notice = null; s.last = Date.now();
+    } else {
+      s.notice = { at:Date.now(), to:s.rematch.by, text:'재대국 요청이 거절됐어요' };
+      s.rematch = null;
+    }
+    return s;
+  });
+  hideModal();
+  if(!res.ok && res.msg) toast(res.msg);
+}
+
+async function sendReact(msg){
+  const st = S.room; if(!st) return;
+  const me = S.practice ? st.turn : myColor(st);
+  if(!me) return;
+  await commit(s => { s.react = { by:me, msg, at:Date.now() }; return s; });
+  if(S.practice) toast(msg);
+}
+
+/* ============================================================
+   7. 화면
+   ============================================================ */
+function showLobby(){
+  S.screen = 'lobby';
+  $('#app').innerHTML = lobbyHTML();
+  const n = $('#nick');
+  if(n){ n.value = S.nick; n.addEventListener('input', e => { S.nick = e.target.value; }); }
+  const j = $('#joincode');
+  if(j){ j.value = S.joinCode; j.addEventListener('input', e => { S.joinCode = e.target.value.replace(/\D/g,'').slice(0,4); if(e.target.value!==S.joinCode) e.target.value=S.joinCode; }); }
+}
+function lobbyHTML(){
+  const r = S.rules, f = S.first;
+  return '<div class="wrap">'
+   + '<div class="brand"><div class="logo"><i class="stone-dot b" style="width:21px;height:21px"></i></div><div><h1>오목</h1><p>친구와 실시간 대전</p></div></div>'
+   + '<div class="card"><label class="lbl">닉네임</label>'
+   +   '<input id="nick" class="inp" maxlength="10" placeholder="닉네임을 입력하세요" value="'+esc(S.nick)+'"></div>'
+   + '<div class="card"><h2>방 만들기</h2>'
+   +   '<label class="lbl">규칙</label>'
+   +   '<div class="seg">'
+   +     '<button class="segbtn'+(r==='renju'?' on':'')+'" data-act="rules" data-v="renju">렌주룰</button>'
+   +     '<button class="segbtn'+(r==='free'?' on':'')+'" data-act="rules" data-v="free">자유 룰</button>'
+   +   '</div>'
+   +   '<p class="hint">'+(r==='renju'?'렌주룰 · 흑은 쌍삼·쌍사·6목 이상 금지':'자유 룰 · 금수 없음, 5목 이상이면 승리')+'</p>'
+   +   '<label class="lbl" style="margin-top:12px">선공</label>'
+   +   '<div class="seg">'
+   +     '<button class="segbtn'+(f==='hostBlack'?' on':'')+'" data-act="first" data-v="hostBlack">방장 흑</button>'
+   +     '<button class="segbtn'+(f==='hostWhite'?' on':'')+'" data-act="first" data-v="hostWhite">방장 백</button>'
+   +     '<button class="segbtn'+(f==='random'?' on':'')+'" data-act="first" data-v="random">랜덤</button>'
+   +   '</div>'
+   +   '<button class="btn primary full mt" data-act="create">방 만들기</button>'
+   + '</div>'
+   + '<div class="card"><h2>방 참가하기</h2>'
+   +   '<div class="row"><input id="joincode" class="inp code" inputmode="numeric" maxlength="4" placeholder="0000" value="'+esc(S.joinCode)+'">'
+   +   '<button class="btn" data-act="join">참가</button></div>'
+   +   '<p class="hint" style="margin-top:8px">친구에게 받은 4자리 코드를 입력하세요</p></div>'
+   + '<button class="linkbtn" data-act="practice">기기 하나로 연습하기</button>'
+   + '<p class="foot">렌주룰 · 자유 룰 지원 · v1.0</p>'
+   + '</div>';
+}
+
+function showWaiting(){
+  S.screen = 'waiting';
+  $('#app').innerHTML = '<div class="wrap center">'
+   + '<h2 style="margin:6px 0 0">상대를 기다리는 중이에요</h2>'
+   + '<div class="codebox" id="waitCode">'+esc(S.code)+'</div>'
+   + '<button class="btn primary full" data-act="copy">초대 링크 복사</button>'
+   + '<p class="hint" id="waitRules"></p>'
+   + '<div class="hint" id="waitSlots"></div>'
+   + '<button class="linkbtn" data-act="cancel">방 닫기</button>'
+   + '</div>';
+  updateWaiting();
+}
+function updateWaiting(){
+  if(S.screen !== 'waiting') return;
+  const st = S.room; if(!st) return;
+  const el = $('#waitRules');
+  if(el) el.textContent = (st.rules === 'free' ? '자유 룰' : '렌주룰') + ' · 방장 ' + (st.host === 'b' ? '흑(선공)' : '백(후공)');
+  const sl = $('#waitSlots');
+  if(sl){
+    const b = st.players.b ? nickOf(st,'b') : '기다리는 중';
+    const w = st.players.w ? nickOf(st,'w') : '기다리는 중';
+    sl.innerHTML = '흑 ' + esc(b) + ' · 백 ' + esc(w);
+  }
+}
+
+function showGame(){
+  S.screen = 'game';
+  $('#app').innerHTML = '<div class="wrap game">'
+   + '<div class="ghead">'
+   +   '<button class="chip" id="codeChip" data-act="copy">#----</button>'
+   +   '<span class="chip rules" id="ruleChip">렌주룰</span>'
+   +   '<span class="dot" id="connDot"></span>'
+   +   '<button class="icobtn" data-act="settings" aria-label="설정">⚙</button>'
+   + '</div>'
+   + '<div class="pbar" id="pbar"></div>'
+   + '<div class="status" id="status"></div>'
+   + '<div class="boardwrap"><canvas id="board"></canvas>'
+   +   '<div class="overcard hidden" id="overCard"></div>'
+   + '</div>'
+   + '<div class="reacts" id="reacts"></div>'
+   + '<div class="actions">'
+   +   '<button class="btn primary" id="btnPlace" data-act="place" disabled>착수</button>'
+   +   '<button class="btn" data-act="undo">무르기</button>'
+   +   '<button class="btn" data-act="resign">기권</button>'
+   + '</div>'
+   + '</div>';
+  bindBoard();
+  setConn(S.conn);
+  updateGame();
+}
+
+function bindBoard(){
+  const cv = $('#board');
+  if(!cv) return;
+  cv.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    const p = cellFromEvent(cv, ev);
+    if(p) onCellTap(p.x, p.y);
+  });
+  cv.addEventListener('contextmenu', ev => ev.preventDefault());
+}
+
+function cellFromEvent(cv, ev){
+  const rect = cv.getBoundingClientRect();
+  const size = rect.width;
+  const M = size*0.052, step = (size - 2*M)/14;
+  const px = ev.clientX - rect.left, py = ev.clientY - rect.top;
+  const fx = (px - M)/step, fy = (py - M)/step;
+  const x = Math.round(fx), y = Math.round(fy);
+  if(x<0||x>14||y<0||y>14) return null;
+  const dx = px - (M + x*step), dy = py - (M + y*step);
+  if(Math.hypot(dx,dy) > step*0.62) return null;
+  return { x, y };
+}
+
+function onCellTap(x, y){
+  const st = S.room; if(!st) return;
+  if(st.status !== 'playing') return;
+  const actor = S.practice ? st.turn : myColor(st);
+  if(!actor || st.turn !== actor){ toast('상대 차례예요'); return; }
+  const b = boardFromMoves(st.moves);
+  if(b[idx(x,y)]){ S.preview = null; updateGame(); return; }
+  if(st.rules === 'renju' && actor === 'b' && isBlackForbidden(syncHash(b), x, y)){
+    toast('금수 자리예요 (렌주룰)'); return;
+  }
+  if(S.settings.oneTap){ attemptMove(x, y); return; }
+  if(S.preview && S.preview.x === x && S.preview.y === y){ attemptMove(x, y); return; }
+  S.preview = { x, y };
+  updateGame();
+}
+
+function statusText(st){
+  if(st.status === 'waiting') return '상대를 기다리는 중…';
+  if(st.status === 'over'){
+    if(!st.winner) return '대국 종료';
+    return nickOf(st, st.winner) + (st.reason === 'resign' ? ' 승 (기권)' : ' 승');
+  }
+  if(S.preview) return '다시 탭하거나 [착수]를 눌러 확정';
+  if(S.practice) return (st.turn === 'b' ? '흑' : '백') + ' 차례';
+  const me = myColor(st);
+  if(st.turn === me) return '<b>내 차례</b>';
+  return '상대 차례';
+}
+
+function updateGame(){
+  if(S.screen !== 'game') return;
+  const st = S.room;
+  if(!st){ leaveToLobby(); return; }
+  const me = myColor(st);
+  const codeChip = $('#codeChip');
+  if(codeChip) codeChip.textContent = S.practice ? '연습' : '#' + st.code;
+  const ruleChip = $('#ruleChip');
+  if(ruleChip) ruleChip.textContent = st.rules === 'free' ? '자유 룰' : '렌주룰';
+
+  const pbar = $('#pbar');
+  if(pbar){
+    const parts = ['b','w'].map(c => {
+      const name = nickOf(st, c);
+      const tag = S.practice ? (c==='b'?'선공':'후공') : (c === me ? '나' : '상대');
+      const on = (st.turn === c && st.status === 'playing');
+      const empty = !st.players[c];
+      return '<div class="pill '+c+(on?' on':'')+'"><i class="stone-dot '+c+'"></i><b>'+esc(empty?'—':name)+'</b> <span>'+tag+'</span></div>';
+    });
+    pbar.innerHTML = parts[0] + '<div class="pcount">'+st.moves.length+'수</div>' + parts[1];
+  }
+  const stEl = $('#status');
+  if(stEl) stEl.innerHTML = statusText(st);
+
+  const btn = $('#btnPlace');
+  if(btn){
+    const canPlace = !!S.preview && st.status === 'playing' && (S.practice ? true : st.turn === me) && !S.busy;
+    btn.disabled = !canPlace;
+    btn.textContent = S.busy ? '두는 중…' : '착수';
+  }
+  const undoBtn = document.querySelector('[data-act="undo"]');
+  if(undoBtn) undoBtn.disabled = !(st.status === 'playing' && st.moves.length && !S.busy);
+  const resignBtn = document.querySelector('[data-act="resign"]');
+  if(resignBtn) resignBtn.disabled = !(st.status === 'playing');
+
+  const reacts = $('#reacts');
+  if(reacts && !reacts.dataset.built){
+    reacts.dataset.built = '1';
+    reacts.innerHTML = ['잘 두시네요!','한 수 배웁니다','잠깐만요!','한 판 더!']
+      .map(t => '<button class="react" data-act="react" data-msg="'+esc(t)+'">'+esc(t)+'</button>').join('');
+  }
+
+  const over = $('#overCard');
+  if(over){
+    if(st.status === 'over'){
+      const mineWin = me && st.winner === me;
+      let title, sub;
+      if(S.practice){ title = st.winner === 'b' ? '흑 승리' : '백 승리'; sub = st.reason === 'resign' ? '기권으로 끝났어요' : '5목 완성'; }
+      else { title = mineWin ? '이겼어요!' : '졌어요'; sub = nickOf(st, st.winner) + (st.reason === 'resign' ? ' 승 · 기권' : ' 승 · 5목'); }
+      const waiting = st.rematch && st.rematch.by === me;
+      over.innerHTML = '<h3>'+esc(title)+'</h3><p>'+esc(sub)+'</p>'
+        + '<button class="btn primary full" data-act="rematch">'+(waiting?'상대 응답 기다리는 중':'재대국 요청')+'</button>'
+        + '<button class="btn full" data-act="toLobby">나가기</button>';
+      over.classList.remove('hidden');
+    } else {
+      over.classList.add('hidden');
+    }
+  }
+  drawBoard();
+  syncModal();
+}
+
+/* --- 보드 그리기 --- */
+function drawBoard(){
+  const cv = $('#board');
+  if(!cv) return;
+  const wrap = cv.parentElement;
+  const avail = Math.min(wrap.clientWidth, wrap.clientHeight);
+  const size = Math.floor(Math.max(120, avail));
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  if(cv.width !== Math.round(size*dpr)){ cv.width = Math.round(size*dpr); cv.height = Math.round(size*dpr); }
+  cv.style.width = size+'px'; cv.style.height = size+'px';
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const M = size*0.052, step = (size - 2*M)/14, R = step*0.44;
+  const CX = i => M + i*step, CY = j => M + j*step;
+
+  const g = ctx.createLinearGradient(0,0,size,size);
+  g.addColorStop(0,'#e9c68e'); g.addColorStop(.55,'#e0b777'); g.addColorStop(1,'#d3a462');
+  ctx.fillStyle = g; ctx.fillRect(0,0,size,size);
+
+  ctx.strokeStyle = 'rgba(92,63,31,.72)';
+  ctx.lineWidth = Math.max(1, size/420);
+  ctx.beginPath();
+  for(let i=0;i<15;i++){
+    ctx.moveTo(CX(i), CY(0)); ctx.lineTo(CX(i), CY(14));
+    ctx.moveTo(CX(0), CY(i)); ctx.lineTo(CX(14), CY(i));
+  }
+  ctx.stroke();
+  ctx.lineWidth = Math.max(1.4, size/260);
+  ctx.strokeRect(CX(0), CY(0), CX(14)-CX(0), CY(14)-CY(0));
+
+  ctx.fillStyle = 'rgba(80,54,26,.85)';
+  [[3,3],[11,3],[3,11],[11,11],[7,7]].forEach(([x,y])=>{
+    ctx.beginPath(); ctx.arc(CX(x), CY(y), Math.max(1.6, step*0.09), 0, Math.PI*2); ctx.fill();
+  });
+
+  const st = S.room;
+  if(!st) return;
+  const moves = st.moves;
+
+  /* 금수 표시 */
+  const fb = forbiddenSet();
+  if(fb && fb.size){
+    ctx.strokeStyle = 'rgba(196,52,40,.85)';
+    ctx.lineWidth = Math.max(1.6, step*0.09);
+    ctx.lineCap = 'round';
+    const s = R*0.62;
+    fb.forEach(i => {
+      const x = i % SIZE, y = (i - x)/SIZE;
+      ctx.beginPath();
+      ctx.moveTo(CX(x)-s, CY(y)-s); ctx.lineTo(CX(x)+s, CY(y)+s);
+      ctx.moveTo(CX(x)+s, CY(y)-s); ctx.lineTo(CX(x)-s, CY(y)+s);
+      ctx.stroke();
+    });
+    ctx.lineCap = 'butt';
+  }
+
+  /* 돌 */
+  const last = moves[moves.length-1] || null;
+  for(let k=0;k<moves.length;k++){
+    const m = moves[k];
+    drawStone(ctx, CX(m.x), CY(m.y), R, m.c);
+    if(S.settings.numbers){
+      ctx.fillStyle = (m.c === 'b' ? '#f3efe6' : '#4a4238');
+      ctx.font = '600 ' + (step*0.52).toFixed(1) + 'px -apple-system,system-ui,sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(k+1), CX(m.x), CY(m.y)+step*0.03);
+    }
+  }
+  if(last){
+    ctx.strokeStyle = '#e2503a';
+    ctx.lineWidth = Math.max(1.6, step*0.1);
+    ctx.beginPath(); ctx.arc(CX(last.x), CY(last.y), R*0.42, 0, Math.PI*2); ctx.stroke();
+  }
+
+  /* 미리보기 */
+  if(S.preview){
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    drawStone(ctx, CX(S.preview.x), CY(S.preview.y), R, (S.practice ? st.turn : (myColor(st) || 'b')));
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(226,80,58,.9)';
+    ctx.lineWidth = Math.max(1.5, step*0.09);
+    ctx.setLineDash([Math.max(2,step*0.18), Math.max(2,step*0.14)]);
+    ctx.beginPath(); ctx.arc(CX(S.preview.x), CY(S.preview.y), R*1.12, 0, Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* 승리 5목 강조 */
+  if(st.winline && st.winline.length){
+    const a = st.winline[0], b2 = st.winline[st.winline.length-1];
+    ctx.strokeStyle = 'rgba(232,168,42,.95)';
+    ctx.lineWidth = Math.max(3, step*0.16);
+    ctx.beginPath(); ctx.moveTo(CX(a.x), CY(a.y)); ctx.lineTo(CX(b2.x), CY(b2.y)); ctx.stroke();
+    ctx.fillStyle = 'rgba(232,168,42,.28)';
+    st.winline.forEach(c => { ctx.beginPath(); ctx.arc(CX(c.x), CY(c.y), R*1.05, 0, Math.PI*2); ctx.fill(); });
+  }
+}
+function drawStone(ctx, x, y, R, color){
+  ctx.save();
+  ctx.shadowColor = 'rgba(60,40,15,.3)';
+  ctx.shadowBlur = R*0.3; ctx.shadowOffsetY = R*0.1;
+  if(color === 'b'){
+    const g = ctx.createRadialGradient(x-R*0.34, y-R*0.38, R*0.12, x, y, R*1.05);
+    g.addColorStop(0,'#7e7e7e'); g.addColorStop(.42,'#262626'); g.addColorStop(1,'#000');
+    ctx.fillStyle = g;
+  } else {
+    const g = ctx.createRadialGradient(x-R*0.32, y-R*0.36, R*0.12, x, y, R*1.05);
+    g.addColorStop(0,'#ffffff'); g.addColorStop(.62,'#f4efe2'); g.addColorStop(1,'#d9d2c0');
+    ctx.fillStyle = g;
+  }
+  ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = color === 'b' ? 'rgba(0,0,0,.5)' : 'rgba(150,138,114,.65)';
+  ctx.lineWidth = Math.max(0.8, R*0.09);
+  ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI*2); ctx.stroke();
+}
+
+/* --- 모달 --- */
+function hideModal(){
+  S.modal = null; S.modalData = null;
+  const m = $('#modal');
+  if(m){ m.classList.add('hidden'); m.innerHTML = ''; }
+  // 요청 팝업을 닫을 때 남은 요청 상태가 화면에 남지 않도록
+}
+function showModal(kind, html){
+  if(S.modal === kind && $('#modal') && !$('#modal').classList.contains('hidden')) return;
+  S.modal = kind;
+  const m = $('#modal');
+  m.innerHTML = '<div class="sheet">' + html + '</div>';
+  m.classList.remove('hidden');
+}
+function syncModal(){
+  const st = S.room;
+  if(!st){ hideModal(); return; }
+  if(S.modal && (S.modal === 'settings' || S.modal === 'resign')) return;
+  const me = S.practice ? null : myColor(st);
+  if(!S.practice && st.undo && st.undo.by && st.undo.by !== me){
+    showModal('undo',
+      '<h3>무르기 요청</h3><p>' + esc(nickOf(st, st.undo.by)) + ' 님이 무르기를 요청했어요. 직전 수를 되돌릴까요?</p>'
+      + '<div class="row"><button class="btn" data-act="undoReject">거절</button>'
+      + '<button class="btn primary" data-act="undoAccept">수락</button></div>');
+    return;
+  }
+  if(!S.practice && st.rematch && st.rematch.by && st.rematch.by !== me && st.status === 'over'){
+    showModal('rematch',
+      '<h3>재대국 요청</h3><p>' + esc(nickOf(st, st.rematch.by)) + ' 님이 재대국을 요청했어요. 흑·백을 바꿔 새로 시작할까요?</p>'
+      + '<div class="row"><button class="btn" data-act="rematchReject">거절</button>'
+      + '<button class="btn primary" data-act="rematchAccept">수락</button></div>');
+    return;
+  }
+  if(S.modal === 'undo' || S.modal === 'rematch') hideModal();
+}
+
+function openSettings(){
+  const on1 = S.settings.oneTap ? ' on' : '', on2 = S.settings.numbers ? ' on' : '';
+  showModal('settings',
+    '<h3>설정</h3>'
+    + '<div class="togrow"><span>원터치 착수</span><button class="sw'+on1+'" data-act="tog" data-k="oneTap" aria-label="원터치 착수"></button></div>'
+    + '<div class="togrow"><span>수순 번호 표시</span><button class="sw'+on2+'" data-act="tog" data-k="numbers" aria-label="수순 번호"></button></div>'
+    + '<div class="row" style="margin-top:14px"><button class="btn" data-act="copy">초대 링크 복사</button>'
+    + '<button class="btn" data-act="closeModal">닫기</button></div>');
+}
+
+/* ============================================================
+   8. 이벤트
+   ============================================================ */
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.getAttribute('data-act');
+  if(act === 'rules'){ S.rules = el.getAttribute('data-v'); showLobby(); return; }
+  if(act === 'first'){ S.first = el.getAttribute('data-v'); showLobby(); return; }
+  if(act === 'create'){ el.disabled = true; await createRoom(); el.disabled = false; return; }
+  if(act === 'join'){ await joinRoom(S.joinCode || ($('#joincode')||{}).value); return; }
+  if(act === 'practice'){
+    S.practice = true; S.code = ''; S.myColor = null;
+    S.room = norm({ code:'연습', host:'b', rules:S.rules, players:{b:{id:'p1',nick:'흑'},w:{id:'p2',nick:'백'}},
+      turn:'b', moves:[], status:'playing', rev:1, created:Date.now() });
+    S.preview = null; S.fbCache = null;
+    showGame(); setConn('self'); return;
+  }
+  if(act === 'copy'){ await copyInvite(); return; }
+  if(act === 'cancel'){ await cancelRoom(); return; }
+  if(act === 'place'){ if(S.preview) attemptMove(S.preview.x, S.preview.y); return; }
+  if(act === 'undo'){ await requestUndo(); return; }
+  if(act === 'resign'){ openResign(); return; }
+  if(act === 'settings'){ openSettings(); return; }
+  if(act === 'closeModal'){ hideModal(); return; }
+  if(act === 'tog'){
+    const k = el.getAttribute('data-k');
+    S.settings[k] = !S.settings[k];
+    store('omok.settings', JSON.stringify(S.settings));
+    el.classList.toggle('on', S.settings[k]);
+    drawBoard();
+    return;
+  }
+  if(act === 'undoAccept'){ await answerUndo(true); return; }
+  if(act === 'undoReject'){ await answerUndo(false); return; }
+  if(act === 'rematch'){ await requestRematch(); return; }
+  if(act === 'rematchAccept'){ await answerRematch(true); return; }
+  if(act === 'rematchReject'){ await answerRematch(false); return; }
+  if(act === 'react'){ await sendReact(el.getAttribute('data-msg')); return; }
+  if(act === 'toLobby'){ leaveToLobby(); return; }
+});
+function openResign(){
+  showModal('resign', '<h3>기권할까요?</h3><p>기권하면 상대가 승리해요.</p>'
+    + '<div class="row"><button class="btn" data-act="closeModal">계속 두기</button>'
+    + '<button class="btn danger" data-act="resignYes">기권</button></div>');
+  const b = document.querySelector('[data-act="resignYes"]');
+  if(b) b.onclick = async () => { await resign(); };
+}
+
+async function copyInvite(){
+  if(S.practice){ toast('연습 모드예요'); return; }
+  const link = location.origin + location.pathname + '?room=' + encodeURIComponent(S.code);
+  const text = '오목 한 판 어때요?\n' + link + '\n방 코드 ' + S.code;
+  let ok = false;
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); ok = true; } }catch(e){}
+  if(!ok){
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly','');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy'); ta.remove();
+    }catch(e){}
+  }
+  toast(ok ? '초대 링크를 복사했어요' : ('방 코드 ' + S.code));
+}
+
+/* iOS 사파리 확대 · 더블탭 방지 */
+document.addEventListener('gesturestart', e => e.preventDefault(), { passive:false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive:false });
+document.addEventListener('touchstart', e => { if(e.touches.length > 1) e.preventDefault(); }, { passive:false });
+
+let resizeT = null;
+window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(()=>{ if(S.screen==='game') drawBoard(); }, 80); });
+window.addEventListener('orientationchange', () => setTimeout(()=>{ if(S.screen==='game') drawBoard(); }, 260));
+document.addEventListener('visibilitychange', () => { if(!document.hidden && S.code && !S.practice) refresh(); });
+
+/* ============================================================
+   9. 시작
+   ============================================================ */
+function init(){
+  S.pid = sstore('omok.pid') || ('p' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4));
+  sstore('omok.pid', S.pid);
+  S.nick = store('omok.nick') || '';
+  try{ const s = JSON.parse(store('omok.settings') || '{}'); if(s && typeof s === 'object'){ S.settings.oneTap = !!s.oneTap; S.settings.numbers = !!s.numbers; } }catch(e){}
+
+  const m = (location.search || '').match(/room=(\d{4})/i);
+  if(m){
+    S.joinCode = m[1];
+    showLobby();
+    const hint = document.createElement('div');
+    hint.className = 'card';
+    hint.style.borderColor = '#2f6b4f';
+    hint.innerHTML = '<h2 style="margin-bottom:4px">초대받은 방</h2>'
+      + '<p class="hint" style="margin-bottom:10px">방 코드 <b>' + esc(m[1]) + '</b> · 닉네임을 확인하고 참가하세요</p>'
+      + '<button class="btn primary full" data-act="join" data-code="' + esc(m[1]) + '">방 ' + esc(m[1]) + ' 참가하기</button>';
+    const app = $('#app');
+    const firstCard = app.querySelector('.card');
+    if(firstCard) firstCard.after(hint); else app.prepend(hint);
+    return;
+  }
+  showLobby();
+}
+
+/* 테스트용 훅 */
+window.__omok = {
+  SIZE, idx, inB, boardFromMoves, emptyBoard, syncHash,
+  isBlackForbidden, winInfo, norm, S,
+  analyze(arr, x, y){
+    const b = emptyBoard();
+    for(let i=0;i<arr.length;i++){ if(arr[i]) b[i] = arr[i]; }
+    syncHash(b);
+    return isBlackForbidden(b, x, y);
+  },
+  forbiddenPoints(arr){
+    const b = emptyBoard();
+    for(let i=0;i<arr.length;i++){ if(arr[i]) b[i] = arr[i]; }
+    syncHash(b);
+    const out = [];
+    for(let y=0;y<SIZE;y++) for(let x=0;x<SIZE;x++){
+      if(!b[idx(x,y)] && isBlackForbidden(b, x, y)) out.push([x,y]);
+    }
+    return out;
+  },
+  forbiddenSet, drawBoard, updateGame,
+  winCheck(arr, x, y, color, rules){
+    const b = emptyBoard();
+    for(let i=0;i<arr.length;i++){ if(arr[i]) b[i] = arr[i]; }
+    return winInfo(b, x, y, color, rules);
+  }
+};
+
+init();
+})();
+</script>
+</body>
+</html>
