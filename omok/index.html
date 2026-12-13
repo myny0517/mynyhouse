@@ -226,10 +226,10 @@ function hasThreeInDir(b, x, y, dx, dy, depth){
     place(b, idx(px,py), 1);
     const r = runFrom(b, px, py, dx, dy, 1);
     const openFour = (r.len === 4 && r.openA && r.openB && onRun(r, dx, dy, x, y));
-    let forbidden = false;
-    if(openFour) forbidden = isBlackForbidden(b, px, py, depth+1);
     unplace(b, idx(px,py));
-    if(openFour && !forbidden) return true;
+    // 확장점이 흑의 금수면 그 3은 진짜 3이 아니다(거짓 금수 오판 방지).
+    // isBlackForbidden은 빈 점을 기대하므로 돌을 되돌린 뒤 판정한다.
+    if(openFour && !isBlackForbidden(b, px, py, depth+1)) return true;
   }
   return false;
 }
