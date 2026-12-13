@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>아처 RPG v3.4.0 - 환생 &amp; 무한성장</title>
+<title>아처 RPG v3.4.1 - 환생 &amp; 무한성장</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   html, body {
@@ -500,7 +500,7 @@
         <span class="job-badge" id="uiJob">🌱 초보 궁수</span>
         <span class="rebirth-badge" id="uiRebirth" style="display:none">🔄 0환생</span>
         <span class="diff-badge" id="uiDiff">🌿 노멀</span>
-        <span class="ver-badge" id="uiVer">v3.4.0</span>
+        <span class="ver-badge" id="uiVer">v3.4.1</span>
       </div>
       <span id="uiStats">공 32 · 방 12 · 치명 10%</span>
     </div>
@@ -769,7 +769,7 @@
   const FINAL_RESET_VER = 1;
   // v2.2: 강화석 드랍률 하향과 함께 구버전 세이브의 보유 강화석을 1회 초기화한다
   const STONE_RESET_VER = 1;
-  const VER_TEXT = 'v3.4.0';   // v3.4.0: 스킬 이펙트 강화(멀티샷·화살비·폭풍·포이즌) · 판타지 BGM 21곡(사냥터 18 + 보스·레이드 3) · Web Audio 효과음 · ⚙️ 설정(사운드 ON/OFF·볼륨)
+  const VER_TEXT = 'v3.4.1';   // v3.4.1: BGM 볼륨을 Web Audio gain으로 조절(아이폰 사파리에서 슬라이더가 실제 음량을 바꾸지 못하던 버그 수정) · v3.4.0: 스킬 이펙트 강화 · 판타지 BGM 21곡 · Web Audio 효과음 · ⚙️ 설정
   // v2.3.10: 💎 강화석 판매 — 상점에서 1개당 1,000,000 G
   const STONE_SELL_PRICE = 1000000;
   // 영구 파밍 3종 한도 (pt)
@@ -7920,11 +7920,13 @@
   }
 
 
-  /* ================= 🔊 사운드 (v3.4.0) =================
+  /* ================= 🔊 사운드 (v3.4.0 → v3.4.1) =================
      BGM: `./bgm/*.mp3` 상대 경로. 지금 사냥 중인 사냥터(보스전·레이드는 boss) 카테고리의 3곡만
           필요할 때 불러오고(lazy), 한 곡이 끝나면 같은 카테고리의 다른 곡을 골라 이어 재생한다.
      SFX: Web Audio 신스(외부 파일 0KB) · 자동 사냥에서 소리가 겹치지 않게 최소 간격을 둔다.
-     아이폰 사파리: 첫 터치/클릭 전에는 아무 소리도 내지 않고, 그때 오디오 잠금을 풀고 시작한다. */
+     아이폰 사파리: 첫 터치/클릭 전에는 아무 소리도 내지 않고, 그때 오디오 잠금을 풀고 시작한다.
+     v3.4.1: iOS 사파리는 HTMLMediaElement.volume 설정을 무시한다. 그래서 BGM 엘리먼트를
+          Web Audio(createMediaElementSource → gain → destination)에 통과시켜 볼륨을 gain으로 조절한다. */
   const BGM_SETS = {
     zone0: ['zone0_1.mp3', 'zone0_2.mp3', 'zone0_3.mp3'],
     zone1: ['zone1_1.mp3', 'zone1_2.mp3', 'zone1_3.mp3'],
@@ -7936,6 +7938,9 @@
   };
   let audioUnlocked = false;
   const bgm = { el: null, cat: null, lastIdx: -1, lastCat: null, hidden: false };
+  // v3.4.1: BGM 전용 gain 체인 상태 — 체인이 붙으면 el.volume은 1로 고정하고 gain만으로 볼륨을 낸다(이중 감쇠 방지).
+  //   만들 수 없으면(Web Audio 없음·createMediaElementSource 예외) chainOk=false로 남겨 예전 el.volume 방식으로 폴백한다.
+  let bgmSrcNode = null, bgmGain = null, bgmChainOk = false, bgmChainTried = false;
 
   function bgmVolPct() { const n = Math.round(+S.bgmVol); return isFinite(n) ? clamp(n, 0, 100) : 60; }
   function sfxVolPct() { const n = Math.round(+S.sfxVol); return isFinite(n) ? clamp(n, 0, 100) : 70; }
@@ -7946,11 +7951,46 @@
     const el = new Audio();
     el.preload = 'auto';
     el.loop = false;
-    el.volume = bgmVolPct() / 100;
+    el.volume = bgmChainOk ? 1 : bgmVolPct() / 100;
     // 한 곡이 끝나면 같은 카테고리의 다음 곡(직전 곡과 겹치지 않게) 자동 재생
     el.addEventListener('ended', () => { if (bgm.cat && S.bgmOn && !bgm.hidden) { bgm.cat = null; bgmSync(); } });
     bgm.el = el;
     return el;
+  }
+  // v3.4.1: BGM 볼륨 적용 — 체인이 있으면 gain, 없으면 el.volume(폴백)
+  function applyBgmVol() {
+    const v = bgmVolPct() / 100;
+    if (bgmChainOk && bgmGain) {
+      try { bgmGain.gain.value = v; } catch (_) {}
+      if (bgm.el && bgm.el.volume !== 1) { try { bgm.el.volume = 1; } catch (_) {} }
+    } else if (bgm.el) {
+      try { bgm.el.volume = v; } catch (_) {}
+    }
+    return v;
+  }
+  // v3.4.1: BGM을 Web Audio 그래프에 연결한다. 사용자 제스처(audioUnlocked) 뒤에만, 엘리먼트당 1회만.
+  function ensureBgmChain() {
+    if (bgmChainTried) { if (bgmGain) applyBgmVol(); return bgmGain; }
+    if (!audioUnlocked) return null;
+    bgmChainTried = true;   // bgmEl() → ensureBgmChain() 재귀 방지
+    const el = bgm.el || bgmEl();
+    if (!el) return null;
+    const c = ensureSfxCtx();
+    if (!c || !c.createMediaElementSource) return null;   // 폴백: el.volume
+    try {
+      bgmSrcNode = c.createMediaElementSource(el);
+      bgmGain = c.createGain();
+      bgmGain.gain.value = bgmVolPct() / 100;
+      bgmSrcNode.connect(bgmGain);
+      bgmGain.connect(c.destination);
+      bgmChainOk = true;
+      el.volume = 1;        // gain과 이중으로 줄지 않게
+    } catch (_) {
+      bgmChainOk = false;
+      // 소스가 만들어진 뒤 실패했다면 엘리먼트 출력이 그래프로 넘어가므로, 소리라도 나게 직접 연결한다
+      try { if (bgmSrcNode) bgmSrcNode.connect(c.destination); } catch (_) {}
+    }
+    return bgmGain;
   }
   function bgmPickUrl(cat) {
     const list = BGM_SETS[cat] || BGM_SETS.zone0;
@@ -7963,7 +8003,8 @@
     const el = bgmEl();
     bgm.cat = cat;
     el.src = bgmPickUrl(cat);
-    el.volume = bgmVolPct() / 100;
+    ensureBgmChain();
+    applyBgmVol();
     try { const pr = el.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (_) {}
   }
   // 상황(사냥터·보스·레이드)과 사운드 설정에 맞춰 BGM을 맞춘다 — force면 같은 카테고리라도 새 곡
@@ -7975,6 +8016,7 @@
       return false;
     }
     if (!audioUnlocked || bgm.hidden) return false;
+    if (bgmChainOk && sfxCtx && sfxCtx.state === 'suspended') { try { sfxCtx.resume(); } catch (_) {} }
     if (!force && el && bgm.cat === cat && el.src) {
       if (el.paused) { try { const pr = el.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (_) {} }
       return !el.paused;
@@ -7986,16 +8028,21 @@
     if (audioUnlocked) return;
     audioUnlocked = true;
     ensureSfxCtx();
-    bgmSync(true);
+    bgmSync(true);      // v3.4.1: 먼저 el.src를 정하고(재생 시작) → 그 안에서 gain 체인을 만든다
+    ensureBgmChain();   // 제스처 안에서 체인을 만들어야 iOS에서도 적용된다
   }
-  // 터치/클릭 때마다 한 번 더 확인 — 아이폰에서 곡이 바뀐 뒤 재생이 막혔으면 여기서 이어 붙인다
+  // 터치/클릭 때마다 한 번 더 확인 — 아이폰에서 곡이 바뀐 뒤 재생이 막혔거나 컨텍스트가 잠겼으면 여기서 이어 붙인다
   function onUserGesture() {
     if (!audioUnlocked) { unlockAudio(); return; }
+    // v3.4.1: iOS는 제스처 밖에서 AudioContext가 suspended/interrupted로 돌아간다
+    //   → 모든 제스처(pointerdown·up·touchend·click·keydown)마다 resume을 다시 시도한다.
+    ensureSfxCtx();
+    ensureBgmChain();
     if (S.bgmOn && !bgm.hidden && bgm.el && bgm.el.paused && bgmVolPct() > 0) bgmSync(false);
   }
 
   /* --- SFX: Web Audio 신스 --- */
-  let sfxCtx = null, sfxBus = null, sfxNoise = null;
+  let sfxCtx = null, sfxBus = null, sfxNoise = null, sfxPlays = 0;   // v3.4.1: sfxPlays = 실제로 울린 효과음 횟수(기기 진단용)
   function sfxVolume() { return sfxVolPct() / 100; }
   function ensureSfxCtx() {
     if (!window.AudioContext && !window.webkitAudioContext) return null;
@@ -8009,7 +8056,8 @@
       } catch (_) { sfxCtx = null; return null; }
     }
     if (sfxBus) sfxBus.gain.value = sfxVolume();
-    if (sfxCtx.state === 'suspended') { try { sfxCtx.resume(); } catch (_) {} }
+    // v3.4.1: iOS는 'suspended'뿐 아니라 'interrupted'로도 멈춘다 → running이 아니면 매번 재개를 시도한다
+    if (sfxCtx.state !== 'running' && sfxCtx.state !== 'closed') { try { sfxCtx.resume(); } catch (_) {} }
     return sfxCtx;
   }
   function noiseBuf(c) {
@@ -8078,7 +8126,9 @@
     sfxAt[name] = now;
     const c = ensureSfxCtx();
     if (!c) return;
-    try { (SFX_LIB[name] || SFX_LIB.hit)(c); } catch (_) {}
+    // v3.4.1: 서스펜드 중에 예약한 톤이 리줌 순간 한꺼번에 터지지 않게, 지금 소리는 건너뛰고 resume만 시도한다
+    if (c.state !== 'running') { try { c.resume(); } catch (_) {} return; }
+    try { (SFX_LIB[name] || SFX_LIB.hit)(c); sfxPlays++; } catch (_) {}
   }
 
   /* --- 사운드 설정 (⚙️ 설정 모달) --- */
@@ -8093,12 +8143,14 @@
   function setSfxOn(on) { S.sfxOn = !!on; save(); if (S.sfxOn) sfx('ui'); }
   function setBgmVol(v) {
     S.bgmVol = clamp(Math.round(+v || 0), 0, 100);
-    if (bgm.el) bgm.el.volume = bgmVolPct() / 100;
+    if (audioUnlocked) ensureBgmChain();
+    applyBgmVol();   // v3.4.1: gain 값이 즉시 반영(0%면 아래 bgmSync가 일시정지)
     bgmSync(false);
     saveSoon();
   }
   function setSfxVol(v) {
     S.sfxVol = clamp(Math.round(+v || 0), 0, 100);
+    ensureSfxCtx();   // v3.4.1: 슬라이더를 만지는 순간에도 컨텍스트를 running으로 되살린다
     if (sfxBus) sfxBus.gain.value = sfxVolume();
     saveSoon();
   }
@@ -8763,6 +8815,8 @@
     player.hp = calcStats().maxHp;
     save();
     renderHUD(); renderZones(); updateSpecialHUD();
+    // v3.4.1: 세이브를 불러온 뒤 사운드 설정도 그 세이브 기준으로 즉시 맞춘다
+    ensureBgmChain(); applyBgmVol(); bgmSync(true);
   }
   function importSaveObject(raw) {
     if (!isSaveLike(raw)) { toast('아처 RPG v2 세이브가 아니에요. 파일·코드를 다시 확인해 주세요.'); return false; }
@@ -8829,8 +8883,20 @@
     if (key === 'bgmVol') setBgmVol(v); else setSfxVol(v);
     const el = $(key === 'bgmVol' ? 'sndBgmVal' : 'sndSfxVal');
     if (el) el.textContent = (key === 'bgmVol' ? bgmVolPct() : sfxVolPct()) + '%';
-    if (key === 'sfxVol') sfx('ui');
+    if (key === 'sfxVol') { ensureSfxCtx(); sfx('ui'); }   // v3.4.1: 조작 즉시 프리뷰 효과음
   };
+  // v3.4.1: 오디오 경로 확인용 읽기 전용 헬퍼(UI에는 노출하지 않음)
+  G.soundInfo = () => ({
+    chainOk: !!bgmChainOk,
+    bgmGain: bgmGain ? bgmGain.gain.value : null,
+    bgmVol: bgmVolPct(),
+    sfxVol: sfxVolPct(),
+    ctxState: sfxCtx ? sfxCtx.state : 'none',
+    bgmPaused: bgm.el ? !!bgm.el.paused : null,
+    sfxPlays: sfxPlays,
+    bgmOn: !!S.bgmOn,
+    currentTime: bgm.el ? (bgm.el.currentTime || 0) : 0,
+  });
   G.saveReset = () => {
     if (!window.confirm('모든 진행 상황(레벨·장비·골드·환생)이 사라지고 처음부터 시작합니다. 계속할까요?')) return;
     try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
@@ -8842,6 +8908,7 @@
     player.hp = calcStats().maxHp;
     player.x = W / 2; player.y = H - 170;
     save(); renderHUD(); renderZones(); updateSpecialHUD();
+    applyBgmVol(); bgmSync(false);
     openSave();
     toast('🗑️ 세이브를 초기화했어요.');
   };
@@ -10695,14 +10762,20 @@
       if (bgm.el && !bgm.el.paused) { try { bgm.el.pause(); } catch (_) {} }
     } else {
       bgm.hidden = false;
+      // v3.4.1: iOS는 백그라운드에서 컨텍스트를 suspend시킨다 — 복귀 시 자동 재개를 시도하고,
+      //   막히면(제스처 없는 resume 거부) 다음 터치에서 onUserGesture가 즉시 되살린다.
+      ensureSfxCtx();
       bgmSync(false);
     }
   });
   // v3.4.0: 아이폰 사파리 오디오 잠금 해제 — 첫 터치/클릭/키 입력에서 BGM 시작
-  ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
+  // v3.4.1: pointerup·touchend·click까지 넓혀, 그중 하나라도 올 때마다 AudioContext가 running인지 재확인한다
+  ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => {
     document.addEventListener(ev, onUserGesture, { passive: true });
   });
-  window.addEventListener('focus', () => { if (audioUnlocked) bgmSync(false); });
+  // v3.4.1: 다른 앱에 갔다 돌아오는 경로(focus·pageshow)에서도 컨텍스트와 BGM을 되살린다
+  window.addEventListener('focus', () => { if (!audioUnlocked) return; ensureSfxCtx(); bgmSync(false); });
+  window.addEventListener('pageshow', () => { if (!audioUnlocked) return; ensureSfxCtx(); bgmSync(false); });
 
   /* ================= 부팅 ================= */
   load();
