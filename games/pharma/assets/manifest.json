@@ -1,0 +1,183 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "three/three.module.js",
+   "kind": "reference",
+   "source": {
+    "kind": "reuse",
+    "author": "three.js authors",
+    "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "three/three.core.js",
+   "kind": "reference",
+   "source": {
+    "kind": "reuse",
+    "author": "three.js authors",
+    "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "three/LICENSE",
+   "kind": "reference",
+   "source": {
+    "kind": "reuse",
+    "author": "three.js authors",
+    "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "style-low-poly-diorama/display.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/outfit/about",
+    "author": "Outfit Project Authors",
+    "license": "OFL-1.1",
+    "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/outfit@5.3.0/files/outfit-latin-600-normal.woff2",
+    "sha256": "8cfe15c2c6de6ef8efff3eedbd52a383ac9ef23d6c23f6cd9f9b838f5f37dc36",
+    "at": "2026-12-02T13:29:44.807Z"
+   }
+  },
+  {
+   "path": "style-low-poly-diorama/OFL.txt",
+   "kind": "reference",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/outfit/about",
+    "author": "Outfit Project Authors",
+    "license": "OFL-1.1",
+    "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/outfit@5.3.0/LICENSE",
+    "sha256": "0e5fcef5d93bfcae273c11c00f0bb453d3b5491860e1ac8b658767b7577c938f",
+    "at": "2026-12-02T13:29:44.812Z"
+   }
+  },
+  {
+   "path": "style-low-poly-diorama/contact.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/impact-sounds",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/OmniTender-Systems/game-audio-assets/378269191f4219775f113d52dcf7ce7d5c810b5f/vendor/kenney/impact-sounds/Audio/impactPlank_medium_001.ogg",
+    "sha256": "d7c304319f8beac616231b62041fa8da74045b62d7155965516efb9b19303df4",
+    "at": "2026-12-02T13:29:45.022Z"
+   }
+  },
+  {
+   "path": "style-low-poly-diorama/CC0.txt",
+   "kind": "reference",
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/impact-sounds",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/OmniTender-Systems/game-audio-assets/378269191f4219775f113d52dcf7ce7d5c810b5f/vendor/kenney/impact-sounds/License.txt",
+    "sha256": "b49aa9c56b04528b95913de13e506a0f7c5e807b9925db9bfef86af1f91120db",
+    "at": "2026-12-02T13:29:45.024Z"
+   }
+  },
+  {
+   "path": "style-low-poly-diorama/tree-high-round.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/fantasy-town-kit",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/fantasy-town/tree-high-round.glb",
+    "sha256": "7f372e338cbf5514a41e8d2afda81acd67277a4c5ad4e6e35a9acfa4a6e3bc4b",
+    "at": "2026-12-02T13:29:45.027Z"
+   }
+  },
+  {
+   "path": "style-low-poly-diorama/tree-crooked.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/fantasy-town-kit",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/fantasy-town/tree-crooked.glb",
+    "sha256": "da4349701dd3fc474f7bb03cfe8b230bec0919025d8d1ecac0d1061a23c5e910",
+    "at": "2026-12-02T13:29:45.031Z"
+   }
+  },
+  {
+   "path": "style-low-poly-diorama/cart.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/fantasy-town-kit",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/fantasy-town/cart.glb",
+    "sha256": "63503cd0a7398310e01aabc8e3663f711a7517394d23d179d0695157fee99d40",
+    "at": "2026-12-02T13:29:45.034Z"
+   }
+  },
+  {
+   "path": "style-low-poly-diorama/lantern.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/fantasy-town-kit",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/fantasy-town/lantern.glb",
+    "sha256": "f270637e3083d6e84a30626ee05df2b09597a642985a7f5c3e4ab5bb1c7a8d55",
+    "at": "2026-12-02T13:29:45.036Z"
+   }
+  },
+  {
+   "path": "style-low-poly-diorama/hedge.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/fantasy-town-kit",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/fantasy-town/hedge.glb",
+    "sha256": "12001b57dbd3ccaddd217c49e541620137d3e835d873ce0bcedc0e01180a08a9",
+    "at": "2026-12-02T13:29:45.038Z"
+   }
+  },
+  {
+   "path": "style-low-poly-diorama/art-cc0.txt",
+   "kind": "reference",
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/fantasy-town-kit",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/CC0-1.0.txt",
+    "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "at": "2026-12-02T13:29:45.040Z"
+   }
+  },
+  {
+   "path": "style-low-poly-diorama/Textures/colormap.png",
+   "kind": "texture",
+   "size": {
+    "w": 512,
+    "h": 512
+   },
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/fantasy-town-kit",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/fantasy-town/Textures/colormap.png",
+    "sha256": "4aac939dc33195e35caf8c382ee3cb170054da763577f22d3c22692ec6afccdf",
+    "at": "2026-12-02T13:29:45.043Z"
+   }
+  }
+ ],
+ "reuse": []
+}

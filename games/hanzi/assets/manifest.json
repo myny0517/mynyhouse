@@ -1,0 +1,527 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "style-ink-and-paper/display.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/cormorant-garamond/about",
+        "author": "Cormorant Garamond Project Authors",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.3.0/files/cormorant-garamond-latin-600-normal.woff2",
+        "sha256": "ae062b6d5ae308e7edf61b28b07b9984bbb6e961b1f34d9b2c2f4389c33f21ea",
+        "at": "2026-12-02T13:58:18.724Z"
+      }
+    },
+    {
+      "path": "style-ink-and-paper/OFL.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/cormorant-garamond/about",
+        "author": "Cormorant Garamond Project Authors",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.3.0/LICENSE",
+        "sha256": "732f37009943e7f4378cf37113c9bcc4716af002a8583511aa91ed5d37683e73",
+        "at": "2026-12-02T13:58:18.782Z"
+      }
+    },
+    {
+      "path": "style-ink-and-paper/contact.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/OmniTender-Systems/game-audio-assets/378269191f4219775f113d52dcf7ce7d5c810b5f/vendor/kenney/impact-sounds/Audio/impactWood_light_002.ogg",
+        "sha256": "b183cf7a5bd783817e0e4b82af34ac6658fa1927049089dadc8b15c2ecc771dc",
+        "at": "2026-12-02T13:58:18.786Z"
+      }
+    },
+    {
+      "path": "style-ink-and-paper/CC0.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/OmniTender-Systems/game-audio-assets/378269191f4219775f113d52dcf7ce7d5c810b5f/vendor/kenney/impact-sounds/License.txt",
+        "sha256": "b49aa9c56b04528b95913de13e506a0f7c5e807b9925db9bfef86af1f91120db",
+        "at": "2026-12-02T13:58:18.789Z"
+      }
+    },
+    {
+      "path": "style-ink-and-paper/keeper.png",
+      "kind": "sprite",
+      "size": {
+        "w": 128,
+        "h": 128
+      },
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/scribble-dungeons",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Scribble%20Dungeons/Double%20%28128px%29/Characters/green_character.png",
+        "sha256": "f94e272a7b4efca28d4a6a5745a098191d25e77a135dc34c932bc64fec996f23",
+        "at": "2026-12-02T13:58:18.828Z"
+      }
+    },
+    {
+      "path": "style-ink-and-paper/staff.png",
+      "kind": "sprite",
+      "size": {
+        "w": 128,
+        "h": 128
+      },
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/scribble-dungeons",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Scribble%20Dungeons/Double%20%28128px%29/Items/weapon_staff.png",
+        "sha256": "534d933b0ddd61a1c3b2f7b472c841905dfdea761c05445184b8437ce2160803",
+        "at": "2026-12-02T13:58:18.832Z"
+      }
+    },
+    {
+      "path": "style-ink-and-paper/cart.png",
+      "kind": "sprite",
+      "size": {
+        "w": 128,
+        "h": 128
+      },
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/scribble-dungeons",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Scribble%20Dungeons/Double%20%28128px%29/cart.png",
+        "sha256": "7f9d26d7a4c54f8aa13295c6ef529e39f96d5e61c1b91c3d2d76c02b5b51d391",
+        "at": "2026-12-02T13:58:18.835Z"
+      }
+    },
+    {
+      "path": "style-ink-and-paper/art-cc0.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/scribble-dungeons",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/CC0-1.0.txt",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "at": "2026-12-02T13:58:18.838Z"
+      }
+    },
+    {
+      "path": "art/blot.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a sprite sheet of the hero and props for an original browser game \"Radical Ink\" (the player is a young calligrapher running a stall on an old market street, making shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the subjects (chroma key), no shadows on the background, no paper texture on the background, subjects separated by at least 60 px of pure magenta.\n\nRow 1 (three poses of the hero, seen from the front, waist up, large): the CALLIGRAPHER - young woman, high ponytail tied with a long seal-red ribbon, ink-stained white sleeves tied back, dark sleeveless vest. Pose 1: holding a big brush ready, focused, tongue out slightly. Pose 2: triumphant, slamming a red seal stamp down, ink splashes flying. Pose 3: dismayed, both hands on head, ink blot on her nose.\nRow 2 (props): a BLANK horizontal wooden shop signboard (dark lacquered wood frame, plain light wood panel, absolutely nothing written on it, two small red tassels); a square red seal stamp (carved stone block with a lion knob, its face blank red, no characters); a large ink stone with a wet ink pool and a resting brush.\nRow 3 (props): a sheet of rice paper with nothing on it, slightly curled; a big wet ink splash blot shape (pure ink, for effects); a brush holder rack with five hanging brushes.\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castC sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "f9311004e0a19386eec72bd2547a833a284cd58c6ac3b7eb8e266256e22a8387",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/brushrack.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a sprite sheet of the hero and props for an original browser game \"Radical Ink\" (the player is a young calligrapher running a stall on an old market street, making shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the subjects (chroma key), no shadows on the background, no paper texture on the background, subjects separated by at least 60 px of pure magenta.\n\nRow 1 (three poses of the hero, seen from the front, waist up, large): the CALLIGRAPHER - young woman, high ponytail tied with a long seal-red ribbon, ink-stained white sleeves tied back, dark sleeveless vest. Pose 1: holding a big brush ready, focused, tongue out slightly. Pose 2: triumphant, slamming a red seal stamp down, ink splashes flying. Pose 3: dismayed, both hands on head, ink blot on her nose.\nRow 2 (props): a BLANK horizontal wooden shop signboard (dark lacquered wood frame, plain light wood panel, absolutely nothing written on it, two small red tassels); a square red seal stamp (carved stone block with a lion knob, its face blank red, no characters); a large ink stone with a wet ink pool and a resting brush.\nRow 3 (props): a sheet of rice paper with nothing on it, slightly curled; a big wet ink splash blot shape (pure ink, for effects); a brush holder rack with five hanging brushes.\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castC sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "5431b368cb9a646341a0f3aaf2b33cc3dc802450f865079b236fe0a0f874af87",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/cook-angry.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TEAHOUSE KEEPER - plump jolly middle-aged man, round belly, short black cap, ochre apron, holds a big teapot.\nRow 2: the HERBALIST - very tall thin old man, long white beard to the waist, grey long robe, round spectacles, small scale/balance in hand.\nRow 3: the NOODLE COOK - burly strong woman, red headscarf, rolled-up sleeves, big rolling pin, flour on her cheeks.\nMake the three silhouettes very different (round / tall-thin / broad).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castA sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "419325dd601468f69ee8a0b2e50f9bfa260de72b4ad114c6449078e80ff1f4d2",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/cook-idle.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TEAHOUSE KEEPER - plump jolly middle-aged man, round belly, short black cap, ochre apron, holds a big teapot.\nRow 2: the HERBALIST - very tall thin old man, long white beard to the waist, grey long robe, round spectacles, small scale/balance in hand.\nRow 3: the NOODLE COOK - burly strong woman, red headscarf, rolled-up sleeves, big rolling pin, flour on her cheeks.\nMake the three silhouettes very different (round / tall-thin / broad).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castA sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "614baf8b589b71bfdc0270d2090aac4a4acf631a0921b0ad5fbf27d88f7e0b96",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/cook-joy.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TEAHOUSE KEEPER - plump jolly middle-aged man, round belly, short black cap, ochre apron, holds a big teapot.\nRow 2: the HERBALIST - very tall thin old man, long white beard to the waist, grey long robe, round spectacles, small scale/balance in hand.\nRow 3: the NOODLE COOK - burly strong woman, red headscarf, rolled-up sleeves, big rolling pin, flour on her cheeks.\nMake the three silhouettes very different (round / tall-thin / broad).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castA sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "23ac7dc0fe38680732dbf36e8746940736c702830853f7908c26f13c9b09480f",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/herb-angry.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TEAHOUSE KEEPER - plump jolly middle-aged man, round belly, short black cap, ochre apron, holds a big teapot.\nRow 2: the HERBALIST - very tall thin old man, long white beard to the waist, grey long robe, round spectacles, small scale/balance in hand.\nRow 3: the NOODLE COOK - burly strong woman, red headscarf, rolled-up sleeves, big rolling pin, flour on her cheeks.\nMake the three silhouettes very different (round / tall-thin / broad).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castA sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "3bf4af291d1f4f0bfe21cf481376b78c1156fbd6547b064c5c6e8c7fe5191ff9",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/herb-idle.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TEAHOUSE KEEPER - plump jolly middle-aged man, round belly, short black cap, ochre apron, holds a big teapot.\nRow 2: the HERBALIST - very tall thin old man, long white beard to the waist, grey long robe, round spectacles, small scale/balance in hand.\nRow 3: the NOODLE COOK - burly strong woman, red headscarf, rolled-up sleeves, big rolling pin, flour on her cheeks.\nMake the three silhouettes very different (round / tall-thin / broad).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castA sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "1533b76578567a2102d74c6bc3b1cfe6a843b67fbbb805854f68d9978e8b5120",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/herb-joy.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TEAHOUSE KEEPER - plump jolly middle-aged man, round belly, short black cap, ochre apron, holds a big teapot.\nRow 2: the HERBALIST - very tall thin old man, long white beard to the waist, grey long robe, round spectacles, small scale/balance in hand.\nRow 3: the NOODLE COOK - burly strong woman, red headscarf, rolled-up sleeves, big rolling pin, flour on her cheeks.\nMake the three silhouettes very different (round / tall-thin / broad).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castA sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "9da290986b0e672542fb8bc52843eb0c635d9b1cdc34c5f6756b5b8a88a3daed",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/hero-dismay.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a sprite sheet of the hero and props for an original browser game \"Radical Ink\" (the player is a young calligrapher running a stall on an old market street, making shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the subjects (chroma key), no shadows on the background, no paper texture on the background, subjects separated by at least 60 px of pure magenta.\n\nRow 1 (three poses of the hero, seen from the front, waist up, large): the CALLIGRAPHER - young woman, high ponytail tied with a long seal-red ribbon, ink-stained white sleeves tied back, dark sleeveless vest. Pose 1: holding a big brush ready, focused, tongue out slightly. Pose 2: triumphant, slamming a red seal stamp down, ink splashes flying. Pose 3: dismayed, both hands on head, ink blot on her nose.\nRow 2 (props): a BLANK horizontal wooden shop signboard (dark lacquered wood frame, plain light wood panel, absolutely nothing written on it, two small red tassels); a square red seal stamp (carved stone block with a lion knob, its face blank red, no characters); a large ink stone with a wet ink pool and a resting brush.\nRow 3 (props): a sheet of rice paper with nothing on it, slightly curled; a big wet ink splash blot shape (pure ink, for effects); a brush holder rack with five hanging brushes.\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castC sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "c7d72ef4adeef2fa79608850bf9077d1fd81b422e38c4dd14141759b72d41116",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/hero-stamp.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a sprite sheet of the hero and props for an original browser game \"Radical Ink\" (the player is a young calligrapher running a stall on an old market street, making shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the subjects (chroma key), no shadows on the background, no paper texture on the background, subjects separated by at least 60 px of pure magenta.\n\nRow 1 (three poses of the hero, seen from the front, waist up, large): the CALLIGRAPHER - young woman, high ponytail tied with a long seal-red ribbon, ink-stained white sleeves tied back, dark sleeveless vest. Pose 1: holding a big brush ready, focused, tongue out slightly. Pose 2: triumphant, slamming a red seal stamp down, ink splashes flying. Pose 3: dismayed, both hands on head, ink blot on her nose.\nRow 2 (props): a BLANK horizontal wooden shop signboard (dark lacquered wood frame, plain light wood panel, absolutely nothing written on it, two small red tassels); a square red seal stamp (carved stone block with a lion knob, its face blank red, no characters); a large ink stone with a wet ink pool and a resting brush.\nRow 3 (props): a sheet of rice paper with nothing on it, slightly curled; a big wet ink splash blot shape (pure ink, for effects); a brush holder rack with five hanging brushes.\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castC sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "d935dd4e01f24e13e73f23fc9acd4f8bef8708c969f757436780e31c76064d1c",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/hero-write.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a sprite sheet of the hero and props for an original browser game \"Radical Ink\" (the player is a young calligrapher running a stall on an old market street, making shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the subjects (chroma key), no shadows on the background, no paper texture on the background, subjects separated by at least 60 px of pure magenta.\n\nRow 1 (three poses of the hero, seen from the front, waist up, large): the CALLIGRAPHER - young woman, high ponytail tied with a long seal-red ribbon, ink-stained white sleeves tied back, dark sleeveless vest. Pose 1: holding a big brush ready, focused, tongue out slightly. Pose 2: triumphant, slamming a red seal stamp down, ink splashes flying. Pose 3: dismayed, both hands on head, ink blot on her nose.\nRow 2 (props): a BLANK horizontal wooden shop signboard (dark lacquered wood frame, plain light wood panel, absolutely nothing written on it, two small red tassels); a square red seal stamp (carved stone block with a lion knob, its face blank red, no characters); a large ink stone with a wet ink pool and a resting brush.\nRow 3 (props): a sheet of rice paper with nothing on it, slightly curled; a big wet ink splash blot shape (pure ink, for effects); a brush holder rack with five hanging brushes.\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castC sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "4ae29671747352fd7e16627a6e65a8a7d8715bd530c036db9e680a03569c2e55",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/inkstone.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a sprite sheet of the hero and props for an original browser game \"Radical Ink\" (the player is a young calligrapher running a stall on an old market street, making shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the subjects (chroma key), no shadows on the background, no paper texture on the background, subjects separated by at least 60 px of pure magenta.\n\nRow 1 (three poses of the hero, seen from the front, waist up, large): the CALLIGRAPHER - young woman, high ponytail tied with a long seal-red ribbon, ink-stained white sleeves tied back, dark sleeveless vest. Pose 1: holding a big brush ready, focused, tongue out slightly. Pose 2: triumphant, slamming a red seal stamp down, ink splashes flying. Pose 3: dismayed, both hands on head, ink blot on her nose.\nRow 2 (props): a BLANK horizontal wooden shop signboard (dark lacquered wood frame, plain light wood panel, absolutely nothing written on it, two small red tassels); a square red seal stamp (carved stone block with a lion knob, its face blank red, no characters); a large ink stone with a wet ink pool and a resting brush.\nRow 3 (props): a sheet of rice paper with nothing on it, slightly curled; a big wet ink splash blot shape (pure ink, for effects); a brush holder rack with five hanging brushes.\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castC sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "4ef4c3e80561e6dbc94e0a1d7a879391fa45b7aadcdb389693a446e02531761e",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/kid-angry.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TAILOR - slender young woman, two hair buns with red ribbons, pale blue-grey jacket, measuring tape around her neck, big scissors.\nRow 2: the BLACKSMITH - huge broad-shouldered bald man, thick moustache, leather apron, hammer over shoulder, soot on arms.\nRow 3: the ERRAND KID - small boy about 8, short and round head, patched tunic, holds a paper kite with a red tail.\nMake the three silhouettes very different (slim / huge / tiny).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castB sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "0b8d585e5bd308c1ded5b0cf20a13215d351acddfe1644f0219115c30ddd1809",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/kid-idle.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TAILOR - slender young woman, two hair buns with red ribbons, pale blue-grey jacket, measuring tape around her neck, big scissors.\nRow 2: the BLACKSMITH - huge broad-shouldered bald man, thick moustache, leather apron, hammer over shoulder, soot on arms.\nRow 3: the ERRAND KID - small boy about 8, short and round head, patched tunic, holds a paper kite with a red tail.\nMake the three silhouettes very different (slim / huge / tiny).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castB sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "281048335d14873412c82d8afcd5b8b47d36ced71199a39518fe8b213c9b6ac8",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/kid-joy.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TAILOR - slender young woman, two hair buns with red ribbons, pale blue-grey jacket, measuring tape around her neck, big scissors.\nRow 2: the BLACKSMITH - huge broad-shouldered bald man, thick moustache, leather apron, hammer over shoulder, soot on arms.\nRow 3: the ERRAND KID - small boy about 8, short and round head, patched tunic, holds a paper kite with a red tail.\nMake the three silhouettes very different (slim / huge / tiny).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castB sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "4cf8d59b3ea298844a113104ec3c5e534ab4c58282c971061b5b25d3accfa2c7",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/paper.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a sprite sheet of the hero and props for an original browser game \"Radical Ink\" (the player is a young calligrapher running a stall on an old market street, making shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the subjects (chroma key), no shadows on the background, no paper texture on the background, subjects separated by at least 60 px of pure magenta.\n\nRow 1 (three poses of the hero, seen from the front, waist up, large): the CALLIGRAPHER - young woman, high ponytail tied with a long seal-red ribbon, ink-stained white sleeves tied back, dark sleeveless vest. Pose 1: holding a big brush ready, focused, tongue out slightly. Pose 2: triumphant, slamming a red seal stamp down, ink splashes flying. Pose 3: dismayed, both hands on head, ink blot on her nose.\nRow 2 (props): a BLANK horizontal wooden shop signboard (dark lacquered wood frame, plain light wood panel, absolutely nothing written on it, two small red tassels); a square red seal stamp (carved stone block with a lion knob, its face blank red, no characters); a large ink stone with a wet ink pool and a resting brush.\nRow 3 (props): a sheet of rice paper with nothing on it, slightly curled; a big wet ink splash blot shape (pure ink, for effects); a brush holder rack with five hanging brushes.\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castC sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "698590c956b0100083befe79693c4544da314ca8d2574f4dac8feca40edb1a53",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/seal.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a sprite sheet of the hero and props for an original browser game \"Radical Ink\" (the player is a young calligrapher running a stall on an old market street, making shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the subjects (chroma key), no shadows on the background, no paper texture on the background, subjects separated by at least 60 px of pure magenta.\n\nRow 1 (three poses of the hero, seen from the front, waist up, large): the CALLIGRAPHER - young woman, high ponytail tied with a long seal-red ribbon, ink-stained white sleeves tied back, dark sleeveless vest. Pose 1: holding a big brush ready, focused, tongue out slightly. Pose 2: triumphant, slamming a red seal stamp down, ink splashes flying. Pose 3: dismayed, both hands on head, ink blot on her nose.\nRow 2 (props): a BLANK horizontal wooden shop signboard (dark lacquered wood frame, plain light wood panel, absolutely nothing written on it, two small red tassels); a square red seal stamp (carved stone block with a lion knob, its face blank red, no characters); a large ink stone with a wet ink pool and a resting brush.\nRow 3 (props): a sheet of rice paper with nothing on it, slightly curled; a big wet ink splash blot shape (pure ink, for effects); a brush holder rack with five hanging brushes.\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castC sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "e85ddc07e23c3196b661e32bc92a550e3acdffb8a17208d2998e5afbfff7fca1",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/signboard.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a sprite sheet of the hero and props for an original browser game \"Radical Ink\" (the player is a young calligrapher running a stall on an old market street, making shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the subjects (chroma key), no shadows on the background, no paper texture on the background, subjects separated by at least 60 px of pure magenta.\n\nRow 1 (three poses of the hero, seen from the front, waist up, large): the CALLIGRAPHER - young woman, high ponytail tied with a long seal-red ribbon, ink-stained white sleeves tied back, dark sleeveless vest. Pose 1: holding a big brush ready, focused, tongue out slightly. Pose 2: triumphant, slamming a red seal stamp down, ink splashes flying. Pose 3: dismayed, both hands on head, ink blot on her nose.\nRow 2 (props): a BLANK horizontal wooden shop signboard (dark lacquered wood frame, plain light wood panel, absolutely nothing written on it, two small red tassels); a square red seal stamp (carved stone block with a lion knob, its face blank red, no characters); a large ink stone with a wet ink pool and a resting brush.\nRow 3 (props): a sheet of rice paper with nothing on it, slightly curled; a big wet ink splash blot shape (pure ink, for effects); a brush holder rack with five hanging brushes.\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castC sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "79edf7e4d47bb0b40686458b8ead011fe677f68c38f382735da983fe33eef279",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/smith-angry.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TAILOR - slender young woman, two hair buns with red ribbons, pale blue-grey jacket, measuring tape around her neck, big scissors.\nRow 2: the BLACKSMITH - huge broad-shouldered bald man, thick moustache, leather apron, hammer over shoulder, soot on arms.\nRow 3: the ERRAND KID - small boy about 8, short and round head, patched tunic, holds a paper kite with a red tail.\nMake the three silhouettes very different (slim / huge / tiny).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castB sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "9e77b7d147ba1b2e8ffe807da85084dce46a0a0e7b4ee38bca3770d168de2a98",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/smith-idle.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TAILOR - slender young woman, two hair buns with red ribbons, pale blue-grey jacket, measuring tape around her neck, big scissors.\nRow 2: the BLACKSMITH - huge broad-shouldered bald man, thick moustache, leather apron, hammer over shoulder, soot on arms.\nRow 3: the ERRAND KID - small boy about 8, short and round head, patched tunic, holds a paper kite with a red tail.\nMake the three silhouettes very different (slim / huge / tiny).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castB sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "a2e5f519b6345e2c752fc655755e0e3325744390801f357376f737cde7ea66db",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/smith-joy.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TAILOR - slender young woman, two hair buns with red ribbons, pale blue-grey jacket, measuring tape around her neck, big scissors.\nRow 2: the BLACKSMITH - huge broad-shouldered bald man, thick moustache, leather apron, hammer over shoulder, soot on arms.\nRow 3: the ERRAND KID - small boy about 8, short and round head, patched tunic, holds a paper kite with a red tail.\nMake the three silhouettes very different (slim / huge / tiny).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castB sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "6ceba37bbd91fc0933e4364d1e19599012a8c50afed09b328dd6b0e73a5744a7",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/street-tall.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make background art for an original browser game \"Radical Ink\": the player runs a small calligraphy stall on an old inland market street in a hill town (no rivers, no boats, no sea), making shop signboards for the neighbours.\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nScene: eye-level view down a gently curving old market street. Left and right: two-storey wooden shopfronts with tiled roofs, upturned eaves, lattice windows, hanging red paper lanterns, cloth awnings, potted plants, a teahouse with steam, a noodle shop, an herb shop with drawers, a tailor with bolts of cloth. Every shop has an EMPTY plain wooden beam above its door where a signboard will be hung later (leave these beams blank, no boards, no writing). Background: misty ink-wash hills and a pagoda fading into paper colour. A few tiny distant passers-by. Foreground bottom third: the near edge of a plain wooden counter top seen from behind (the player's stall) running across the full width, empty, warm ochre wood, so characters can stand behind it in the middle distance. Centre of the image (where customers will stand) is open street floor with soft light. The top 25% is calm sky/mist. Composition must still work when cropped to a narrow portrait centre strip (keep the important street perspective in the middle third).\n\nProduce two images:\n1. 16:9 landscape, at least 2400x1350\n2. 9:16 portrait version of the same street (same style, same shops rearranged to fit tall), at least 1080x1920",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from bg sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "d844a9a648498b2aa58dcc09e8e14fa51629c67a5aa8afc624653b30821a32be",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/street-wide.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make background art for an original browser game \"Radical Ink\": the player runs a small calligraphy stall on an old inland market street in a hill town (no rivers, no boats, no sea), making shop signboards for the neighbours.\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nScene: eye-level view down a gently curving old market street. Left and right: two-storey wooden shopfronts with tiled roofs, upturned eaves, lattice windows, hanging red paper lanterns, cloth awnings, potted plants, a teahouse with steam, a noodle shop, an herb shop with drawers, a tailor with bolts of cloth. Every shop has an EMPTY plain wooden beam above its door where a signboard will be hung later (leave these beams blank, no boards, no writing). Background: misty ink-wash hills and a pagoda fading into paper colour. A few tiny distant passers-by. Foreground bottom third: the near edge of a plain wooden counter top seen from behind (the player's stall) running across the full width, empty, warm ochre wood, so characters can stand behind it in the middle distance. Centre of the image (where customers will stand) is open street floor with soft light. The top 25% is calm sky/mist. Composition must still work when cropped to a narrow portrait centre strip (keep the important street perspective in the middle third).\n\nProduce two images:\n1. 16:9 landscape, at least 2400x1350\n2. 9:16 portrait version of the same street (same style, same shops rearranged to fit tall), at least 1080x1920",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from bg sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "8b8e6723f4ed471fd4536675dd2043d7f1d0c7c70dfca3a07bb534798a477e27",
+      "anchor": true
+    },
+    {
+      "path": "art/tailor-angry.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TAILOR - slender young woman, two hair buns with red ribbons, pale blue-grey jacket, measuring tape around her neck, big scissors.\nRow 2: the BLACKSMITH - huge broad-shouldered bald man, thick moustache, leather apron, hammer over shoulder, soot on arms.\nRow 3: the ERRAND KID - small boy about 8, short and round head, patched tunic, holds a paper kite with a red tail.\nMake the three silhouettes very different (slim / huge / tiny).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castB sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "ed2d86547b0cab4d8b70b0761918c899c87b5bd83d2fc82f50aa8f9e57100edc",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/tailor-idle.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TAILOR - slender young woman, two hair buns with red ribbons, pale blue-grey jacket, measuring tape around her neck, big scissors.\nRow 2: the BLACKSMITH - huge broad-shouldered bald man, thick moustache, leather apron, hammer over shoulder, soot on arms.\nRow 3: the ERRAND KID - small boy about 8, short and round head, patched tunic, holds a paper kite with a red tail.\nMake the three silhouettes very different (slim / huge / tiny).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castB sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "40f7628abc07f5088e938076bee18d52a3d22257d02d8218dcfa528f3d92392b",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/tailor-joy.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TAILOR - slender young woman, two hair buns with red ribbons, pale blue-grey jacket, measuring tape around her neck, big scissors.\nRow 2: the BLACKSMITH - huge broad-shouldered bald man, thick moustache, leather apron, hammer over shoulder, soot on arms.\nRow 3: the ERRAND KID - small boy about 8, short and round head, patched tunic, holds a paper kite with a red tail.\nMake the three silhouettes very different (slim / huge / tiny).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castB sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "d81d6484296d5dd4d1da2648786b2444f2557f4db0cc4f3f719a04b3d7a58744",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/tea-angry.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TEAHOUSE KEEPER - plump jolly middle-aged man, round belly, short black cap, ochre apron, holds a big teapot.\nRow 2: the HERBALIST - very tall thin old man, long white beard to the waist, grey long robe, round spectacles, small scale/balance in hand.\nRow 3: the NOODLE COOK - burly strong woman, red headscarf, rolled-up sleeves, big rolling pin, flour on her cheeks.\nMake the three silhouettes very different (round / tall-thin / broad).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castA sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "dae61808881be934837ee0523dfeaf1dc45649ee5ee0a4bad2345d9ee2b53e5f",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/tea-idle.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TEAHOUSE KEEPER - plump jolly middle-aged man, round belly, short black cap, ochre apron, holds a big teapot.\nRow 2: the HERBALIST - very tall thin old man, long white beard to the waist, grey long robe, round spectacles, small scale/balance in hand.\nRow 3: the NOODLE COOK - burly strong woman, red headscarf, rolled-up sleeves, big rolling pin, flour on her cheeks.\nMake the three silhouettes very different (round / tall-thin / broad).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castA sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "63b6126c47e9e0af8e06ea339fc892014eb03ff3709b4cd041b8f036f51543be",
+      "derivedFrom": "art/street-wide.webp"
+    },
+    {
+      "path": "art/tea-joy.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI Codex built-in image tool (codex exec, gpt-6.2-sol)",
+        "prompt": "Make a character sprite sheet for an original browser game \"Radical Ink\" (players run a calligraphy stall on an old market street and neighbours order shop signboards).\n\nSTYLE (identical for every image in this game): traditional Chinese ink-wash painting (shuimo) on warm rice paper. Loose wet-on-wet ink washes, confident dry-brush outlines of varying thickness, soft feathered edges, visible paper fibre texture, generous unpainted paper. Five-colour palette only: rice paper #EFE5CF, ink #26221F (warm, never pure black), wash grey #8C877C, seal red #B5302A for small accents (ribbons, lanterns, seals), warm ochre #C9A25E for lamplight and wood. Gentle warm late-afternoon light. Characters are stylised and appealing like a premium mobile game illustrated in ink: big readable silhouettes, expressive faces (eyebrows, mouths), slightly exaggerated proportions (head about 1/5 of body), clean ink contours with light colour washes. NO text, NO letters, NO Chinese characters, NO calligraphy, NO signatures, NO seal-script marks anywhere in the image.\n\nBackground: perfectly flat solid magenta #FF00FF everywhere outside the figures (chroma key), no shadows on the background, no ground, no paper texture on the background, figures separated by at least 60 px of pure magenta. Every figure is complete (head to knees at least, ideally full body), facing the viewer in a slight three-quarter view, same scale, same height baseline.\n\nGrid: 3 rows x 3 columns, one character per ROW, three expressions per row (left: waiting / neutral holding their item; middle: delighted, arms up, beaming; right: angry or shocked, pointing or recoiling, steam/sweat marks drawn in ink).\nRow 1: the TEAHOUSE KEEPER - plump jolly middle-aged man, round belly, short black cap, ochre apron, holds a big teapot.\nRow 2: the HERBALIST - very tall thin old man, long white beard to the waist, grey long robe, round spectacles, small scale/balance in hand.\nRow 3: the NOODLE COOK - burly strong woman, red headscarf, rolled-up sleeves, big rolling pin, flour on her cheeks.\nMake the three silhouettes very different (round / tall-thin / broad).\n\nOutput: one square image at least 2048x2048",
+        "license": "own",
+        "at": "2026-12-02",
+        "derivation": "cut and chroma-keyed from castA sheet by tools/cut-sprites.mjs"
+      },
+      "sha256": "d430f4cb218959d7be78c8c67fcd4a9555729c3ab9ff7529d4db16e103d5976e",
+      "derivedFrom": "art/street-wide.webp"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+@font-face { font-family: "Outfit"; src: url("../assets/style-low-poly-diorama/display.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+:root {
+  --ga-pack: low-poly-diorama;
+  --ga-sky: #f2e2cc;
+  --ga-surface: #fbf0df;
+  --ga-ink: #3e2d3f;
+  --ga-accent: #cf6f4c;
+  --ga-on-accent: #fff5e8;
+  --ga-danger: #c2473d;
+  --ga-success: #5f9a6e;
+  --ga-mid: #8a78a6;
+  --ga-night: #4a3b62;
+  --ga-ground: #c99d78;
+  --ga-font: "Outfit", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --ga-weight: 600;
+  --ga-type-small: 12px;
+  --ga-type-body: 16px;
+  --ga-type-label: 22px;
+  --ga-type-title: 34px;
+  --ga-type-display: 54px;
+  --ga-type-readable: max(var(--ga-type-body), 18px);
+  --ga-space-xs: 5px;
+  --ga-space-sm: 10px;
+  --ga-space-md: 15px;
+  --ga-space-lg: 24px;
+  --ga-space-xl: 34px;
+  --ga-radius-action: 13px;
+  --ga-radius-edge: 30px;
+  --ga-radius-icon: 50%;
+  --ga-type-fluid-title: clamp(var(--ga-type-label), 4vw, var(--ga-type-title));
+  --ga-type-fluid-display: clamp(var(--ga-type-title), 6vw, var(--ga-type-display));
+  --ga-type-ceremony: clamp(var(--ga-type-title), 10vw, var(--ga-type-display));
+  --ga-border: 2px;
+  --ga-shadow: 0 4px 0 #4d695e;
+  --ga-ease: cubic-bezier(.22,.75,.27,1);
+  --ga-fast: 125ms;
+  --ga-action: 440ms;
+  --ga-idle: 2800ms;
+}

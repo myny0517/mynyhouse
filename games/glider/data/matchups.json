@@ -1,0 +1,42 @@
+[
+  {
+    "id": "sink-gap",
+    "role": "Sinking air between thermals",
+    "space": "Every glide between climbs, 0.5–1.2 m/s down plus a ring of sink around each thermal",
+    "telegraph": "Vario needle drops, sink drone, sink status line",
+    "responseWindowMs": 2000,
+    "counterplay": "Press Faster toward the speed-to-fly so less time is spent in the sinking air"
+  },
+  {
+    "id": "thermal-core",
+    "role": "Rising air under a cloud or over a warm source",
+    "space": "A column 140–270 m in radius drifting with the wind",
+    "telegraph": "Growing cumulus, circling hawks, lift chime and vario beeps",
+    "responseWindowMs": 4000,
+    "counterplay": "Press Circle inside the core, tighten if the climb is narrow, straighten at cloud base"
+  },
+  {
+    "id": "steep-turn-stall",
+    "role": "Stall in a banked turn",
+    "space": "Any circle flown below 65 km/h × √(1/cos bank)",
+    "telegraph": "Red stall band rises up the speed tape toward the current speed",
+    "responseWindowMs": 2000,
+    "counterplay": "Press Faster or Straighten before the band reaches the speed"
+  },
+  {
+    "id": "sunset",
+    "role": "Daylight running out",
+    "space": "The last 30% of the day, when thermals fade",
+    "telegraph": "Sunset clock, sky turning peach, weaker beeps",
+    "responseWindowMs": 60000,
+    "counterplay": "Skip weak climbs and fly faster between strong ones"
+  },
+  {
+    "id": "headwind-final",
+    "role": "Headwind and ridge on the final glide",
+    "space": "Day 3 final beat",
+    "telegraph": "Glide-home card short in coral, ridge ahead",
+    "responseWindowMs": 10000,
+    "counterplay": "Climb higher before leaving and fly faster than still-air best glide"
+  }
+]

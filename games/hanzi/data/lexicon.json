@@ -1,0 +1,862 @@
+{
+  "version": 1,
+  "about": "Authored tables for Piece by Piece. Every pair result was checked against CHISE IDS / cjkvi-ids and the 通用规范汉字表 (2013) list on zh.wikisource; 說文 entries from ctext.org. Evidence: design/knowledge.json and design/sources.md.",
+  "tiles": {
+    "water": {
+      "glyph": "氵",
+      "full": "水",
+      "sound": "shuǐ",
+      "en": "water",
+      "zh": "水"
+    },
+    "sun": {
+      "glyph": "日",
+      "full": "日",
+      "sound": "rì",
+      "en": "sun",
+      "zh": "太阳"
+    },
+    "heart": {
+      "glyph": "忄",
+      "full": "心",
+      "sound": "xīn",
+      "en": "heart",
+      "zh": "心"
+    },
+    "speech": {
+      "glyph": "讠",
+      "full": "言",
+      "sound": "yán",
+      "en": "speech",
+      "zh": "说话"
+    },
+    "eye": {
+      "glyph": "目",
+      "full": "目",
+      "sound": "mù",
+      "en": "eye",
+      "zh": "眼睛"
+    },
+    "rice": {
+      "glyph": "米",
+      "full": "米",
+      "sound": "mǐ",
+      "en": "rice",
+      "zh": "米粒"
+    },
+    "hand": {
+      "glyph": "扌",
+      "full": "手",
+      "sound": "shǒu",
+      "en": "hand",
+      "zh": "手"
+    },
+    "foot": {
+      "glyph": "足",
+      "full": "足",
+      "sound": "zú",
+      "en": "foot",
+      "zh": "脚"
+    },
+    "fire": {
+      "glyph": "火",
+      "full": "火",
+      "sound": "huǒ",
+      "en": "fire",
+      "zh": "火"
+    },
+    "food": {
+      "glyph": "饣",
+      "full": "食",
+      "sound": "shí",
+      "en": "food",
+      "zh": "吃食"
+    },
+    "cloth": {
+      "glyph": "衤",
+      "full": "衣",
+      "sound": "yī",
+      "en": "clothes",
+      "zh": "衣服"
+    },
+    "woman": {
+      "glyph": "女",
+      "full": "女",
+      "sound": "nǚ",
+      "en": "woman",
+      "zh": "女子"
+    },
+    "silk": {
+      "glyph": "纟",
+      "full": "糸",
+      "sound": "sī",
+      "en": "silk",
+      "zh": "丝线"
+    },
+    "grass": {
+      "glyph": "艹",
+      "full": "艸",
+      "sound": "cǎo",
+      "en": "plants",
+      "zh": "草木"
+    },
+    "person": {
+      "glyph": "亻",
+      "full": "人",
+      "sound": "rén",
+      "en": "person",
+      "zh": "人"
+    },
+    "tree": {
+      "glyph": "木",
+      "full": "木",
+      "sound": "mù",
+      "en": "tree",
+      "zh": "树木"
+    },
+    "small": {
+      "glyph": "小",
+      "full": "小",
+      "sound": "xiǎo",
+      "en": "small",
+      "zh": "小"
+    },
+    "field": {
+      "glyph": "田",
+      "full": "田",
+      "sound": "tián",
+      "en": "field",
+      "zh": "田地"
+    },
+    "qing": {
+      "glyph": "青",
+      "full": "青",
+      "sound": "qīng",
+      "en": "blue-green",
+      "zh": "青色"
+    },
+    "bao": {
+      "glyph": "包",
+      "full": "包",
+      "sound": "bāo",
+      "en": "wrap",
+      "zh": "包裹"
+    },
+    "ma": {
+      "glyph": "马",
+      "full": "马",
+      "sound": "mǎ",
+      "en": "horse",
+      "zh": "马"
+    },
+    "fang": {
+      "glyph": "方",
+      "full": "方",
+      "sound": "fāng",
+      "en": "square",
+      "zh": "方形"
+    },
+    "gong": {
+      "glyph": "工",
+      "full": "工",
+      "sound": "gōng",
+      "en": "work",
+      "zh": "做工"
+    },
+    "moon": {
+      "glyph": "月",
+      "full": "月",
+      "sound": "yuè",
+      "en": "moon",
+      "zh": "月亮"
+    },
+    "power": {
+      "glyph": "力",
+      "full": "力",
+      "sound": "lì",
+      "en": "strength",
+      "zh": "力气"
+    },
+    "big": {
+      "glyph": "大",
+      "full": "大",
+      "sound": "dà",
+      "en": "big",
+      "zh": "大"
+    }
+  },
+  "beats": [
+    {
+      "id": "morning",
+      "a": [
+        "water",
+        "sun",
+        "heart",
+        "speech",
+        "eye",
+        "rice"
+      ],
+      "b": [
+        "qing",
+        "bao"
+      ]
+    },
+    {
+      "id": "noon",
+      "a": [
+        "hand",
+        "foot",
+        "fire",
+        "food",
+        "cloth",
+        "woman",
+        "silk",
+        "grass"
+      ],
+      "b": [
+        "bao",
+        "ma",
+        "fang",
+        "gong"
+      ]
+    },
+    {
+      "id": "dusk",
+      "a": [
+        "person",
+        "sun"
+      ],
+      "b": [
+        "tree",
+        "moon"
+      ]
+    },
+    {
+      "id": "evening",
+      "a": [
+        "person",
+        "sun",
+        "tree",
+        "fire",
+        "small",
+        "field"
+      ],
+      "b": [
+        "tree",
+        "moon",
+        "fire",
+        "power",
+        "big"
+      ]
+    }
+  ],
+  "chars": {
+    "清": {
+      "py": "qīng",
+      "level": 1,
+      "en": "clear",
+      "zh": "清澈"
+    },
+    "泡": {
+      "py": "pào",
+      "level": 1,
+      "en": "bubble, steep",
+      "zh": "泡茶"
+    },
+    "晴": {
+      "py": "qíng",
+      "level": 1,
+      "en": "sunny",
+      "zh": "晴天"
+    },
+    "情": {
+      "py": "qíng",
+      "level": 1,
+      "en": "feeling",
+      "zh": "感情"
+    },
+    "请": {
+      "py": "qǐng",
+      "level": 1,
+      "en": "invite, please",
+      "zh": "邀请"
+    },
+    "睛": {
+      "py": "jīng",
+      "level": 1,
+      "en": "eyeball",
+      "zh": "眼睛"
+    },
+    "精": {
+      "py": "jīng",
+      "level": 1,
+      "en": "polished, fine",
+      "zh": "精米"
+    },
+    "抱": {
+      "py": "bào",
+      "level": 1,
+      "en": "hug",
+      "zh": "拥抱"
+    },
+    "扛": {
+      "py": "káng",
+      "level": 1,
+      "en": "shoulder a load",
+      "zh": "扛起"
+    },
+    "跑": {
+      "py": "pǎo",
+      "level": 1,
+      "en": "run",
+      "zh": "奔跑"
+    },
+    "炮": {
+      "py": "pào",
+      "level": 1,
+      "en": "firecracker, cannon",
+      "zh": "鞭炮"
+    },
+    "饱": {
+      "py": "bǎo",
+      "level": 1,
+      "en": "full (fed)",
+      "zh": "吃饱"
+    },
+    "袍": {
+      "py": "páo",
+      "level": 1,
+      "en": "robe",
+      "zh": "长袍"
+    },
+    "妈": {
+      "py": "mā",
+      "level": 1,
+      "en": "mum",
+      "zh": "妈妈"
+    },
+    "妨": {
+      "py": "fáng",
+      "level": 1,
+      "en": "hinder",
+      "zh": "妨碍"
+    },
+    "纺": {
+      "py": "fǎng",
+      "level": 1,
+      "en": "spin thread",
+      "zh": "纺纱"
+    },
+    "红": {
+      "py": "hóng",
+      "level": 1,
+      "en": "red",
+      "zh": "红色"
+    },
+    "苞": {
+      "py": "bāo",
+      "level": 1,
+      "en": "flower bud",
+      "zh": "花苞"
+    },
+    "芳": {
+      "py": "fāng",
+      "level": 1,
+      "en": "fragrant",
+      "zh": "芬芳"
+    },
+    "休": {
+      "py": "xiū",
+      "level": 1,
+      "en": "rest",
+      "zh": "休息"
+    },
+    "伙": {
+      "py": "huǒ",
+      "level": 1,
+      "en": "meals, mates",
+      "zh": "伙食"
+    },
+    "仂": {
+      "py": "lè",
+      "level": 2,
+      "en": "remainder",
+      "zh": "余数（古）"
+    },
+    "果": {
+      "py": "guǒ",
+      "level": 1,
+      "en": "fruit",
+      "zh": "水果"
+    },
+    "杲": {
+      "py": "gǎo",
+      "level": 2,
+      "en": "bright (sun over tree)",
+      "zh": "日出明亮"
+    },
+    "杳": {
+      "py": "yǎo",
+      "level": 2,
+      "en": "dim (sun under tree)",
+      "zh": "幽暗深远"
+    },
+    "明": {
+      "py": "míng",
+      "level": 1,
+      "en": "bright",
+      "zh": "明亮"
+    },
+    "炅": {
+      "py": "jiǒng",
+      "level": 2,
+      "en": "brilliance",
+      "zh": "光明"
+    },
+    "林": {
+      "py": "lín",
+      "level": 1,
+      "en": "woods",
+      "zh": "树林"
+    },
+    "杰": {
+      "py": "jié",
+      "level": 1,
+      "en": "hero",
+      "zh": "杰出"
+    },
+    "朸": {
+      "py": "lì",
+      "level": 3,
+      "en": "wood grain",
+      "zh": "木纹"
+    },
+    "杕": {
+      "py": "dì",
+      "level": 3,
+      "en": "lone tree",
+      "zh": "孤树"
+    },
+    "炎": {
+      "py": "yán",
+      "level": 1,
+      "en": "blazing",
+      "zh": "炎热"
+    },
+    "肖": {
+      "py": "xiào",
+      "level": 1,
+      "en": "resemble",
+      "zh": "相似"
+    },
+    "尖": {
+      "py": "jiān",
+      "level": 1,
+      "en": "pointed",
+      "zh": "尖锐"
+    },
+    "胃": {
+      "py": "wèi",
+      "level": 1,
+      "en": "stomach",
+      "zh": "肠胃"
+    },
+    "男": {
+      "py": "nán",
+      "level": 1,
+      "en": "man",
+      "zh": "男子"
+    },
+    "奋": {
+      "py": "fèn",
+      "level": 1,
+      "en": "strive",
+      "zh": "奋斗"
+    }
+  },
+  "pairs": {
+    "water+qing": [
+      "清"
+    ],
+    "water+bao": [
+      "泡"
+    ],
+    "sun+qing": [
+      "晴"
+    ],
+    "heart+qing": [
+      "情"
+    ],
+    "speech+qing": [
+      "请"
+    ],
+    "eye+qing": [
+      "睛"
+    ],
+    "rice+qing": [
+      "精"
+    ],
+    "hand+bao": [
+      "抱"
+    ],
+    "hand+gong": [
+      "扛"
+    ],
+    "foot+bao": [
+      "跑"
+    ],
+    "fire+bao": [
+      "炮"
+    ],
+    "food+bao": [
+      "饱"
+    ],
+    "cloth+bao": [
+      "袍"
+    ],
+    "woman+ma": [
+      "妈"
+    ],
+    "woman+fang": [
+      "妨"
+    ],
+    "silk+fang": [
+      "纺"
+    ],
+    "silk+gong": [
+      "红"
+    ],
+    "grass+bao": [
+      "苞"
+    ],
+    "grass+fang": [
+      "芳"
+    ],
+    "person+tree": [
+      "休"
+    ],
+    "person+fire": [
+      "伙"
+    ],
+    "person+power": [
+      "仂"
+    ],
+    "sun+tree": [
+      "果",
+      "杲",
+      "杳"
+    ],
+    "sun+moon": [
+      "明"
+    ],
+    "sun+fire": [
+      "炅"
+    ],
+    "tree+tree": [
+      "林"
+    ],
+    "tree+fire": [
+      "杰"
+    ],
+    "tree+power": [
+      "朸"
+    ],
+    "tree+big": [
+      "杕"
+    ],
+    "fire+tree": [
+      "杰"
+    ],
+    "fire+fire": [
+      "炎"
+    ],
+    "small+moon": [
+      "肖"
+    ],
+    "small+big": [
+      "尖"
+    ],
+    "field+moon": [
+      "胃"
+    ],
+    "field+power": [
+      "男"
+    ],
+    "field+big": [
+      "奋"
+    ]
+  },
+  "targets": [
+    {
+      "c": "清",
+      "beat": "morning",
+      "a": "water",
+      "b": "qing",
+      "kind": "xing-sheng",
+      "who": "tea",
+      "word": "□茶",
+      "hint": "clear, as in clear tea"
+    },
+    {
+      "c": "泡",
+      "beat": "morning",
+      "a": "water",
+      "b": "bao",
+      "kind": "xing-sheng",
+      "who": "tea",
+      "word": "□茶",
+      "hint": "to steep, as in steeping tea"
+    },
+    {
+      "c": "情",
+      "beat": "morning",
+      "a": "heart",
+      "b": "qing",
+      "kind": "xing-sheng",
+      "who": "tea",
+      "word": "热□",
+      "hint": "warm feeling"
+    },
+    {
+      "c": "请",
+      "beat": "morning",
+      "a": "speech",
+      "b": "qing",
+      "kind": "xing-sheng",
+      "who": "tea",
+      "word": "□客",
+      "hint": "to invite guests"
+    },
+    {
+      "c": "晴",
+      "beat": "morning",
+      "a": "sun",
+      "b": "qing",
+      "kind": "xing-sheng",
+      "who": "kid",
+      "word": "□天",
+      "hint": "sunny, as in a sunny day"
+    },
+    {
+      "c": "睛",
+      "beat": "morning",
+      "a": "eye",
+      "b": "qing",
+      "kind": "xing-sheng",
+      "who": "herb",
+      "word": "眼□",
+      "hint": "eyeball"
+    },
+    {
+      "c": "精",
+      "beat": "morning",
+      "a": "rice",
+      "b": "qing",
+      "kind": "xing-sheng",
+      "who": "cook",
+      "word": "□米",
+      "hint": "polished, as in polished rice"
+    },
+    {
+      "c": "抱",
+      "beat": "noon",
+      "a": "hand",
+      "b": "bao",
+      "kind": "xing-sheng",
+      "who": "kid",
+      "word": "拥□",
+      "hint": "to hug"
+    },
+    {
+      "c": "跑",
+      "beat": "noon",
+      "a": "foot",
+      "b": "bao",
+      "kind": "xing-sheng",
+      "who": "kid",
+      "word": "赛□",
+      "hint": "to run a race"
+    },
+    {
+      "c": "炮",
+      "beat": "noon",
+      "a": "fire",
+      "b": "bao",
+      "kind": "xing-sheng",
+      "who": "smith",
+      "word": "鞭□",
+      "hint": "firecracker"
+    },
+    {
+      "c": "饱",
+      "beat": "noon",
+      "a": "food",
+      "b": "bao",
+      "kind": "xing-sheng",
+      "who": "cook",
+      "word": "吃□",
+      "hint": "full after a meal"
+    },
+    {
+      "c": "袍",
+      "beat": "noon",
+      "a": "cloth",
+      "b": "bao",
+      "kind": "xing-sheng",
+      "who": "tailor",
+      "word": "长□",
+      "hint": "long robe"
+    },
+    {
+      "c": "妈",
+      "beat": "noon",
+      "a": "woman",
+      "b": "ma",
+      "kind": "xing-sheng",
+      "who": "kid",
+      "word": "□妈",
+      "hint": "mum"
+    },
+    {
+      "c": "纺",
+      "beat": "noon",
+      "a": "silk",
+      "b": "fang",
+      "kind": "xing-sheng",
+      "who": "tailor",
+      "word": "□纱",
+      "hint": "to spin thread"
+    },
+    {
+      "c": "芳",
+      "beat": "noon",
+      "a": "grass",
+      "b": "fang",
+      "kind": "xing-sheng",
+      "who": "herb",
+      "word": "芬□",
+      "hint": "fragrant"
+    },
+    {
+      "c": "红",
+      "beat": "noon",
+      "a": "silk",
+      "b": "gong",
+      "kind": "xing-sheng",
+      "who": "tailor",
+      "word": "□布",
+      "hint": "red, as in red cloth"
+    },
+    {
+      "c": "苞",
+      "beat": "noon",
+      "a": "grass",
+      "b": "bao",
+      "kind": "xing-sheng",
+      "who": "herb",
+      "word": "花□",
+      "hint": "flower bud"
+    },
+    {
+      "c": "扛",
+      "beat": "noon",
+      "a": "hand",
+      "b": "gong",
+      "kind": "xing-sheng",
+      "who": "smith",
+      "word": "□起",
+      "hint": "to shoulder a load"
+    },
+    {
+      "c": "休",
+      "beat": "dusk",
+      "a": "person",
+      "b": "tree",
+      "kind": "hui-yi",
+      "who": "smith",
+      "word": "□息",
+      "hint": "to rest"
+    },
+    {
+      "c": "明",
+      "beat": "dusk",
+      "a": "sun",
+      "b": "moon",
+      "kind": "hui-yi",
+      "who": "tea",
+      "word": "□亮",
+      "hint": "bright"
+    },
+    {
+      "c": "林",
+      "beat": "evening",
+      "a": "tree",
+      "b": "tree",
+      "kind": "hui-yi",
+      "who": "herb",
+      "word": "树□",
+      "hint": "woods"
+    },
+    {
+      "c": "炎",
+      "beat": "evening",
+      "a": "fire",
+      "b": "fire",
+      "kind": "hui-yi",
+      "who": "cook",
+      "word": "□热",
+      "hint": "blazing hot"
+    },
+    {
+      "c": "尖",
+      "beat": "evening",
+      "a": "small",
+      "b": "big",
+      "kind": "hui-yi",
+      "who": "smith",
+      "word": "□刀",
+      "hint": "pointed, as in a pointed knife"
+    },
+    {
+      "c": "男",
+      "beat": "evening",
+      "a": "field",
+      "b": "power",
+      "kind": "hui-yi",
+      "who": "tailor",
+      "word": "□装",
+      "hint": "man, as in menswear"
+    },
+    {
+      "c": "伙",
+      "beat": "evening",
+      "a": "person",
+      "b": "fire",
+      "kind": "xing-sheng",
+      "who": "cook",
+      "word": "□食",
+      "hint": "canteen meals"
+    }
+  ],
+  "shuowen": {
+    "清": "朖也。澂水之皃。从水青聲。",
+    "情": "人之陰气有欲者。从心青聲。",
+    "请": "謁也。从言青聲。",
+    "精": "擇也。从米青聲。",
+    "泡": "水。出山陽平樂，東北入泗。从水包聲。",
+    "炮": "毛炙肉也。从火包聲。",
+    "饱": "猒也。从食包聲。",
+    "袍": "襺也。从衣包聲。",
+    "纺": "網絲也。从糸方聲。",
+    "芳": "香艸也。从艸方聲。",
+    "红": "帛赤白色。从糸工聲。",
+    "苞": "艸也。南陽以為麤履。从艸包聲。",
+    "扛": "橫關對舉也。从手工聲。",
+    "妨": "害也。从女方聲。",
+    "休": "息止也。从人依木。",
+    "明": "（朙）照也。从月从囧。",
+    "林": "平土有叢木曰林。从二木。",
+    "炎": "火光上也。从重火。",
+    "男": "丈夫也。从田从力。言男用力於田也。"
+  }
+}

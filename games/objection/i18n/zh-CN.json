@@ -1,0 +1,172 @@
+{
+  "title": "异议！",
+  "subtitle": "辩方案卷",
+  "intro": "争取无罪判决：问题违规就反对并说出理由，合规就放过。",
+  "detail": "理由选错比不反对更糟。虚构法庭，依美国《联邦证据规则》（FRE 103）。",
+  "reaction": "反应时间",
+  "easy": "轻松 5 秒",
+  "normal": "标准 3.5 秒",
+  "hard": "高手 2 秒",
+  "begin": "开庭",
+  "continue": "听第一问",
+  "act": "第 {current} 幕 / 共 {total} 幕",
+  "question": "{current}/{total} 问",
+  "actShort": "第{n}幕",
+  "caseNumber": "第 {number} 案",
+  "locked": "先完成第1案",
+  "roles": {
+    "judge": "法官",
+    "witness": "证人",
+    "prosecutor": "检察官",
+    "player": "你"
+  },
+  "patience": "耐心",
+  "jury": "陪审团",
+  "soundOn": "声音：开",
+  "soundOff": "声音：关",
+  "once": "1/1",
+  "juryDue": "{current}/{total}问",
+  "juryBehind": "落后",
+  "juryFinal": "最后一问",
+  "patienceLow": "最后警告",
+  "causeContempt": "法官耐心耗尽：0 / 5。",
+  "causeJury": "陪审团只有 {jury} 分，第 {total} 问结束时需要 {target} 分。",
+  "gallery": "旁听席",
+  "streak": "连对",
+  "listen": "听…",
+  "seconds": "{n} 秒",
+  "pass": "放过",
+  "space": "␣",
+  "call": "先喊，再选理由",
+  "choose": "选一个理由。",
+  "object": "异议！",
+  "stall": "异议！呃……",
+  "right": "判对",
+  "denied": "驳回",
+  "denialSplash": "驳回！",
+  "missed": "漏了",
+  "perfect": "卡点完美",
+  "objectionReason": "异议！{reason}！",
+  "sustained": "异议成立。检察官，请换个问法。",
+  "fullAdmitted": "异议成立。十二号短片排除。书记员，请调出双方已确认来源的十二号 B 完整录像。",
+  "cropAdmitted": "十二号 A 短片已播放。庭审记录以刚才播放的版本为准。",
+  "recordLabel": "陪审团记录",
+  "emptyTrolley": "空车",
+  "exhibitNote": "证物 {id}",
+  "early": "驳回。问题还没问完，看不出毛病。",
+  "noGround": "驳回。律师，反对要说出具体理由。",
+  "wrongGround": "驳回。律师，理由不对。",
+  "properQuestion": "驳回。这个问题没有毛病。",
+  "lastWarning": "驳回。律师，这是最后一次警告。",
+  "noReason": "没说理由",
+  "wrongHead": "你喊了「{said}」，应该是「{right}」 · 法官耐心 −1",
+  "earlyHead": "喊早了 · 法官耐心 −1",
+  "properHead": "这句该放过 · 法官耐心 −1",
+  "missedHead": "这句该反对：「{right}」",
+  "goodHead": "放过，回答对你有利",
+  "passedHead": "放过，问题合规",
+  "premature": "喊早了",
+  "mistaken": "反对了合规问题",
+  "didNotObject": "没有反对",
+  "said": "喊了「{said}」",
+  "waitForGround": "等理由出现，再以「{right}」反对",
+  "groundsRule": "异议必须及时说明具体理由（FRE 103(a)(1)(B)）。",
+  "coachPass": "先听完。合规的问题就按<b>放过</b>，也可以按回车。",
+  "coachCross": "现在是<b>交叉询问</b>。听到「对吧」也可以放过。",
+  "coachManager": "店长<b>那晚不在店里</b>。让他猜，就按 <b>4 没亲眼见</b>。",
+  "coachFirst": "{hint}？按 <b>{key} {reason}</b>。",
+  "helps": "这个回答对辩方有利！",
+  "verdictSheet": "程序判决书",
+  "copy": "复制判决书",
+  "copied": "已复制",
+  "copyFailed": "复制失败",
+  "again": "再开一庭",
+  "nextCase": "继续第二案",
+  "docketBack": "返回案卷",
+  "mistakeTitle": "你的程序失误",
+  "clean": "庭审记录无误。",
+  "mistakeLine": "你{wrong}，应当：{right}。",
+  "stats": {
+    "sustained": "异议成立",
+    "perfect": "卡点完美",
+    "missed": "漏掉",
+    "denied": "被驳回",
+    "streak": "最高连对"
+  },
+  "verdicts": {
+    "contempt": [
+      "藐视法庭",
+      "法官请你离席。{name}的案子将由另一位律师接手。"
+    ],
+    "acquit": [
+      "无罪",
+      "陪审团没被说服。{name}走出了法庭。"
+    ],
+    "hung": [
+      "陪审团僵持",
+      "陪审团意见不一，案子要重新审。"
+    ],
+    "guilty": [
+      "有罪",
+      "检察官的证据一条条进了记录，陪审团信了。"
+    ]
+  },
+  "reasons": {
+    "leading": [
+      "诱导提问",
+      "问题里已经给了答案"
+    ],
+    "hearsay": [
+      "传闻证据",
+      "转述别人在庭外说的话"
+    ],
+    "relevance": [
+      "与本案无关",
+      "扯到不相干的事"
+    ],
+    "speculation": [
+      "没亲眼见",
+      "证人只能说亲眼看见、亲耳听见的事"
+    ],
+    "character": [
+      "旧事证明品行",
+      "只用旧事推断这次也会做"
+    ],
+    "expert": [
+      "专家超出范围",
+      "资历、数据或方法撑不住结论"
+    ],
+    "authentication": [
+      "证物未鉴真",
+      "没有证据证明就是检方所称的那件"
+    ]
+  },
+  "people": {
+    "prosecutor": "检察官 · 宋岚",
+    "clerk": "证人 · 便利店店员 小何",
+    "coworker": "证人 · 被告同事 王姐",
+    "manager": "证人 · 店长 老刘",
+    "judge": "法官 · 老周",
+    "player": "你 · 辩护律师 林一",
+    "registrar": "证人 · 沈苓",
+    "dispatcher": "证人 · 郑遥",
+    "custodian": "证人 · 费弥",
+    "analyst": "证人 · 谢澄",
+    "juror0": "陪审团",
+    "reporter1": "记者席 · 直播中",
+    "spec2": "旁听席",
+    "stenographer": "书记员"
+  },
+  "chat": {
+    "waiting": "盯住盯住\n这句有问题吗？\n先别急\n检察官要出招了",
+    "hot": "快按！\n有问题！\n这都能问？\n律师醒醒\n就是现在！\n嗯？？",
+    "falseAlarm": "快按！\n有问题吧？\n反对反对！",
+    "sustained": "漂亮！！！\n就是这个！\n检察官脸都绿了 哈哈\n律师牛\n666\n我就说",
+    "perfect": "卡点完美！\n这反应速度\n神了",
+    "overruled": "啊这……\n理由选错了！\n法官不高兴了\n别乱喊啊",
+    "missed": "刚才那句该反对的！\n放过去了……\n陪审团信了\n可惜",
+    "passed": "稳\n这句没毛病\n沉住气，好",
+    "record": "推车是空的！\n原片里箱子还在！\n陪审团看到完整版了",
+    "crop": "等等，车板呢？\n就放了这一小段？"
+  }
+}

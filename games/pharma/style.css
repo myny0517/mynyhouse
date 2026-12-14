@@ -1,0 +1,86 @@
+/* Auntie Chen's Pills layout. Paint comes from the style kit; this file only places things and sizes type with tokens. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ga-sky); }
+body { min-height: 100dvh; font-size: var(--ga-type-readable); }
+h1, h2, p { margin: 0; }
+#ward { position: fixed; inset: 0; }
+#stage { position: absolute; inset: 0; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+#anchors { position: absolute; inset: 0; pointer-events: none; }
+
+/* ------------------------------------------------------------ top band */
+.band { position: absolute; z-index: 2; inset-inline: var(--ga-space-lg); display: flex; gap: var(--ga-space-md); pointer-events: none; }
+.band.top { top: var(--ga-space-md); align-items: flex-start; justify-content: space-between; }
+.titlecard { max-inline-size: min(36rem, 46vw); display: grid; gap: var(--ga-space-xs); }
+.titlecard h1 { font-size: var(--ga-type-title); line-height: 1.05; }
+.titlecard .subtitle { font-size: var(--ga-type-readable); opacity: .86; }
+.titlecard .goal { font-size: var(--ga-type-readable); line-height: 1.3; }
+body.started .titlecard .subtitle { display: none; }
+.meters { display: flex; flex-direction: column; align-items: flex-end; gap: var(--ga-space-sm); font-size: var(--ga-type-readable); }
+.meters .ga-hud { white-space: nowrap; }
+#chart[data-state="low"] { text-decoration: underline var(--ga-border) var(--ga-danger); text-underline-offset: 4px; }
+.utility { display: flex; gap: var(--ga-space-sm); pointer-events: auto; }
+.utility .ga-button { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* ------------------------------------------------------------ bottom band: coach, prompt, wait */
+.band.bottom { bottom: var(--ga-space-md); flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--ga-space-sm); }
+#coach { max-inline-size: min(46rem, 92vw); text-align: center; pointer-events: none; }
+.waitrow { position: relative; display: flex; justify-content: center; }
+.waitprompt { position: absolute; left: calc(100% + var(--ga-space-sm)); top: 50%; transform: translateY(-50%); }
+#coach-line { font-size: var(--ga-type-readable); line-height: 1.3; }
+#coach[data-tone="danger"] { outline: var(--ga-border) solid var(--ga-danger); }
+#coach[data-tone="success"] { outline: var(--ga-border) solid var(--ga-success); }
+.band.bottom .wait { pointer-events: auto; font-size: var(--ga-type-label); min-inline-size: 14rem; }
+.prompt { font-size: var(--ga-type-readable); line-height: 1.25; white-space: nowrap; pointer-events: none; }
+#anchors .prompt { position: absolute; transform: translateX(-50%); z-index: 4; }
+
+/* ------------------------------------------------------------ per-bed overlays */
+.bedcard { position: absolute; transform: translate(-50%, -100%); inline-size: min(15rem, 22vw); display: grid; gap: var(--ga-space-xs); padding: var(--ga-space-sm) var(--ga-space-md); pointer-events: none; text-align: center; }
+.bedcard p { margin: 0; font-size: var(--ga-type-readable); line-height: 1.2; }
+.bedcard[data-tight] p { font-size: var(--ga-type-body); }
+.bedcard .who { display: flex; justify-content: center; align-items: baseline; gap: var(--ga-space-xs); flex-wrap: wrap; }
+.bedcard .crisis { color: color-mix(in srgb, var(--ga-danger) 70%, var(--ga-ink)); }
+.bedcard .crisis:empty { display: none; }
+.bedcard .level:empty { display: none; }
+.bedcard.probe, .tray.probe { visibility: hidden; left: 0; top: 0; pointer-events: none; }
+.bedcard[data-mood="severe"], .bedcard[data-mood="high"] { outline: var(--ga-border) solid var(--ga-danger); }
+.bedcard[data-mood="low"] { outline: var(--ga-border) dashed var(--ga-mid); }
+.tray { position: absolute; transform: translate(-50%, 0); display: flex; gap: var(--ga-space-xs); pointer-events: auto; }
+.tray .pill { font-size: var(--ga-type-readable); padding: var(--ga-space-xs) var(--ga-space-sm); white-space: nowrap; }
+.tray[data-tight] .pill { font-size: var(--ga-type-body); padding: var(--ga-space-xs); }
+.tray .pill[data-size="3"] { font-weight: var(--ga-weight); text-decoration: underline var(--ga-border) var(--ga-accent); text-underline-offset: 3px; }
+body.ended .tray, body.ended .bedcard, body.ended #coach, body.ended .band.bottom { visibility: hidden; }
+
+/* ------------------------------------------------------------ ending card */
+#ending { position: absolute; z-index: 5; left: 50%; top: 50%; transform: translate(-50%, -50%); inline-size: min(44rem, 92vw); max-block-size: 92dvh; overflow: auto; display: grid; gap: var(--ga-space-sm); text-align: center; }
+#ending h2 { font-size: var(--ga-type-title); }
+#ending p { font-size: var(--ga-type-readable); line-height: 1.35; }
+#ending .stars { font-size: var(--ga-type-title); color: var(--ga-accent); letter-spacing: var(--ga-space-xs); }
+#ending .lesson { text-align: start; }
+#ending[data-outcome="lost"] .stars { color: var(--ga-mid); }
+#end-chart { inline-size: 100%; block-size: auto; }
+.end-actions { display: flex; justify-content: center; gap: var(--ga-space-md); flex-wrap: wrap; font-size: var(--ga-type-label); }
+#ending .note { opacity: .8; }
+
+/* ------------------------------------------------------------ phone and narrow */
+@media (max-aspect-ratio: 19/20) {
+  body { font-size: var(--ga-type-body); }
+  .band { inset-inline: var(--ga-space-sm); gap: var(--ga-space-xs); }
+  .band.top { top: var(--ga-space-sm); }
+  .titlecard { padding: var(--ga-space-sm); max-inline-size: 60%; }
+  .titlecard h1 { font-size: var(--ga-type-label); }
+  .titlecard .subtitle { display: none; }
+  .titlecard .goal { font-size: var(--ga-type-small); }
+  .meters { gap: var(--ga-space-xs); font-size: var(--ga-type-small); }
+  #coach { padding: var(--ga-space-xs) var(--ga-space-sm); max-inline-size: 96vw; }
+  #coach-line, .prompt { font-size: var(--ga-type-small); }
+  .waitprompt { white-space: normal; inline-size: 24vw; padding: var(--ga-space-xs); }
+  .band.bottom { bottom: var(--ga-space-sm); }
+  .band.bottom .wait { font-size: var(--ga-type-body); min-inline-size: 11rem; }
+  .bedcard { inline-size: 46vw; padding: var(--ga-space-xs) var(--ga-space-sm); gap: 0; }
+  .bedcard p { font-size: var(--ga-type-small); }
+  .tray { gap: var(--ga-space-xs); }
+  .tray .pill { font-size: var(--ga-type-small); padding: var(--ga-space-xs); }
+  #ending h2, #ending .stars { font-size: var(--ga-type-label); }
+  #ending p { font-size: var(--ga-type-body); }
+  .end-actions { font-size: var(--ga-type-body); }
+}

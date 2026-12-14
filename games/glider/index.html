@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="title"></title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./assets/three/three.module.js" } }</script>
+  <script defer src="ga-kernel.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="boot.js"></script>
+  <script defer src="i18n.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <main id="app">
+    <div id="stage" data-ga-world data-ga-art-stage>
+      <canvas id="sky" tabindex="-1" data-i18n-label="a11y.world"></canvas>
+      <div id="tags" aria-hidden="true"></div>
+    </div>
+
+    <div class="ga-dialogue radio" id="speech" aria-live="polite" hidden>
+      <canvas width="56" height="56" aria-hidden="true"></canvas>
+      <span class="who"></span>
+      <span data-ga-life-line></span>
+      <button class="ga-button" type="button">×</button>
+    </div>
+
+    <header class="topbar" data-ga-hud>
+      <div class="card course" data-ga-meter>
+        <div class="row">
+          <span class="day" id="dayName"></span>
+          <span class="goal" id="goalText"></span>
+        </div>
+        <div class="track" aria-hidden="true">
+          <i class="home"></i><i class="rival" id="trackRival"></i><i class="me" id="trackMe"></i>
+        </div>
+      </div>
+      <div class="card clock" data-ga-meter>
+        <span class="sun" id="sunIcon" aria-hidden="true"></span>
+        <span class="label" data-i18n="hud.sunset"></span>
+        <b id="sunset"></b>
+      </div>
+      <div class="card glide" id="glideCard" data-ga-meter>
+        <span class="label" data-i18n="hud.arrival"></span>
+        <b id="arrival"></b>
+      </div>
+    </header>
+
+    <section class="instruments" data-ga-hud data-ga-meter aria-hidden="true">
+      <div class="vario">
+        <canvas id="varioDial" width="168" height="168"></canvas>
+      </div>
+      <div class="speed">
+        <canvas id="speedTape" width="96" height="220"></canvas>
+      </div>
+    </section>
+
+    <p class="status" id="status" role="status" data-ga-hud></p>
+    <p class="confirm" id="confirm" role="status" data-ga-confirmed="" hidden></p>
+    <p class="coach" id="coach" data-ga-prompt="faster" hidden></p>
+
+    <section class="pad" data-ga-hud data-i18n-label="a11y.controls">
+      <div class="pair speedpair">
+        <button class="ga-button ctl" type="button" data-ga-action="slower" data-ga-feedback aria-keyshortcuts="ArrowDown S">
+          <span class="ico" aria-hidden="true">▲</span><span data-i18n="action.slower"></span><kbd>S</kbd>
+        </button>
+        <button class="ga-button ctl" type="button" data-ga-action="faster" data-ga-feedback aria-keyshortcuts="ArrowUp W">
+          <span class="ico" aria-hidden="true">▼</span><span data-i18n="action.faster"></span><kbd>W</kbd>
+        </button>
+      </div>
+      <button class="ga-button ctl hold" type="button" data-ga-action="wait" data-ga-feedback aria-keyshortcuts="Space">
+        <span data-i18n="action.wait"></span>
+      </button>
+      <div class="pair bankpair">
+        <button class="ga-button ctl" type="button" data-ga-action="shallower" data-ga-feedback aria-keyshortcuts="ArrowLeft A">
+          <span class="ico" aria-hidden="true">⟲</span><span data-i18n="action.shallower"></span><kbd>A</kbd>
+        </button>
+        <button class="ga-button ctl circle" type="button" data-ga-action="steeper" data-ga-feedback aria-keyshortcuts="ArrowRight D">
+          <span class="ico" aria-hidden="true">⟳</span><span data-i18n="action.steeper"></span><kbd>D</kbd>
+        </button>
+      </div>
+    </section>
+
+    <div class="utility" data-ga-hud>
+      <button class="ga-button mini" id="lang" type="button" data-ga-locale-switch></button>
+      <button class="ga-button mini" id="mute" type="button"></button>
+      <button class="ga-button mini" id="restart" type="button" data-i18n="action.restart"></button>
+    </div>
+
+    <section class="brief" id="brief" data-ga-hud>
+      <div class="ga-card sheet">
+        <div class="briefCopy">
+          <p class="kicker" data-ga-copy="subtitle" data-i18n="subtitle"></p>
+          <h1 class="logo" data-ga-copy="title" data-i18n="title"></h1>
+          <p class="pitch" data-ga-goal="home" data-i18n="brief.pitch"></p>
+          <ol class="howto">
+            <li><b data-i18n="brief.how1a"></b><span data-i18n="brief.how1b"></span></li>
+            <li><b data-i18n="brief.how2a"></b><span data-i18n="brief.how2b"></span></li>
+            <li><b data-i18n="brief.how3a"></b><span data-i18n="brief.how3b"></span></li>
+          </ol>
+          <div class="days" id="days" role="group" data-i18n-label="a11y.days"></div>
+          <p class="dayNote" id="dayNote"></p>
+        </div>
+        <button class="ga-button go" id="takeoff" type="button" data-primary data-i18n="brief.go"></button>
+      </div>
+    </section>
+
+    <section class="result" id="result" hidden data-ga-hud>
+      <div class="ga-card sheet">
+        <p class="kicker" id="resultKicker"></p>
+        <h2 id="resultTitle"></h2>
+        <p id="resultLine"></p>
+        <canvas id="barogram" width="640" height="200" aria-hidden="true"></canvas>
+        <ul class="stats" id="resultStats"></ul>
+        <p class="lesson" id="resultLesson"></p>
+        <div class="row">
+          <button class="ga-button" id="again" type="button" data-ga-ui="restart" data-i18n="result.again"></button>
+          <button class="ga-button go" id="next" type="button" data-primary data-i18n="result.next"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

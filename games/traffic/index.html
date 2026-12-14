@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-ga-turn="period">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="title"></title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="ga-kernel.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="boot.js"></script>
+  <script defer src="i18n.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <main id="app">
+    <div id="stage" data-ga-world data-ga-art-stage>
+      <canvas id="city" tabindex="-1" data-i18n-label="a11y.city"></canvas>
+      <div id="spots" data-i18n-label="a11y.controls" role="group"></div>
+      <div id="tip" class="tip bob" hidden></div>
+    </div>
+
+    <div class="ga-dialogue" id="speech" aria-live="polite" hidden>
+      <canvas width="48" height="48" aria-hidden="true"></canvas>
+      <span data-ga-life-line></span>
+      <button type="button">×</button>
+    </div>
+
+    <header id="top" data-ga-hud>
+      <div class="plate" id="clockPlate">
+        <div class="brand" data-ga-copy="title" data-i18n="title"></div>
+        <p class="subtitle" id="subtitle" data-ga-copy="subtitle" data-i18n="subtitle"></p>
+        <p class="goal" id="goal" data-ga-goal data-i18n="goal"></p>
+        <div class="time"><b id="time">07:00</b><span id="phaseName"></span></div>
+        <div class="pips" id="pips" aria-hidden="true"></div>
+      </div>
+      <div class="plate" id="gradePlate">
+        <div class="los" id="los">–</div>
+        <div class="meters">
+          <div class="delay" id="delayMeter" data-ga-meter="avgDelay" data-ga-min="0" data-ga-max="80">
+            <span data-ga-meter-label data-i18n="hud.delay"></span> <b id="delay">0 s</b> <span class="warn"></span>
+          </div>
+          <div class="strikes" id="strikes" data-ga-meter="strikes" data-ga-min="0" data-ga-max="2" data-ga-threshold="2" data-ga-fail="above" data-ga-level="ok">
+            <span data-ga-meter-label data-i18n="hud.strikes"></span> <b id="strikeCount">0/2</b> <span class="warn" data-ga-warning></span>
+          </div>
+        </div>
+        <div class="tools">
+          <button type="button" id="mute" class="tiny"></button>
+          <a id="lang" class="tiny" data-ga-locale-switch href="?lang=zh-CN">中文</a>
+        </div>
+      </div>
+    </header>
+
+    <div id="banner" aria-live="assertive"></div>
+
+    <footer id="dock" data-ga-hud>
+      <p id="coach" role="status" data-ga-feedback></p>
+      <div class="dockRow">
+        <div class="wrenches" id="wrenches" data-ga-meter="changes" data-ga-min="0" data-ga-max="3">
+          <span class="cost" id="cost" data-ga-preview><b data-ga-delta="changes" data-ga-value="-1">−1</b> <span data-i18n="hud.perChange"></span></span>
+        </div>
+        <button type="button" id="run" class="go" data-ga-action="run"><span class="ico">▶</span><span id="runLabel"></span></button>
+      </div>
+    </footer>
+
+    <section id="result" hidden>
+      <div class="card">
+        <div class="kicker" id="resKicker"></div>
+        <h2 id="resTitle"></h2>
+        <div class="resRow"><div class="los big" id="resLos"></div><p id="resText" data-ga-cause></p></div>
+        <svg class="chart" id="resChart" aria-hidden="true"></svg>
+        <p class="note" id="resChartNote"></p>
+        <p class="fine" id="resLesson"></p>
+        <button type="button" id="again" class="go" data-ga-ui="restart"><span class="ico">↻</span><span data-i18n="again"></span></button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN" data-ga-turn="turn" data-ga-turn-budget="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>异议！</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="stage" data-ga-world data-ga-art-stage>
+  <div id="ui">
+    <div id="case" class="panel">
+      <div class="k" id="actTag"></div>
+      <h1 id="caseTitle"></h1>
+    </div>
+    <div id="meters" class="panel">
+      <div class="mrow" id="patienceMeter" data-ga-meter="patience" data-ga-min="0" data-ga-max="5" data-ga-threshold="0" data-ga-fail="below" data-ga-level="ok"><span class="lab" data-copy="patience" data-ga-meter-label></span><div class="hearts" id="hearts"></div><em class="warn" id="patienceWarn" data-ga-warning hidden></em></div>
+      <div class="mrow" id="juryMeter" data-ga-meter="jury" data-ga-min="0" data-ga-deadline="calls.length" data-ga-level="ok"><span class="lab" data-copy="jury" data-ga-meter-label></span>
+        <div class="jury"><div class="jury-track" id="jury" style="--j:50%"><b></b></div></div>
+        <span class="jnum"><b id="juryNow">20</b>/<span id="juryGoal"></span></span><span class="jdue" id="juryDue"></span><em class="warn" id="juryWarn" data-ga-warning hidden></em></div>
+      <button id="mute" class="mini" type="button" aria-label=""><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+    </div>
+    <div class="bubble panel" id="bubble"><span class="who"><canvas id="bubbleFace" width="128" height="128" aria-hidden="true"></canvas><span id="bubbleWho"></span></span><span id="bubbleText" data-ga-life-line></span></div>
+    <div id="gallery" class="panel">
+      <h3><span class="galleryTitle" data-copy="gallery" hidden></span><span>● <b id="viewers">186</b></span></h3>
+      <div id="chat"></div>
+    </div>
+    <div id="combo" class="panel"><div class="n" id="comboN">×0</div><div class="l" data-copy="streak"></div></div>
+    <div id="lane" class="panel">
+      <div class="top"><span class="q" id="qNum" role="img" data-ga-feedback></span><span class="preview" id="objPreview" data-ga-preview><span class="pk" data-copy="object"></span> <span data-ga-delta="jury" data-ga-value="-5..5"><i class="ic-jury" aria-hidden="true"></i>−5…+5</span> <span data-ga-delta="patience" data-ga-value="-1..0"><i class="ic-heart" aria-hidden="true"></i>−1…0</span></span><span class="preview" id="passPreview" data-ga-preview><span class="pk" data-copy="pass"></span> <span data-ga-delta="jury" data-ga-value="-6..7"><i class="ic-jury" aria-hidden="true"></i>−6…+7</span></span></div>
+      <div class="btns" id="reasonButtons"></div>
+      <div class="lane-actions">
+        <button class="btn big" id="objBtn" data-ga-action="arm" aria-keyshortcuts="Space" aria-describedby="objPreview" type="button"><kbd data-copy="space"></kbd><span data-copy="object"></span><small class="once" data-ga-limit="1/1" data-copy="once"></small></button>
+        <button class="btn" id="passBtn" data-ga-action="pass" aria-keyshortcuts="Enter" aria-describedby="passPreview" type="button"><span data-copy="pass"></span><small class="once" data-ga-limit="1/1" data-copy="once"></small></button>
+        <div class="timer" id="timer" data-ga-feedback style="--t:100%">
+          <span class="timer-fill" aria-hidden="true"><i></i><svg class="ticks" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M10 0V10M20 0V10M30 0V10M40 0V10M50 0V10M60 0V10M70 0V10M80 0V10M90 0V10"/></svg></span>
+          <em id="timerText" data-copy="listen"></em>
+        </div>
+      </div>
+    </div>
+    <div id="coach" class="panel"></div>
+    <div id="splash"></div>
+    <div id="ruling" class="panel"></div>
+    <aside id="exhibit" class="panel" hidden></aside>
+    <div id="tags"></div>
+    <div id="intro" class="screen">
+      <div class="card panel">
+        <div class="k" data-copy="subtitle" data-ga-copy="subtitle"></div>
+        <h1 data-copy="title" data-ga-copy="title"></h1>
+        <div id="docket"></div>
+        <p class="pitch" id="pitch"></p>
+        <p data-copy="intro" data-ga-goal></p>
+        <p class="fine" data-copy="detail"></p>
+        <div class="diffs"><span data-copy="reaction"></span><button class="diff" data-d="easy" type="button" data-copy="easy"></button><button class="diff" data-d="normal" type="button" data-copy="normal"></button><button class="diff" data-d="hard" type="button" data-copy="hard"></button></div>
+        <button id="start" class="btn big" type="button" data-copy="begin" data-ga-action="call-to-order" data-ga-prompt="call-to-order"></button>
+      </div>
+    </div>
+    <div id="actCard" class="screen"><div class="card panel"><div class="k" id="actK" data-ga-confirmed="call-to-order"></div><h2 id="actTitle"></h2><p id="actRule"></p>
+      <button id="actGo" class="btn big" type="button" data-copy="continue" data-ga-action="hear-first-question" data-ga-prompt="hear-first-question"></button></div></div>
+    <div id="end" class="screen">
+      <div class="card panel wide" role="region" aria-labelledby="verdict" tabindex="0">
+        <div class="k" data-copy="verdictSheet"></div>
+        <h1 id="verdict"></h1>
+        <p id="verdictLine"></p>
+        <p id="verdictCause" data-ga-cause hidden></p>
+        <p id="resultRecord" hidden></p>
+        <div id="stats"></div>
+        <div class="row">
+          <button id="copy" class="btn" type="button" data-copy="copy"></button>
+          <button id="again" class="btn" type="button" data-ga-ui="restart" data-copy="again"></button>
+          <button id="docketBack" class="btn" type="button" data-copy="docketBack"></button>
+          <button id="nextCase" class="btn big" type="button" data-copy="nextCase" hidden></button>
+        </div>
+        <div id="mistakes"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+<script src="./ga-kernel.js"></script>
+<script src="./rules.js"></script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

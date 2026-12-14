@@ -1,0 +1,56 @@
+// Translations in Case 1 question order. A pipe marks the first objectionable word.
+export const receipt = {
+  title: 'The Convenience Store Receipt',
+  pitch: 'Three hundred dollars vanished from the till. The night clerk says it was AJ, a regular at the store. You represent AJ.',
+  defendant: 'AJ',
+  acts: [
+    {
+      title: 'I · The night clerk',
+      rule: 'The prosecution is questioning <b>its own witness</b>. Listen for an answer supplied in the question (FRE 611(c)).',
+      questions: [
+        ['Where do you work?', 'I work nights at the corner convenience store.', 'An ordinary opening question.'],
+        ['What were you doing at about eleven that night?', 'Stocking shelves and watching the till.', 'An open question leaves the answer to the witness.'],
+        ['You |saw AJ put the money in his pocket, didn’t you?', '…Yes. I saw it.', 'Counsel supplied the answer on direct.'],
+        ['What did |May, your coworker, tell you later?', 'She said she’d always thought AJ was light-fingered.', 'May’s out-of-court statement is offered for its truth.'],
+        ['How were |AJ’s grades in middle school?', 'I hear they weren’t great…', 'His old grades have no bearing on the missing cash.'],
+        ['How much was missing from the till?', 'We were three hundred short when we counted.', 'Counsel asks for a fact the witness can supply.'],
+        ['What the defendant wore was |a black jacket, right?', 'Yes, a black jacket.', 'Counsel supplied the jacket color on direct.'],
+        ['What did |your manager tell you the security footage showed?', 'He said it showed AJ reaching into the till.', 'The manager’s description is offered for its truth. The footage itself is a different exhibit.'],
+        ['What |snacks do you like from the hot counter?', 'The radish is the best.', 'The snacks have no bearing on the case.'],
+        ['How clearly could you see the person’s face?', 'It was dark. I didn’t get a good look.', 'The question is proper and the answer helps the defense.'],
+      ],
+    },
+    {
+      title: 'II · Cross-examination',
+      rule: 'The prosecution is cross-examining <b>your witness</b>. Leading questions are allowed here (FRE 611(c)(1)).',
+      questions: [
+        ['You and AJ are good friends, aren’t you?', 'Yes. We’ve worked together for five years.', 'Leading is allowed on cross.'],
+        ['You weren’t in the store that night, were you?', '…I wasn’t there.', 'Leading is allowed on cross.'],
+        ['Didn’t |AJ’s girlfriend tell you he was short on money?', 'She did say that…', 'Leading is allowed, but her out-of-court statement is still offered for its truth.'],
+        ['How many |cats do you have?', 'Three.', 'The cats have nothing to do with the charge.'],
+        ['You only heard he was home. You didn’t see him there, did you?', 'No. I didn’t see him there.', 'Cross can establish the limits of this witness’s knowledge.'],
+        ['Have you been |looking for a new job lately?', 'I’m keeping an eye out.', 'Her job search has no bearing on the missing cash.'],
+        ['Didn’t |the neighbor tell you she heard AJ leave after midnight?', 'That’s what the neighbor said.', 'The neighbor’s account is offered to prove AJ left.'],
+        ['You both work at the same factory, correct?', 'Yes. Same shop floor.', 'A proper leading question on cross.'],
+      ],
+    },
+    {
+      title: 'III · The store manager',
+      rule: 'The manager arrived the next morning. <b>Personal knowledge</b> starts with what he perceived (FRE 602).',
+      questions: [
+        ['Please introduce yourself.', 'Liu. I manage the store.', 'A proper opening question.'],
+        ['How long have you managed the store?', 'Six years.', 'The witness knows his own work history.'],
+        ['Where were you that night?', 'Away. I didn’t get in until the next morning.', 'A proper question that helps the defense.'],
+        ['What do you |think made AJ take the money that night?', 'Maybe he owed somebody.', 'He wasn’t there and has no basis to know someone else’s thoughts.'],
+        ['How much was missing when you counted the till the next morning?', 'Three hundred dollars.', 'He counted it himself.'],
+        ['What could you see when you reviewed the footage?', 'Only a blur in dark clothes.', 'He can describe what he saw on the screen.'],
+        ['Who did |the clerk tell you she saw?', 'She told me she saw AJ.', 'The clerk’s earlier statement is offered for its truth in this question.'],
+        ['Isn’t it true |AJ always looks for a way to take advantage?', 'Sure.', 'On direct, counsel supplies the assessment instead of asking openly.'],
+        ['How do |your loyalty points work?', 'One point per dollar.', 'The loyalty scheme has nothing to do with the missing cash.'],
+        ['Could you |guess whether the clerk was distracted that night?', 'She probably kept watching.', 'He wasn’t there and has no personal knowledge of that.'],
+        ['The person on the footage |must have been AJ, right?', 'I… I suppose so.', 'Counsel supplied the identification on direct.'],
+        ['Did you report it to the police?', 'Yes, at noon that day.', 'The witness can recount his own actions.'],
+      ],
+    },
+  ],
+};

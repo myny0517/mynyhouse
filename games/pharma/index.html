@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="title"></title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="ga-kernel.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="boot.js"></script>
+  <script defer src="i18n.js"></script>
+</head>
+<body>
+  <main id="ward" data-i18n-label="a11y.ward">
+    <div id="stage" data-ga-world data-ga-art-stage>
+      <canvas id="view" data-i18n-label="a11y.view"></canvas>
+      <div id="anchors"></div>
+    </div>
+
+    <header class="band top">
+      <div class="titlecard ga-panel">
+        <h1 data-ga-copy="title" data-i18n="title"></h1>
+        <p class="subtitle" data-ga-copy="subtitle" data-i18n="subtitle"></p>
+        <p class="goal" data-ga-goal data-i18n="goal"></p>
+      </div>
+      <div class="meters">
+        <span class="ga-hud" id="clock" data-ga-hud="critical"></span>
+        <span class="ga-hud" id="chart" data-ga-hud="critical" data-ga-meter></span>
+        <div class="utility">
+          <button class="ga-button" id="sound" type="button"></button>
+          <button class="ga-button" id="lang" type="button" data-ga-locale-switch="zh-CN" data-i18n="hud.lang"></button>
+        </div>
+      </div>
+    </header>
+
+    <footer class="band bottom">
+      <div id="coach" class="ga-dialogue" aria-live="polite"><span id="coach-line"></span></div>
+      <div class="waitrow">
+        <button class="ga-button wait" type="button" data-ga-action="wait" aria-keyshortcuts="Space"><span data-i18n="wait"></span></button>
+      </div>
+    </footer>
+
+    <section id="ending" class="ga-card" hidden aria-live="polite">
+      <p class="stars" id="end-stars"></p>
+      <h2 id="end-title"></h2>
+      <p id="end-body"></p>
+      <p class="lesson" id="end-lesson"></p>
+      <canvas id="end-chart" width="640" height="200" aria-hidden="true"></canvas>
+      <div class="end-actions">
+        <button class="ga-button" id="again" type="button" data-ga-ui="restart" data-primary data-i18n="restart"></button>
+        <button class="ga-button" id="next" type="button" data-i18n="next"></button>
+      </div>
+      <p class="note" data-i18n="end.note"></p>
+    </section>
+  </main>
+</body>
+</html>

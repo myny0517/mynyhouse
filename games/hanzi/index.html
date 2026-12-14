@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Piece by Piece · 拼出个字</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="world" data-ga-world data-ga-art-stage role="img">
+  <div id="bg" class="layer"><img alt="" draggable="false"></div>
+  <div id="signs" class="layer"></div>
+  <div id="queue" class="layer"></div>
+  <div id="queueLine" aria-live="polite" hidden></div>
+  <div id="customer" class="actor" data-ga-world-object="customer"><img alt="" draggable="false"></div>
+  <div id="counter" class="layer"><img alt="" draggable="false"></div>
+  <div id="woodfill" class="layer"></div>
+  <div id="paper" data-ga-world-object="paper">
+    <div class="slot a"><span lang="zh-CN"></span></div>
+    <div class="slot b"><span lang="zh-CN"></span></div>
+    <div class="made"><span class="glyph" lang="zh-CN"></span><span class="py"></span></div>
+    <div class="blot"></div>
+    <div class="seal"></div>
+  </div>
+  <div id="rackA" class="rack" data-ga-world-object="rackA"><div class="rack-label"></div><div class="tiles"></div></div>
+  <div id="rackB" class="rack" data-ga-world-object="rackB"><div class="rack-label"></div><div class="tiles"></div></div>
+  <div id="tools">
+    <button id="washBtn" class="tool wash" data-ga-action="clear" type="button"><span class="tool-art"></span><span class="tool-label"></span></button>
+    <button id="inkBtn" class="tool ink" data-ga-action="wait" type="button"><span class="tool-art"></span><span class="tool-label"></span></button>
+  </div>
+  <canvas id="fx"></canvas>
+  <div id="bubble" class="bubble"><div class="who"></div><div class="line"></div><div class="want"><span class="word"></span><span class="sound"></span></div><div class="incense"><i></i></div></div>
+  <div id="ruling" class="ruling"></div>
+  <div id="prompts"></div>
+</div>
+<header id="hud" data-ga-hud>
+  <div id="portrait"><img alt="" draggable="false"></div>
+  <div id="meters" data-ga-meter>
+    <div id="lanterns"></div>
+    <div id="count"></div>
+    <div id="coins"></div>
+  </div>
+  <div id="phaseTag"></div>
+</header>
+<div id="corner">
+  <button id="langBtn" type="button" data-ga-locale-switch></button>
+  <button id="muteBtn" type="button"></button>
+</div>
+<div id="intro">
+  <h1 data-ga-copy="title"></h1>
+  <p class="sub" data-ga-copy="subtitle"></p>
+  <p class="goal" data-ga-goal></p>
+  <div class="tiers"><span class="tier-label"></span></div>
+</div>
+<div id="end" hidden>
+  <div class="scroll">
+    <div class="stamp" lang="zh-CN"></div>
+    <h2 id="endTitle"></h2>
+    <div id="street"></div>
+    <p id="endServed"></p><p id="endCoins"></p><p id="endLanterns"></p>
+    <div class="row">
+      <button id="againBtn" type="button" data-ga-ui="restart"></button>
+      <button id="harderBtn" type="button"></button>
+      <button id="copyBtn" type="button"></button>
+    </div>
+  </div>
+</div>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
