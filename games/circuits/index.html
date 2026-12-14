@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="title">Light the Town</title>
+<link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="world" data-ga-world data-ga-art-stage>
+  <canvas id="stage"></canvas>
+  <div id="hotspots"></div>
+  <div id="bubbles"></div>
+</div>
+<header id="hud" class="hud-top" data-ga-hud>
+  <div id="brand" class="brand">
+    <h1 class="brand-title" data-ga-copy="title" data-i18n="title"></h1>
+    <p class="brand-sub" data-ga-copy="subtitle" data-i18n="subtitle"></p>
+    <p class="goal" data-ga-goal="night" data-i18n="goal"></p>
+  </div>
+  <div class="clock ga-hud" id="clock"><span id="clockText">18:00</span><span class="ticks" id="ticks"></span></div>
+  <div class="mood ga-hud" data-ga-meter="mood" id="mood"><span class="mood-label" data-i18n="hud.mood"></span><span class="mood-bar"><span class="mood-fill" id="moodFill"></span></span><span id="moodText"></span><span class="town" id="town" data-ga-meter="town"></span></div>
+  <button class="ga-button lang" id="lang" type="button" data-ga-locale-switch></button>
+</header>
+<aside id="card" class="ga-card request" hidden>
+  <p class="req-title" id="reqTitle"></p>
+  <p class="req-ohms" id="reqOhms"></p>
+  <p class="req-extra" id="reqExtra"></p>
+</aside>
+<footer class="band-bottom"><div id="hud-actions"></div></footer>
+<div id="coach" class="ga-dialogue coach" aria-live="polite"></div>
+<div class="ga-toast" id="ceremony" aria-live="polite"></div>
+<section id="result" class="ga-panel result" hidden>
+  <h2 id="resTitle"></h2>
+  <p id="resLine"></p>
+  <ul id="resStats"></ul>
+  <div class="res-buttons">
+    <button class="ga-button" data-primary id="again" type="button" data-ga-ui="restart" data-i18n="res.again"></button>
+    <button class="ga-button" id="newNight" type="button" data-i18n="res.next"></button>
+  </div>
+</section>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

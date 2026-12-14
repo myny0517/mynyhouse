@@ -1,0 +1,111 @@
+{
+  "title": "点亮小镇",
+  "subtitle": "点亮每家小店，别烧断保险丝。",
+  "goal": "让小镇一直亮到午夜。",
+  "lang": "中文",
+  "hud": {
+    "mood": "小镇心情",
+    "main": "全镇 {amps} / {max} 安"
+  },
+  "line": {
+    "a": "A 线",
+    "b": "B 线",
+    "c": "C 线",
+    "meter": "{amps} / {fuse} 安",
+    "wire": "电线最多 {max} 安",
+    "closed": "{clock} 开通",
+    "blewAt": "烧断时",
+    "chip": "{amps} 安"
+  },
+  "act": {
+    "hang": "并联挂上",
+    "chain": "串联接上",
+    "swap": "换大保险丝",
+    "mend": "换新保险丝",
+    "run": "跑到 {clock}",
+    "end": "跑到午夜"
+  },
+  "tut": {
+    "first": "点「并联挂上」，把奶奶家接到 A 线。",
+    "firstDone": "亮了！120 伏 ÷ 40 欧 = 3 安。",
+    "second": "{name}也要用电。把它挂到 B 线。",
+    "secondDone": "两家都亮了。每家都会加上自己的电流。",
+    "run": "现在让时间往前走。"
+  },
+  "card": {
+    "wants": "{name}要用电",
+    "ohms": "{ohms} 欧，接 120 伏",
+    "app": "{app} {ohms} 欧，{from} 到 {to}",
+    "lantern": "{n} 盏灯笼 · 每盏 {vr} 伏 · 每盏 {ohms} 欧"
+  },
+  "names": {
+    "house": "波奶奶家",
+    "noodle": "面馆",
+    "karaoke": "卡拉 OK",
+    "arcade": "游戏厅",
+    "bakery": "面包店",
+    "laundry": "洗衣店",
+    "teahouse": "茶馆",
+    "lantern": "灯笼串"
+  },
+  "apps": {
+    "kettle": "水壶",
+    "stove": "炉灶",
+    "speaker": "音箱",
+    "cabinet": "游戏机",
+    "oven": "烤箱",
+    "dryer": "烘干机",
+    "boiler": "开水炉"
+  },
+  "coach": {
+    "start": "每家都用 120 伏。欧数越小，电流越大。",
+    "placed": "并联挂上，它拿到完整的 120 伏。",
+    "chainDim": "串在一起的店要分 120 伏。两家都暗了！",
+    "lanternChain": "每盏灯笼分到一份电压，刚刚好。",
+    "lanternHang": "并联时每盏灯笼都吃 120 伏，太多了！",
+    "swapSafe": "粗电线配大保险丝，安全。",
+    "swapUnsafe": "这根保险丝比电线能扛的还大。",
+    "mended": "新保险丝装好，这条线又通电了。",
+    "blew": "砰！这条线的电流超过了保险丝。",
+    "trip": "全镇总闸跳了。一下子电流太大！",
+    "burnout": "啪！灯笼电压太高，烧了。",
+    "lineOpen": "C 线修好了。上面的旧保险丝只有 15 安。",
+    "request": "有新客人在等电。",
+    "quiet": "一切正常。让时间往前走。",
+    "won": "午夜到了！全镇都撑住了。",
+    "lost": "黑着的窗户太多，小镇不干了。",
+    "fire": "电线过热，着火了！"
+  },
+  "trip": {
+    "bang": "砰！",
+    "blew": "{line}电流 {amps} 安，保险丝只有 {fuse} 安。",
+    "culprit": "最后一根稻草：{what} 安。",
+    "fresh": "这半小时新加的：{list} 安。",
+    "already": "没有新负载：本来就超了。",
+    "town": "全镇总闸跳了：{sum} = {amps} 安，超过 {max} 安。",
+    "over": "{line}：{amps} 安，保险丝只有 {fuse} 安。时间一走就会烧断。",
+    "term": "{label} {amps}",
+    "heater": "{name}的暖气",
+    "chain": "{names}串联",
+    "and": "和",
+    "list": "、"
+  },
+  "bark": {
+    "lit": "亮啦！",
+    "dark": "喂，好黑！",
+    "dim": "好暗啊……",
+    "surprise": "开暖气了！",
+    "burn": "啪！",
+    "declined": "没电？"
+  },
+  "res": {
+    "won": "午夜到了！",
+    "lost": "灯灭了",
+    "fire": "电线着火",
+    "lit": "店铺与灯串共点亮 {n} 个半小时",
+    "blows": "烧断保险丝：{n}",
+    "mood": "剩余心情：{n}",
+    "again": "再玩一次",
+    "next": "换一晚"
+  }
+}

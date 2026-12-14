@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>下一位</title>
+<link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="world" data-ga-world data-ga-art-stage>
+  <canvas id="stage" role="img" data-i18n-label="desc"></canvas>
+  <div id="hotspots">
+    <button id="tag" class="tag pulse ga-button" type="button" data-ga-action="assess" data-ga-prompt="assess" aria-keyshortcuts="Enter" data-i18n="act.assess" hidden></button>
+    <div id="say" class="say" hidden></div>
+  </div>
+</div>
+<header id="titlebox">
+  <h1 data-ga-copy="title" data-i18n="title"></h1>
+  <p class="sub" data-ga-copy="subtitle" data-i18n="subtitle"></p>
+  <p class="goal" data-ga-goal="shift" data-i18n="goal"></p>
+</header>
+<aside id="hud" class="ga-hud" data-ga-hud>
+  <span id="clock" class="clock"></span>
+  <span id="waiting" class="chip"><i></i><span id="waiting-n"></span></span>
+  <span id="strikes" class="chip" data-ga-meter="harm" data-ga-min="0" data-ga-max="2" data-ga-threshold="2" data-ga-fail="above" data-ga-level="ok"><span data-ga-meter-label data-i18n="hud.strikes"></span><span id="pips"></span></span>
+  <button id="snd" class="mini ga-button" type="button" aria-pressed="true" data-i18n="ui.sound"></button>
+  <button id="lang" class="mini ga-button" type="button" data-ga-locale-switch data-i18n-label="ui.lang"></button>
+</aside>
+<section id="chart" class="sheet" data-ga-art-panel hidden>
+  <div class="confirmed" data-ga-confirmed="assess" data-i18n="confirm.assess"></div>
+  <p id="c-quote" class="quote"></p>
+  <div class="who"><b id="c-name"></b><span id="c-age"></span><span id="c-pain" class="pain"></span></div>
+  <p id="c-note" class="note"></p>
+  <div class="olabel" data-i18n="chart.orders"></div>
+  <ul id="c-orders" class="orders"></ul>
+  <div class="vrow">
+    <span class="vlabel" data-i18n="chart.vitals"></span>
+    <div id="vgrid" class="vgrid"></div>
+    <button id="vbtn" class="vbtn ga-button" type="button" data-ga-action="vitals" aria-keyshortcuts="V"></button>
+  </div>
+  <p id="vprompt" class="vprompt" data-ga-prompt="vitals" hidden></p>
+  <p id="vlimit" class="limit" data-i18n="vit.limit" hidden></p>
+  <div id="coach" class="coach" hidden><b data-i18n="staff"></b><span id="coach-line"></span></div>
+</section>
+<section id="verdict" class="verdict" data-ga-feedback hidden><span class="who" data-i18n="staff"></span><b class="head"></b><span class="line"></span></section>
+<nav id="rail" aria-label="ESI">
+  <p id="bprompt" class="prompt" hidden></p>
+  <div id="bands" class="row" hidden><span class="railhead" data-i18n="band.head"></span></div>
+</nav>
+<button id="wait" class="waitbtn ga-button" type="button" data-ga-action="wait" aria-keyshortcuts="W"></button>
+<div id="toast" class="toast" data-ga-feedback aria-live="polite"></div>
+<section id="end" hidden>
+  <div class="panel" role="dialog" aria-modal="true">
+    <h2 id="e-title"></h2>
+    <p id="e-cause" class="cause" data-ga-cause="harm" hidden></p>
+    <p id="e-stats"></p>
+    <h3 data-i18n="end.review"></h3>
+    <ol id="e-rows"></ol>
+    <div class="buttons"><button id="e-retry" class="ga-button" type="button" data-ga-ui="restart" data-i18n="end.retry"></button><button id="e-next" class="ga-button" data-primary type="button" data-i18n="end.next"></button></div>
+  </div>
+</section>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="art.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

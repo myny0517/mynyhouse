@@ -1,0 +1,111 @@
+{
+  "title": "Light the Town",
+  "subtitle": "Light every shop. Don't blow a fuse.",
+  "goal": "Keep the town glowing until midnight.",
+  "lang": "EN",
+  "hud": {
+    "mood": "Town mood",
+    "main": "Town {amps} / {max} A"
+  },
+  "line": {
+    "a": "Line A",
+    "b": "Line B",
+    "c": "Line C",
+    "meter": "{amps} / {fuse} A",
+    "wire": "Wire takes {max} A",
+    "closed": "Opens at {clock}",
+    "blewAt": "Blew at",
+    "chip": "{amps} A"
+  },
+  "act": {
+    "hang": "Hang",
+    "chain": "Chain",
+    "swap": "Bigger fuse",
+    "mend": "New fuse",
+    "run": "Run to {clock}",
+    "end": "Run to midnight"
+  },
+  "tut": {
+    "first": "Tap Hang to wire Grandma's house to line A.",
+    "firstDone": "Lit! 120 V ÷ 40 Ω = 3 A on line A.",
+    "second": "The {name} wants power too. Hang it on line B.",
+    "secondDone": "Two shops lit. Each one adds its amps.",
+    "run": "Now run the clock."
+  },
+  "card": {
+    "wants": "{name} wants power",
+    "ohms": "{ohms} Ω at 120 V",
+    "app": "{app} {ohms} Ω from {from} to {to}",
+    "lantern": "{n} lanterns · {vr} V each · {ohms} Ω each"
+  },
+  "names": {
+    "house": "Grandma Bo's house",
+    "noodle": "noodle bar",
+    "karaoke": "karaoke bar",
+    "arcade": "arcade",
+    "bakery": "bakery",
+    "laundry": "laundromat",
+    "teahouse": "tea house",
+    "lantern": "lantern string"
+  },
+  "apps": {
+    "kettle": "Kettle",
+    "stove": "Stove",
+    "speaker": "Speakers",
+    "cabinet": "Game cabinet",
+    "oven": "Oven",
+    "dryer": "Dryer",
+    "boiler": "Water boiler"
+  },
+  "coach": {
+    "start": "Every shop runs on 120 V. Smaller ohms pull more amps.",
+    "placed": "Side by side, it gets the full 120 V.",
+    "chainDim": "Chained shops share the 120 V. Both go dim!",
+    "lanternChain": "Each lantern takes a share of the 120 V. Just right.",
+    "lanternHang": "Side by side, every lantern gets 120 V. Too much!",
+    "swapSafe": "Thick wire, bigger fuse. That is safe.",
+    "swapUnsafe": "That fuse is bigger than its wire can carry.",
+    "mended": "Fresh fuse in. The line is live again.",
+    "blew": "Bang! A line took more amps than its fuse.",
+    "trip": "The town breaker tripped. Too many amps at once!",
+    "burnout": "Pop! Those lanterns got too many volts.",
+    "lineOpen": "Line C is ready. Its old fuse is only 15 A.",
+    "request": "A new customer is waiting.",
+    "quiet": "All quiet. Run the clock.",
+    "won": "Midnight! The whole town held.",
+    "lost": "Too many dark windows. The town gave up.",
+    "fire": "The wire overheated. Fire!"
+  },
+  "trip": {
+    "bang": "Bang!",
+    "blew": "{line} took {amps} A on a {fuse} A fuse.",
+    "culprit": "Last straw: {what} A.",
+    "fresh": "New this half hour: {list} A.",
+    "already": "Nothing new: it was already over.",
+    "town": "The town breaker tripped: {sum} = {amps} A, over {max} A.",
+    "over": "{line}: {amps} A on a {fuse} A fuse. It blows if the clock runs.",
+    "term": "{label} {amps}",
+    "heater": "heater at the {name}",
+    "chain": "chain of {names}",
+    "and": " and ",
+    "list": ", "
+  },
+  "bark": {
+    "lit": "Lights!",
+    "dark": "Hey, it's dark!",
+    "dim": "So dim…",
+    "surprise": "Heater on!",
+    "burn": "Pop!",
+    "declined": "No power?"
+  },
+  "res": {
+    "won": "Midnight!",
+    "lost": "Lights out",
+    "fire": "Wire fire",
+    "lit": "{n} half-hours lit (shops and lanterns)",
+    "blows": "Fuses blown: {n}",
+    "mood": "Mood left: {n}",
+    "again": "Play again",
+    "next": "New night"
+  }
+}

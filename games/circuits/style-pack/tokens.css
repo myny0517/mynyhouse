@@ -1,0 +1,39 @@
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../assets/style-flat-vector/display.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+:root {
+  --ga-pack: flat-vector;
+  --ga-sky: #101c44;
+  --ga-surface: #1a2858;
+  --ga-ink: #f2f6ff;
+  --ga-accent: #3ff0ff;
+  --ga-on-accent: #0b1433;
+  --ga-danger: #ff5a3c;
+  --ga-success: #ffb84d;
+  --ga-mid: #ff4fa3;
+  --ga-night: #0b1433;
+  --ga-ground: #24346e;
+  --ga-font: "Atkinson Hyperlegible Next", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --ga-weight: 600;
+  --ga-type-small: 12px;
+  --ga-type-body: 16px;
+  --ga-type-label: 22px;
+  --ga-type-title: 34px;
+  --ga-type-display: 54px;
+  --ga-type-readable: max(var(--ga-type-body), 18px);
+  --ga-space-xs: 4px;
+  --ga-space-sm: 8px;
+  --ga-space-md: 14px;
+  --ga-space-lg: 22px;
+  --ga-space-xl: 36px;
+  --ga-radius-action: 24px;
+  --ga-radius-edge: 9px;
+  --ga-radius-icon: 50%;
+  --ga-type-fluid-title: clamp(var(--ga-type-label), 4vw, var(--ga-type-title));
+  --ga-type-fluid-display: clamp(var(--ga-type-title), 6vw, var(--ga-type-display));
+  --ga-type-ceremony: clamp(var(--ga-type-title), 10vw, var(--ga-type-display));
+  --ga-border: 1px;
+  --ga-shadow: 0 2px 0 #163346;
+  --ga-ease: cubic-bezier(.22,.75,.27,1);
+  --ga-fast: 125ms;
+  --ga-action: 440ms;
+  --ga-idle: 2800ms;
+}
