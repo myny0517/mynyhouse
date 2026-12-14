@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-ga-turn="min">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="title"></title>
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="world" data-ga-art-stage>
+  <canvas id="stage" data-ga-world></canvas>
+</div>
+<div id="bubbles"></div>
+<header id="hud">
+  <div id="plate"><h1 data-ga-copy="title" id="t-title"></h1><p data-ga-copy="subtitle" id="t-sub"></p></div>
+  <div id="contract" data-ga-hud="critical"><span id="legno"></span><b id="goal" data-ga-goal="deliver"></b></div>
+  <div id="meters">
+    <div class="meter" id="m-fuel" data-ga-meter="fuel" data-ga-min="0"><span data-ga-meter-label id="l-fuel"></span><i class="bar"><i></i></i><span class="v"></span></div>
+    <div class="meter" id="m-alt" data-ga-meter="alt" data-ga-min="0" data-ga-max="14622" data-ga-threshold="120" data-ga-fail="below"><span data-ga-meter-label id="l-alt"></span><span class="v"></span><span class="warn" data-ga-warning></span></div>
+    <div class="meter" id="m-due" data-ga-meter="done" data-ga-min="0"><span data-ga-meter-label id="l-due"></span><span class="v"></span><span class="warn" data-ga-warning></span></div>
+    <div id="clock" data-ga-hud="clock"></div>
+  </div>
+  <button id="lang" type="button"></button>
+</header>
+<div id="cause" role="status"></div>
+<div id="coach"><p id="confirm"></p><p id="prompt"></p></div>
+<nav id="console">
+  <div class="grp" id="g-pro"><span class="glabel" id="gl-pro"></span><div class="row" id="r-pro"></div></div>
+  <div class="grp" id="g-retro"><span class="glabel" id="gl-retro"></span><div class="row" id="r-retro"></div></div>
+  <div class="grp" id="g-time"><div class="row" id="r-time"></div></div>
+</nav>
+<div id="result" hidden>
+  <div class="card">
+    <h2 id="r-title"></h2>
+    <p id="r-stats"></p>
+    <p id="r-lesson"></p>
+    <button id="replay" type="button" data-ga-ui="restart"></button>
+  </div>
+</div>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
