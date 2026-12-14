@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="title"></title>
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!-- The workshop fills the screen. Jars, dials, the lever and the stove are the controls. -->
+<div id="world" data-ga-world data-ga-art-stage>
+  <canvas id="stage"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="hotspots"></div>
+  <div id="labels"></div>
+  <div id="bubbles">
+    <div class="bubble ga-dialogue" id="bubble-npc" hidden aria-live="polite"><canvas width="64" height="64" aria-hidden="true"></canvas><span data-ga-life-line></span><button type="button" class="skip">×</button></div>
+    <div class="bubble ga-dialogue right" id="bubble-alch" hidden aria-live="polite"><canvas width="64" height="64" aria-hidden="true"></canvas><span data-ga-life-line></span><button type="button" class="skip">×</button></div>
+  </div>
+</div>
+<header id="hud" class="band top" data-ga-hud>
+  <div class="plaque titleplate"><b data-ga-copy="title" data-i18n="title"></b><span data-ga-copy="subtitle" data-i18n="subtitle"></span></div>
+  <div class="plaque goal" id="goal" data-ga-goal="order"></div>
+  <div class="plaque meters" data-ga-meter>
+    <span id="hud-order"></span>
+    <span id="hud-coins" class="coins"></span>
+    <span id="hud-rent"></span>
+    <span id="hud-rep" class="seals" role="img"></span>
+    <button type="button" id="lang" class="mini" data-ga-locale-switch></button>
+    <button type="button" id="mute" class="mini"></button>
+  </div>
+</header>
+<div id="end" class="endcard" hidden>
+  <div class="card plaque">
+    <h2 id="end-title"></h2>
+    <dl id="end-stats"></dl>
+    <button type="button" id="again" class="ga-button" data-ga-ui="restart" data-primary data-i18n="end.again"></button>
+  </div>
+</div>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

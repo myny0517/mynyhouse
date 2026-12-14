@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-ga-turn="clock">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Ten Winters</title>
+<link rel="preload" href="assets/scene/valley.jpg" as="image">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="world" data-ga-world data-ga-art-stage>
+  <canvas id="stage" role="img" data-i18n-label="aria.world"></canvas>
+  <div id="hotspots"></div>
+  <div id="bubbles"></div>
+  <div id="coach"></div>
+</div>
+<header id="hud" class="paper-band" data-ga-hud>
+  <div class="titleblock">
+    <h1 data-ga-copy="title" data-i18n="title"></h1>
+    <div class="calendar" data-ga-feedback>
+      <b id="year"></b><span id="season"></span>
+      <span id="forecast" class="forecast"></span>
+    </div>
+    <p class="subtitle" data-ga-copy="subtitle" data-i18n="subtitle"></p>
+  </div>
+  <div class="meters">
+    <div class="meter" id="m-deer" data-ga-meter="deer" data-ga-min="0" data-ga-max="400" data-ga-threshold="14" data-ga-fail="below">
+      <i class="ico ico-deer" data-icon="deer" aria-hidden="true"></i>
+      <span data-ga-meter-label data-i18n="meter.deer"></span><b class="val"></b>
+      <small class="feeds"></small><i class="warn" data-ga-warning data-icon="warning" hidden></i>
+    </div>
+    <div class="meter" id="m-wolves" data-ga-meter="wolves" data-ga-min="0" data-ga-max="60" data-ga-threshold="1" data-ga-fail="below">
+      <i class="ico ico-wolf" data-icon="wolf" aria-hidden="true"></i>
+      <span data-ga-meter-label data-i18n="meter.wolves"></span><b class="val"></b>
+      <i class="warn" data-ga-warning data-icon="warning" hidden></i>
+    </div>
+    <div class="meter" id="m-meadow" data-ga-meter="meadow" data-ga-min="0" data-ga-max="100" data-ga-threshold="24" data-ga-fail="below">
+      <i class="ico ico-grass" data-icon="grass" aria-hidden="true"></i>
+      <span data-ga-meter-label data-i18n="meter.meadow"></span><b class="val"></b>
+      <i class="warn" data-ga-warning data-icon="warning" hidden></i>
+    </div>
+  </div>
+  <div class="tools">
+    <span class="days" id="days"></span>
+    <button id="locale" type="button" data-ga-locale-switch></button>
+    <button id="mute" type="button" data-ga-audio="mute"></button>
+  </div>
+</header>
+<p id="goal" class="goal" data-ga-goal data-ga-hud data-i18n="goal"></p>
+<footer id="dock" data-ga-hud></footer>
+<section id="ending" data-ga-ui="ending" hidden>
+  <div class="card">
+    <h2 id="end-title"></h2>
+    <p id="end-cause" data-ga-cause></p>
+    <p id="end-lasted"></p>
+    <canvas id="end-chart" width="560" height="200" aria-hidden="true"></canvas>
+    <button id="again" type="button" data-ga-restart data-ga-ui="restart" data-i18n="end.again"></button>
+  </div>
+</section>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="audio.js"></script>
+<script src="scene.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-ga-turn="bar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Street Band</title>
+<link rel="stylesheet" href="tokens.css" data-ga-style>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="world" data-ga-world data-ga-art-stage>
+  <canvas id="street" aria-hidden="true"></canvas>
+  <canvas id="lamp" aria-hidden="true"></canvas>
+  <canvas id="stage" role="img"></canvas>
+  <div id="pads"></div>
+  <div id="card" class="card">
+    <h1 data-ga-copy="title"></h1>
+    <p data-ga-copy="subtitle"></p>
+    <p data-ga-goal></p>
+  </div>
+  <p id="prompt" class="sticker" hidden></p>
+  <p id="confirm" class="sticker ok" hidden></p>
+  <div id="bubble" class="bubble" hidden aria-live="polite">
+    <canvas width="88" height="88" aria-hidden="true"></canvas>
+    <span data-ga-life-line></span>
+    <button type="button" class="skip" data-ga-ui="skip">×</button>
+  </div>
+</div>
+<div id="hype" class="meter" data-ga-hud="critical" data-ga-meter="hype" data-ga-min="0" data-ga-max="10" data-ga-threshold="0" data-ga-fail="below" data-ga-level="ok">
+  <span data-ga-meter-label></span> <b class="val"></b>
+  <span class="dots" aria-hidden="true"></span>
+  <small class="stake" id="stake-hype" data-ga-preview><span class="stake-label"></span> <span data-ga-delta="hype"></span></small>
+  <strong data-ga-warning hidden></strong>
+</div>
+<div id="tips" class="meter" data-ga-hud="status" data-ga-meter="tips" data-ga-min="0" data-ga-max="100" data-ga-deadline="bar">
+  <span class="coin" aria-hidden="true"></span><span data-ga-meter-label></span> <b class="val"></b> <small class="goal"></small> <small class="due"></small> <small class="stake" id="stake-tips" data-ga-preview><span class="stake-label"></span> <span data-ga-delta="tips"></span></small>
+  <strong data-ga-warning hidden></strong>
+</div>
+<div id="topbar" data-ga-hud="reference">
+  <span id="song"></span>
+  <button type="button" id="lang" data-ga-locale-switch data-ga-ui="lang"></button>
+  <button type="button" id="mute" data-ga-ui="mute"></button>
+</div>
+<p id="feedback" data-ga-feedback role="status" aria-live="polite"></p>
+<div id="result" hidden data-ga-hud="critical">
+  <h2></h2>
+  <p class="stats"></p>
+  <p data-ga-cause></p>
+  <button type="button" data-ga-ui="restart"></button>
+</div>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
