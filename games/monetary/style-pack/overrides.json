@@ -1,0 +1,12 @@
+{
+  "sky": "#e3a92f",
+  "surface": "#f2e8d0",
+  "ink": "#22303c",
+  "accent": "#b2391f",
+  "on-accent": "#fff8e8",
+  "danger": "#9c2a1c",
+  "success": "#2a6664",
+  "mid": "#55656e",
+  "night": "#1f2b35",
+  "ground": "#c98d4b"
+}

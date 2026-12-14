@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-ga-turn="day">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="title"></title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!-- One continuous hilltop scene: the live sky, the valley town, the forecaster's station.
+     Forecast flags hang on the station line; the HUD is two thin bands. -->
+<div id="world" data-ga-art-stage data-ga-world>
+  <canvas id="stage"></canvas>
+  <div id="hotspots"></div>
+  <div id="bubbles"></div>
+  <div id="prompt" class="prompt" hidden></div>
+</div>
+<header class="band top">
+  <div class="tag" data-ga-hud="critical">
+    <b id="title" data-i18n="title" data-ga-copy="title"></b>
+    <span id="day"></span>
+  </div>
+  <div id="meter" class="meter" data-ga-meter="trust" data-ga-min="0" data-ga-max="60" data-ga-threshold="0" data-ga-fail="below"
+       data-ga-deadline="day" data-ga-level="ok">
+    <span data-ga-meter-label id="trust-label"></span>
+    <span class="bar"><i id="trust-fill"></i><em id="trust-goal"></em></span>
+    <span id="trust-num" class="num"></span>
+    <strong data-ga-warning id="trust-warn"></strong>
+  </div>
+  <div class="tools">
+    <button id="sound" data-ga-ui="sound" class="chip"></button>
+    <a id="lang" class="chip" data-ga-locale-switch href="#"></a>
+  </div>
+</header>
+<div id="coach" class="coach" hidden>
+  <b data-i18n="subtitle" data-ga-copy="subtitle"></b>
+  <span data-i18n="goal" data-ga-goal></span>
+</div>
+<aside id="feedback" data-ga-feedback role="status" hidden>
+  <div id="feedback-sky"></div>
+  <div id="feedback-temp"></div>
+  <div id="feedback-why"></div>
+</aside>
+<footer class="band bottom">
+  <div id="times" class="times" data-ga-ui="time"></div>
+  <div id="hud-actions"></div>
+</footer>
+<div id="ending" class="ending" hidden>
+  <div class="card">
+    <h2 id="end-title"></h2>
+    <p id="end-cause" data-ga-cause="trust"></p>
+    <p id="end-score"></p>
+    <ol id="end-strip"></ol>
+    <button id="again" data-ga-ui="restart" class="big"></button>
+  </div>
+</div>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

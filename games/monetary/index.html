@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-ga-turn="month">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="doc.title"></title>
+<link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!-- The press hall fills the screen. Rate stamps and press answers sit on the dais rail; the
+     HUD is a newspaper nameplate and a strip of wire-service gauges. -->
+<div id="world" data-ga-art-stage>
+  <canvas id="stage" data-ga-world></canvas>
+  <div id="labels" aria-hidden="true"></div>
+</div>
+
+<header id="masthead" class="ga-panel" data-ga-hud="critical">
+  <div class="nameplate">
+    <h1 data-ga-copy="title" data-i18n="title"></h1>
+    <p class="sub" data-ga-copy="subtitle" data-i18n="subtitle"></p>
+  </div>
+  <p class="goal" data-ga-goal id="goal"></p>
+  <p class="meeting"><span id="meeting"></span> · <span id="phase"></span></p>
+</header>
+
+<aside id="gauges" data-ga-hud="status">
+  <div class="gauge ga-hud" id="g-infl" data-ga-meter="headline" data-ga-min="0" data-ga-max="10" data-ga-threshold="8.5" data-ga-fail="above" data-ga-level="ok">
+    <span class="lbl" data-ga-meter-label data-i18n="meter.inflation"></span><b class="val"></b><i class="bar"><s></s><u></u></i><em class="warn" data-ga-warning data-i18n="warn.inflation"></em>
+  </div>
+  <div class="gauge ga-hud" id="g-jobs" data-ga-meter="unemp" data-ga-min="0" data-ga-max="10" data-ga-threshold="8.5" data-ga-fail="above" data-ga-level="ok">
+    <span class="lbl" data-ga-meter-label data-i18n="meter.jobless"></span><b class="val"></b><i class="bar"><s></s></i><em class="warn" data-ga-warning data-i18n="warn.jobless"></em>
+  </div>
+  <div class="gauge ga-hud" id="g-trust" data-ga-meter="cred" data-ga-min="0" data-ga-max="100" data-ga-threshold="0" data-ga-fail="below" data-ga-level="ok">
+    <span class="lbl" data-ga-meter-label data-i18n="meter.trust"></span><b class="val"></b><i class="bar"><s></s></i><em class="warn" data-ga-warning data-i18n="warn.trust"></em>
+  </div>
+  <div class="gauge rate ga-hud" id="g-rate" data-ga-meter="rate" data-ga-min="0" data-ga-max="12">
+    <span class="lbl" data-ga-meter-label data-i18n="meter.rate"></span><b class="val"></b>
+  </div>
+  <div class="tools">
+    <a id="lang" class="ga-button" data-ga-locale-switch href="?lang=zh-CN" data-i18n="lang.switch"></a>
+    <button id="sound" class="ga-button" type="button" data-ga-ui="sound"></button>
+  </div>
+</aside>
+
+<div id="news" class="ga-toast" aria-live="polite"><span class="extra" data-i18n="news.extra"></span><b id="news-text"></b></div>
+
+<div id="controls"></div>
+<p id="feedback" class="ga-toast" data-ga-feedback role="status"></p>
+
+<div id="bubble" class="ga-dialogue" hidden aria-live="polite">
+  <canvas width="88" height="88"></canvas>
+  <span data-ga-life-line></span>
+  <button type="button" class="skip">×</button>
+</div>
+
+<div id="stamp" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+
+<section id="result" hidden>
+  <div class="paper ga-card">
+    <div class="paper-name" data-i18n="title"></div>
+    <h2 id="result-head"></h2>
+    <p id="result-cause" data-ga-cause></p>
+    <canvas id="result-chart" width="640" height="220"></canvas>
+    <p id="result-kept"></p>
+    <p id="result-tip"></p>
+    <button id="again" class="ga-button" data-primary type="button" data-ga-ui="restart" data-i18n="end.again"></button>
+  </div>
+</section>
+
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.ga-hud, .ga-toast { text-transform: uppercase; letter-spacing: var(--tracking-caps); }
+.ga-menu, .ga-card, .ga-panel { border-block-end-width: var(--ga-border-heavy); }
+.ga-dialogue { border-radius: var(--radius-bubble); }
+.ga-tooltip { border-style: double; }
+.ga-toast { transform: rotate(-2deg); }

@@ -1,0 +1,143 @@
+/* Twelve Months at the Bank: mid-century editorial print. Inks come from the style pack (style-pack/tokens.css,
+   palette remapped in style-pack/overrides.json); this file only places the newspaper furniture. */
+:root {
+  --dots: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ga-ink) 18%, transparent) 1px, transparent 1.4px) 0 0 / 5px 5px;
+  --rule: 2px solid var(--ga-ink);
+}
+html, body { margin: 0; height: 100%; min-height: 100dvh; overflow: hidden; background: var(--ga-ground); color: var(--ga-ink); font-family: var(--ga-font); }
+#world { position: fixed; inset: 0; }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#labels { position: absolute; inset: 0; pointer-events: none; }
+
+/* --- masthead: the newspaper nameplate, top centre --- */
+#masthead { position: fixed; left: 50%; transform: translateX(-50%); top: 10px; width: min(560px, 44vw); margin: 0; text-align: center; }
+#masthead::before { content: ""; position: absolute; inset: 0; background: var(--dots); opacity: .45; pointer-events: none; }
+.nameplate { display: flex; align-items: baseline; justify-content: center; gap: var(--ga-space-sm); flex-wrap: wrap; border-bottom: var(--rule); padding-bottom: var(--ga-space-xs); }
+#masthead h1 { margin: 0; font-weight: var(--ga-weight); font-size: var(--ga-type-title); line-height: var(--leading-solid); color: var(--ga-accent);
+  text-shadow: 2px 2px 0 var(--ga-ink); text-transform: uppercase; }
+#masthead .sub { margin: 0; font-size: var(--ga-type-readable); line-height: var(--leading-snug); color: var(--ga-mid); }
+#masthead .goal { margin: 6px 0 2px; font-size: var(--ga-type-readable); line-height: var(--leading-body); }
+#masthead .meeting { margin: 0; font-size: var(--ga-type-readable); color: var(--ga-success); text-transform: uppercase; }
+body.later #masthead .sub { display: none; }
+
+/* --- gauges: wire-service dials, top right --- */
+#gauges { position: fixed; right: 14px; top: 12px; display: grid; gap: var(--ga-space-sm); width: min(260px, 22vw); }
+.gauge { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--ga-space-sm); }
+.gauge .lbl { font-size: var(--ga-type-readable); }
+.gauge .val { font-weight: var(--ga-weight); font-size: var(--ga-type-label); }
+.gauge .bar { grid-column: 1 / -1; position: relative; height: 8px; border: var(--rule); background: color-mix(in srgb, var(--ga-ink) 12%, var(--ga-surface)); margin-top: 3px; }
+.gauge .bar s { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ga-success); text-decoration: none; transition: width .5s var(--ga-ease), background .3s; }
+.gauge .bar u { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--ga-accent); }
+.gauge .warn { display: none; grid-column: 1 / -1; font-style: var(--font-style-plain); font-size: var(--ga-type-readable); color: var(--ga-on-accent); background: var(--ga-accent);
+  padding: 0 var(--ga-space-sm); margin-top: 4px; text-transform: none; }
+.gauge[data-ga-level="caution"] .warn, .gauge[data-ga-level="danger"] .warn { display: block; }
+.gauge[data-ga-level="danger"] { animation: throb .9s ease-in-out infinite; }
+.gauge[data-ga-level="caution"] .bar s, .gauge[data-ga-level="danger"] .bar s { background: var(--ga-accent); }
+.gauge.rate .val { color: var(--ga-accent); }
+.tools { display: flex; gap: var(--ga-space-sm); justify-content: flex-end; }
+.tools a { text-decoration: none; display: inline-grid; place-items: center; }
+@keyframes throb { 50% { transform: scale(1.04); } }
+
+/* --- the news strip --- */
+/* main.js hangs the strip one small gap under the masthead; it drops in over that gap only, never across the nameplate */
+#news { position: fixed; left: 50%; top: 96px; transform: translate(-50%, calc(-1 * var(--ga-space-sm))); opacity: 0; z-index: 3; display: flex; gap: var(--ga-space-md); align-items: center;
+  transition: transform .45s var(--ga-ease), opacity .3s var(--ga-ease), visibility 0s .45s; white-space: nowrap; visibility: hidden; }
+#news.show { transform: translate(-50%, 0) rotate(-1.5deg); opacity: 1; visibility: visible; transition: transform .45s var(--ga-ease), opacity .3s var(--ga-ease); }
+#news .extra { background: var(--ga-accent); color: var(--ga-on-accent); padding: 0 var(--ga-space-sm); font-size: var(--ga-type-readable); }
+#news b { font-weight: var(--ga-weight); font-size: var(--ga-type-label); }
+
+/* --- controls on the dais rail: rate stamps, then press-card answers --- */
+#controls { position: fixed; left: 0; top: 0; width: 0; height: 0; }
+.stamp { position: absolute; border-radius: var(--ga-radius-icon); padding: 0; display: grid; place-content: center; text-align: center;
+  line-height: var(--leading-stamp); gap: var(--ga-space-xs); }
+.stamp::before { content: ""; position: absolute; inset: 5px; border-radius: var(--ga-radius-icon); border: 2px dashed currentColor; opacity: .5; pointer-events: none; }
+.stamp .big { font-size: var(--ga-type-label); }
+.stamp .pre, .stamp .cred { font-size: var(--ga-type-readable); }
+.stamp .pre::before { content: "→ "; }
+.stamp.cut .big { color: var(--ga-success); }
+.stamp.hold .big { color: var(--ga-ink); }
+.stamp:not([data-primary]) .cred { color: var(--ga-accent); }
+.stamp:hover, .stamp:focus-visible { transform: translateY(-6px) rotate(-4deg); }
+.quote { position: absolute; text-align: left; }
+.quote::after { content: ""; position: absolute; left: 22px; top: -14px; border: 11px solid transparent; border-bottom-color: var(--ga-ink); border-top: 0; }
+.quote .big { display: block; font-size: var(--ga-type-readable); line-height: var(--leading-snug); }
+.quote .pre { display: block; font-size: var(--ga-type-readable); color: var(--ga-success); margin-top: 2px; line-height: var(--leading-snug); }
+.quote.say-tighten .pre { color: var(--ga-accent); }
+.quote:hover .pre, .quote:focus-visible .pre { color: var(--ga-on-accent); }
+.quote:hover, .quote:focus-visible { transform: translateY(-4px) rotate(-1deg); }
+.quote.mute { border-style: dashed; box-shadow: none; white-space: nowrap; }
+.quote.mute::after { display: none; }
+.prompt { position: absolute; transform: translate(-50%, -100%); background: var(--ga-ink); color: var(--ga-surface); padding: var(--ga-space-xs) var(--ga-space-md);
+  font-size: var(--ga-type-readable); white-space: nowrap; pointer-events: none; }
+.prompt::after { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-top-color: var(--ga-ink); border-bottom: 0; }
+
+#feedback { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%) rotate(-1deg); margin: 0; max-width: 60vw; text-align: center;
+  font-size: var(--ga-type-readable); line-height: var(--leading-body); pointer-events: none; text-transform: none; }
+#feedback:empty { display: none; }
+#feedback .confirmed { color: var(--ga-accent); }
+
+/* --- speech bubble with a portrait --- */
+#bubble { position: fixed; transform: translate(-50%, -100%); width: max-content; display: grid; grid-template-columns: 44px 1fr; gap: var(--ga-space-sm); align-items: center;
+  max-width: min(340px, 70vw); padding: var(--ga-space-sm) var(--ga-space-xl) var(--ga-space-sm) var(--ga-space-sm); z-index: 4; }
+#bubble::after { content: ""; position: absolute; left: calc(50% + var(--tail, 0px)); bottom: -13px; margin-left: -9px; border: 10px solid transparent; border-top-color: var(--ga-ink); border-bottom: 0; }
+#bubble canvas { width: 44px; height: 44px; border-radius: var(--ga-radius-icon); border: var(--rule); background: color-mix(in srgb, var(--ga-ground) 25%, var(--ga-surface)); }
+#bubble span { font-size: var(--ga-type-readable); line-height: var(--leading-snug); }
+#bubble .skip { position: absolute; right: 2px; top: 0; background: none; border: 0; padding: 0 var(--ga-space-xs); font-size: var(--ga-type-readable); cursor: pointer; color: var(--ga-ink); }
+#bubble[hidden] { display: none; }
+
+/* --- ceremony: rubber stamp and flashbulb --- */
+#stamp { position: fixed; left: 50%; top: 34%; transform: translate(-50%, -50%) scale(0); font-size: var(--ga-type-ceremony); line-height: var(--leading-tight);
+  color: var(--ga-accent); border: 8px solid var(--ga-accent); padding: 0 var(--ga-space-xl); border-radius: var(--ga-radius-edge); pointer-events: none; opacity: 0; visibility: hidden; }
+#stamp.cut { color: var(--ga-success); border-color: var(--ga-success); }
+#stamp.hold { color: var(--ga-ink); border-color: var(--ga-ink); }
+/* the stamp and the flash are only on screen while they animate: a spent layer would still sit over the HUD for hit tests */
+#stamp.go { animation: slam 1.1s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes slam { 0% { transform: translate(-50%,-50%) scale(2.4) rotate(-14deg); opacity: 0; visibility: visible; } 18% { transform: translate(-50%,-50%) scale(.95) rotate(-8deg); opacity: .95; }
+  26% { transform: translate(-50%,-50%) scale(1.02) rotate(-8deg); } 80% { opacity: .9; } 100% { transform: translate(-50%,-50%) scale(1) rotate(-8deg); opacity: 0; visibility: hidden; } }
+#flash { position: fixed; inset: 0; background: var(--ga-on-accent); opacity: 0; pointer-events: none; visibility: hidden; }
+#flash.go { animation: flash .35s ease-out both; }
+@keyframes flash { 0% { opacity: .85; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+
+/* --- result: tomorrow's front page --- */
+#result { position: fixed; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--ga-night) 40%, transparent); z-index: 10; padding: var(--ga-space-md); }
+#result[hidden] { display: none; }
+.paper { position: relative; width: min(680px, 94vw); animation: drop .7s cubic-bezier(.2,.9,.25,1.2) both; text-align: center; }
+.paper::before { content: ""; position: absolute; inset: 0; background: var(--dots); opacity: .35; pointer-events: none; }
+.paper-name { font-size: var(--ga-type-label); border-bottom: 3px double var(--ga-ink); padding-bottom: var(--ga-space-xs); text-transform: uppercase; color: var(--ga-mid); }
+#result h2 { font-weight: var(--ga-weight); font-size: var(--ga-type-ceremony); line-height: var(--leading-solid); margin: 10px 0 6px; color: var(--ga-accent); text-transform: uppercase; }
+#result.won h2 { color: var(--ga-success); }
+#result p { position: relative; margin: 6px 0; font-size: var(--ga-type-readable); line-height: var(--leading-loose); }
+#result canvas { position: relative; width: 100%; height: auto; border: var(--rule); background: var(--ga-success); margin: 6px 0; }
+#again { position: relative; font-size: var(--ga-type-label); margin-top: 6px; text-transform: uppercase; }
+@keyframes drop { 0% { transform: translateY(-120vh) rotate(8deg); } 100% { transform: none; } }
+
+/* --- phone portrait --- */
+@media (max-aspect-ratio: 4/5) {
+  #masthead { left: 8px; right: 8px; top: 8px; width: auto; transform: none; }
+  #masthead h1 { font-size: var(--ga-type-label); }
+  #gauges { left: 8px; right: 8px; top: auto; bottom: 214px; width: auto; grid-template-columns: repeat(2, 1fr); gap: var(--ga-space-xs); }
+  .nameplate { justify-content: flex-start; text-align: left; min-height: 44px; }
+  #masthead h1 { margin-right: 190px; min-height: 48px; } /* the sub line starts below the fixed tool buttons */
+  #masthead .sub { flex-basis: 100%; }
+  #masthead .goal, #masthead .meeting { text-align: left; }
+  .quote::after { display: none; }
+  .quote .big, .quote .pre { display: inline; }
+  .quote .pre { margin-left: 6px; }
+  .quote.mute { white-space: nowrap; }
+  .stamp::before { inset: 3px; }
+  .stamp.slip, .stamp.slip::before { border-radius: var(--ga-radius-edge); }
+  .gauge .bar { display: block; height: 6px; }
+  .tools { position: fixed; right: 14px; top: 14px; }
+  #feedback { left: 12px; right: 12px; max-width: none; transform: rotate(-1deg); }
+  #bubble { max-width: 64vw; }
+  .stamp .big { font-size: var(--ga-type-readable); }
+  .stamp .pre, .stamp .cred { font-size: var(--ga-type-body); }
+  .stamp .pre::before { content: none; } /* the arrow does not fit inside a phone-size stamp */
+}
+@media (prefers-reduced-motion: reduce) {
+  .gauge[data-ga-level="danger"] { animation: none; }
+  #stamp.go { animation-duration: .01s; }
+  #flash.go, .paper { animation: none; }
+  #news, #news.show, .gauge .bar s { transition: none; }
+  .stamp:hover, .stamp:focus-visible, .quote:hover, .quote:focus-visible { transform: none; }
+}
