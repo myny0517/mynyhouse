@@ -313,6 +313,73 @@ nav.tabs button .tb{position:absolute;top:1px;left:50%;margin-left:6px;backgroun
 .iwb{min-height:28px;padding:0 8px;border-radius:8px;background:#eef1f6;color:#2a3442;font-size:11.5px;font-weight:800}
 .iwb.ok{background:var(--ok-soft);color:var(--ok)}
 .iwb.warn{background:var(--warn-soft);color:var(--warn)}
+/* ── 관리 → 봉사모임: 월~일 요일별 ── */
+.mdaybar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mday{min-height:40px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:800;color:#46536a;padding:0;position:relative}
+.mday.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.mday.today{box-shadow:inset 0 0 0 1.5px #b9cdfb}
+.mday.on.today{box-shadow:none}
+.mday .mdc{display:block;font-size:9px;font-weight:800;line-height:1;margin-top:2px;opacity:.75}
+.mday.on .mdc{opacity:.9}
+.mrule{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.mrule:first-child{border-top:0;padding-top:0;margin-top:0}
+.mdates{margin-top:6px;display:flex;flex-direction:column;gap:1px}
+.mdate{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;padding:3px 0;border-bottom:1px dashed #eef1f6}
+.mdate:last-child{border-bottom:0}
+.mdate .btn{min-height:28px;font-size:11.5px;padding:0 9px}
+.mrep{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#46536a;background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.mrep input{width:16px;height:16px;margin:0}
+/* ── 인도자: 동성 팀 편성 ── */
+.teamcard{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.teamname{font-weight:800;font-size:13.5px;color:#1d2633}
+.trow{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;flex-wrap:wrap}
+.trow select{flex:1 1 110px;min-width:0;min-height:34px;font-size:12.5px;padding:4px 24px 4px 8px}
+.trow .btn{min-height:30px;font-size:11.5px;padding:0 9px}
+.tzrow{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;padding:5px 0;border-bottom:1px dashed #eef1f6}
+.tzrow:last-child{border-bottom:0}
+
+/* GROUP_USER_CSS (지원2팀) */
+.grp-row{border-top:1px solid var(--line);padding:10px 0}
+.grp-row:first-child{border-top:0;padding-top:0}
+.grp-row:last-child{padding-bottom:0}
+.uext-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.uext-chip{font-size:11.5px;padding:3px 8px;border-radius:999px;background:#f1f4f9;color:#43506a;display:inline-flex;align-items:center;max-width:100%;word-break:break-word}
+.uext-chip.on{background:var(--ok-soft);color:var(--ok);font-weight:700}
+.uext-chip.grp{background:var(--soft);color:var(--brand);font-weight:700}
+.rot-filter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.rot-filter .inp{min-height:40px;font-size:13.5px;min-width:0}
+.rot-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.rot-row:first-child{border-top:0;padding-top:0}
+.rot-row:last-child{padding-bottom:0}
+/* STATS_CSS (지원1팀) */
+.st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.st-kpi{background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.st-kpi span{display:block;font-size:11px;font-weight:800;color:var(--muted)}
+.st-kpi b{display:block;font-size:16px;font-weight:900;color:var(--ink);margin-top:2px}
+.st-pie-wrap{display:flex;align-items:center;gap:14px;margin-top:10px}
+.st-pie-svg{width:112px;height:112px;flex:0 0 auto;display:block}
+.st-legend{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
+.st-leg-item{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+.st-leg-l{display:flex;align-items:center;gap:6px;min-width:0}
+.st-leg-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.st-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.st-leg-v{font-weight:800;color:#46536a;white-space:nowrap;font-size:11.5px}
+.st-ctrl{display:flex;gap:8px;align-items:center;margin-top:8px}
+.st-ctrl .inp{min-height:40px;font-size:14px}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.st-row:first-child{border-top:0;padding-top:2px}
+.st-row-l{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.st-row-r{font-size:12px;font-weight:800;color:#46536a;white-space:nowrap}
+.st-bar-row{margin-top:9px}
+.st-bar-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:3px}
+.st-bar-track{height:8px;background:#edf0f5;border-radius:999px;overflow:hidden}
+.st-bar-fill{display:block;height:100%;border-radius:999px;background:var(--brand)}
+.st-yhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.st-ytitle{font-size:16px;font-weight:900;letter-spacing:-.3px}
+.st-svg-box{width:100%;margin-top:10px;overflow:hidden}
+.st-svg-box svg{width:100%;height:auto;display:block}
+.st-chart-leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:11.5px;font-weight:700;color:#46536a}
+.st-chart-leg span{display:inline-flex;align-items:center;gap:5px}
 </style>
 </head>
 <body>
@@ -327,7 +394,7 @@ nav.tabs button .tb{position:absolute;top:1px;left:50%;margin-left:6px;backgroun
 var LS_DATA='hj_service_v1', LS_META='hj_service_meta_v1', LS_SESS='hj_service_session_v1';
 /* 기본 실시간 연동 주소 — 링크만 열면 자동으로 연결된다 (관리 → 실시간 연동에서 변경/해제 가능) */
 var DEFAULT_FB_URL='https://myny-service-default-rtdb.asia-southeast1.firebasedatabase.app';
-var COLLS=['users','zones','meetings','assignments','stands','hours','recurring'];
+var COLLS=['users','zones','meetings','assignments','stands','hours','recurring','groups'];
 var ROLES=['전도인','인도자','관리자'];
 var ZTYPES=['일반구역','전화구역','편지구역','격지구역'];
 var KTYPES=[['all','전체'],['general','일반'],['phone','전화'],['letter','편지'],['remote','격지']];
@@ -347,7 +414,8 @@ var toastEl=document.getElementById('toast');
 
 var db=null, me=null, pendingRender=false;
 var ui={tab:'home',date:'',leadDate:'',meetPick:null,standDate:'',month:'',sheet:null,memoEdit:null,confirm:null,openSec:{},newMeet:null,zoneFilter:'all',loginNotice:null,gender:'',auth:'login',
-  mapZone:'all',mapFocus:null,mapDraw:null,zoneMapOpen:false,leadMapZone:''};
+  mapZone:'all',mapFocus:null,mapDraw:null,zoneMapOpen:false,leadMapZone:'',
+  meetDay:null,meetForm:null,statsSub:'pub',stats:null};
 
 /* ────────────────────────── 유틸 ────────────────────────── */
 function esc(s){
@@ -469,6 +537,13 @@ function normalize(d){
   if(typeof d.settings.backupAt!=='number') d.settings.backupAt=0;
   /* 서버 저장 모양 — 'v2' 면 레코드 단위(service/data/<컬렉션>/<id>), 비어 있으면 아직 예전 배열 모양 */
   if(typeof d.settings.dataShape!=='string') d.settings.dataShape='';
+  /* 집단 — [{ id, name, createdAt }] */
+  d.groups.forEach(function(g){
+    if(!g||typeof g!=='object') return;
+    if(!g.id) g.id=genId();
+    g.name=String(g.name||'');
+    if(typeof g.createdAt!=='number') g.createdAt=Number(g.createdAt)||Date.now();
+  });
   /* 매주 반복 일정 규칙 — skip 은 '이 주는 빼기' 날짜 목록 */
   if(!Array.isArray(d.recurring)) d.recurring=[];
   d.recurring.forEach(function(r){
@@ -481,7 +556,29 @@ function normalize(d){
     if(!r.startDate) r.startDate='';
   });
   /* 마이그레이션: status 가 없던 기존 회원(샘플 포함)은 승인된 상태로 본다 */
-  d.users.forEach(function(u){ if(!u.status) u.status='approved'; });
+  d.users.forEach(function(u){
+    if(!u.status) u.status='approved';
+    /* 회원 확장 필드 — 집단·전시대 선정·전입/전출 날짜.
+       없을 때는 기본값(빈 문자열·false)으로 읽되, 레코드에 새 필드를 붙이지는 않는다
+       (서버 레코드와 달라져 {'아무것도 안 한 기기'}가 다시 올리는 일을 막기 위해서). */
+    if(u.groupId!=null && typeof u.groupId!=='string') u.groupId=String(u.groupId);
+    if(u.standSelected!=null && typeof u.standSelected!=='boolean') u.standSelected=!!u.standSelected;
+    if(u.moveInDate!=null && typeof u.moveInDate!=='string') u.moveInDate=String(u.moveInDate);
+    if(u.moveOutDate!=null && typeof u.moveOutDate!=='string') u.moveOutDate=String(u.moveOutDate);
+  });
+  /* 봉사모임 확장 필드 — 동성 팀 편성(teams)·취소(cancelled) */
+  d.meetings.forEach(function(m){
+    if(!m||typeof m!=='object') return;
+    if(m.teams!=null && !Array.isArray(m.teams)) m.teams=[];
+    if(Array.isArray(m.teams)){
+      m.teams.forEach(function(t){
+        if(!t||typeof t!=='object') return;
+        if(!t.id) t.id=genId();
+        if(!t.name) t.name='';
+        if(!Array.isArray(t.memberIds)) t.memberIds=[];
+      });
+    }
+  });
   /* 마이그레이션: 세대 방문 상태 '완료' → '만남' */
   d.zones.forEach(function(z){
     (z.households||[]).forEach(function(h){ if(h.status) h.status=normVisit(h.status); });
@@ -510,7 +607,7 @@ function commit(keys){
    isSeedRecord() 로 알아보아, 서버에 없는 것만 지운다(아래 dropSeedLeftovers). */
 function emptyState(){
   return {
-    users:[], zones:[], meetings:[], assignments:[], stands:[], hours:[], recurring:[],
+    users:[], zones:[], meetings:[], assignments:[], stands:[], hours:[], recurring:[], groups:[],
     settings:{fbUrl:'',fbOff:false,backupEvery:'off',backupAt:0,dataShape:''}
   };
 }
@@ -1913,10 +2010,12 @@ function viewHTML(){
     case 'hours': return viewHours();
     case 'admin': return viewAdmin();
     case 'adminUsers': return viewAdminUsers();
+    case 'adminGroups': return adminGroupsPage();
     case 'adminZones': return viewAdminZones();
     case 'adminMap': return viewAdminMap();
     case 'adminMeets': return viewAdminMeets();
     case 'adminStands': return viewAdminStands();
+    case 'adminStats': return viewAdminStats();
     case 'adminFb': return viewAdminFb();
     case 'adminInfo': return viewAdminInfo();
     default: return viewHome();
@@ -1995,6 +2094,112 @@ function viewLead(){
     +(sel?leadMeeting(sel):'')
     +'</div>';
 }
+/* ── 인도자: 동성 팀 편성(1번팀·2번팀…) 및 팀별 구역 배정 ── */
+function meetTeams(m){
+  if(!m) return [];
+  if(!Array.isArray(m.teams)) m.teams=[];
+  return m.teams;
+}
+function teamById(m,tid){
+  var ts=(m&&Array.isArray(m.teams))?m.teams:[];
+  for(var i=0;i<ts.length;i++) if(ts[i]&&ts[i].id===tid) return ts[i];
+  return null;
+}
+/* 지원1팀 buildSameGenderTeams 가 병합되기 전에도 같은 규칙으로 동작하는 대체 편성
+   — 남자끼리·여자끼리 2명씩, 홀수로 남는 1명은 직전 팀에 합쳐 3인 팀 허용(1명뿐인 성별은 1명 팀) */
+function fallbackSameGenderTeams(attendeeIds, users){
+  var us=users||[], by={M:[],F:[]}, seen={};
+  (attendeeIds||[]).forEach(function(id){
+    if(!id||seen[id]) return;
+    seen[id]=1;
+    var u=null;
+    for(var i=0;i<us.length;i++) if(us[i]&&us[i].id===id) u=us[i];
+    if(!u) return;
+    if(u.gender==='M') by.M.push(id);
+    else if(u.gender==='F') by.F.push(id);
+  });
+  function pairs(list){
+    var out=[], i=0;
+    while(i<list.length){
+      var rem=list.length-i;
+      if(rem===3 && out.length===0){ out.push(list.slice(i,i+3)); i+=3; }
+      else if(rem===1 && out.length>0){ out[out.length-1].push(list[i]); i+=1; }
+      else if(rem===1){ out.push([list[i]]); i+=1; }
+      else { out.push(list.slice(i,i+2)); i+=2; }
+    }
+    return out;
+  }
+  var chunks=pairs(by.M).concat(pairs(by.F));
+  return chunks.map(function(ids,i){ return {id:genId(),name:(i+1)+'번팀',memberIds:ids}; });
+}
+function buildTeamsFor(attendeeIds){
+  if(typeof buildSameGenderTeams==='function'){
+    try{
+      var r=buildSameGenderTeams((attendeeIds||[]).slice(),db.users);
+      if(Array.isArray(r)) return r;
+    }catch(e){}
+  }
+  return fallbackSameGenderTeams(attendeeIds,db.users);
+}
+function leadTeamsHTML(sel){
+  var teams=meetTeams(sel);
+  var allIn={};
+  teams.forEach(function(t){ (t.memberIds||[]).forEach(function(uid){ allIn[uid]=1; }); });
+  var freeAtt=(sel.attendees||[]).filter(function(uid){ return !allIn[uid] && !!userById(uid); });
+  var usedAll={};
+  db.assignments.forEach(function(a){ if(a.meetingId===sel.id) usedAll[a.zoneId]=1; });
+  var freeZ=db.zones.filter(function(z){ return !usedAll[z.id]; }).sort(byZoneNo);
+  var body='';
+  teams.forEach(function(t){
+    var mem=(t.memberIds||[]).filter(function(uid){ return !!userById(uid); });
+    var zids=[];
+    db.assignments.filter(function(a){ return a.meetingId===sel.id && a.teamId===t.id; })
+      .forEach(function(a){ if(zids.indexOf(a.zoneId)<0) zids.push(a.zoneId); });
+    body+='<div class="teamcard" data-team="'+esc(t.id)+'">'
+      +'<div class="row between"><b class="teamname">'+esc(t.name||'팀')+'</b><span class="muted sm">'+mem.length+'명</span></div>'
+      +(mem.length?'':'<div class="muted sm" style="margin-top:4px">팀원이 없습니다</div>')
+      +mem.map(function(uid){
+          var others=teams.filter(function(x){ return x.id!==t.id; });
+          return '<div class="trow">'+nameBadgeById(uid)
+            +'<select class="inp" id="tmv-'+esc(t.id)+'-'+esc(uid)+'" aria-label="팀 이동">'
+            +'<option value="">팀 없음</option>'
+            +others.map(function(o){ return '<option value="'+esc(o.id)+'">'+esc(o.name||'팀')+'로 이동</option>'; }).join('')
+            +'</select>'
+            +'<button class="btn sm ghost" data-act="teamMove" data-mid="'+esc(sel.id)+'" data-tid="'+esc(t.id)+'" data-uid="'+esc(uid)+'">이동</button>'
+            +'<button class="x" data-act="teamRemove" data-mid="'+esc(sel.id)+'" data-tid="'+esc(t.id)+'" data-uid="'+esc(uid)+'" aria-label="팀에서 빼기">✕</button>'
+            +'</div>';
+        }).join('')
+      +(mem.length && freeAtt.length
+        ? '<div class="trow"><select class="inp" id="teamAdd-'+esc(t.id)+'" aria-label="팀에 추가할 참석자">'
+          +freeAtt.map(function(uid){ return '<option value="'+esc(uid)+'">'+esc(userName(uid))+'</option>'; }).join('')
+          +'</select><button class="btn sm" data-act="teamAdd" data-mid="'+esc(sel.id)+'" data-tid="'+esc(t.id)+'">팀원 추가</button></div>'
+        : '')
+      +'<div class="tzrow"><span class="muted sm" style="flex:0 0 auto">👥 팀 구역</span>'
+        +(zids.length?'<span class="row gap" style="gap:4px;flex-wrap:wrap">'+zids.map(function(zid){
+            var z=zoneById(zid); if(!z) return '';
+            return '<span class="badge me">'+esc(String(z.no))+'구역 '+esc(z.name)
+              +'<button class="x" data-act="unassignTeam" data-mid="'+esc(sel.id)+'" data-tid="'+esc(t.id)+'" data-zone="'+esc(z.id)+'" aria-label="팀 구역 배정 해제">✕</button></span>';
+          }).join('')+'</span>'
+          :'<span class="muted sm">미배정</span>')
+      +'</div>'
+      +(mem.length && freeZ.length
+        ? '<div class="trow"><select class="inp" id="teamZone-'+esc(t.id)+'" data-mapzone="1" aria-label="팀에 배정할 구역">'
+          +freeZ.map(function(z){ return '<option value="'+esc(z.id)+'">'+esc(String(z.no))+'구역 '+esc(z.name)+' ('+esc(z.type)+')</option>'; }).join('')
+          +'</select><button class="btn sm primary" data-act="assignTeam" data-mid="'+esc(sel.id)+'" data-tid="'+esc(t.id)+'">팀 구역 배정</button></div>'
+        : (mem.length && !freeZ.length ? '<div class="muted sm" style="margin-top:6px">배정할 수 있는 다른 구역이 없습니다</div>' : ''))
+      +'</div>';
+  });
+  return '<article class="card" id="leadTeams">'
+    +'<div class="row between"><div class="ttl" style="font-size:14.5px">👥 동성 팀 편성</div>'
+    +'<span class="pill">'+(teams.length?'팀 '+teams.length+'개':'팀 없음')+'</span></div>'
+    +'<div class="meta">봉사모임 참석자를 남자끼리·여자끼리 2명씩 묶어 1번팀·2번팀…으로 편성합니다. 편성한 뒤 팀원은 직접 옮기거나 빼고 넣을 수 있습니다.</div>'
+    +'<div class="row gap" style="margin-top:8px;flex-wrap:wrap">'
+    +'<button class="btn sm primary" data-act="autoTeams" data-mid="'+esc(sel.id)+'">✨ 자동 팀 편성</button>'
+    +(teams.length?'<button class="btn sm ghost" data-act="clearTeams" data-mid="'+esc(sel.id)+'" data-confirm="1">팀 비우기</button>':'')
+    +'</div>'
+    +body
+    +'</article>';
+}
 function leadMeeting(sel){
   var att=(sel.attendees||[]).map(function(uid){
     return {u:userById(uid),a:db.assignments.filter(function(x){ return x.meetingId===sel.id&&x.userId===uid; })};
@@ -2025,10 +2230,12 @@ function leadMeeting(sel){
   }).filter(function(r){ return r.names.length; });
   return '<article class="card"><div class="row between"><div class="ttl">'+esc(sel.place)+'</div>'
     +'<span class="pill">'+(sel.attendees||[]).length+'/'+(sel.capacity||0)+'</span></div>'
-    +'<div class="meta">🕘 '+esc(sel.time)+' · 참석자에게 구역을 배정하세요</div>'
-    +'<div style="margin-top:6px">'+(rows||'<div class="muted sm">아직 참석자가 없습니다</div>')+'</div></article>'
-    +'<article class="card"><div class="sechead" style="margin:0 0 6px">이 봉사모임 배정 현황</div>'
-    +(sum.length?sum.map(function(r){
+    +'<div class="meta">🕘 '+esc(sel.time)+' · '+fmtDate(sel.date)+' · 참석자에게 구역을 배정하세요</div></article>'
+    + leadTeamsHTML(sel)
+    + '<article class="card"><div class="sechead" style="margin:0 0 6px">참석자별 구역 배정</div>'
+    + (rows||'<div class="muted sm">아직 참석자가 없습니다</div>')+'</article>'
+    + '<article class="card"><div class="sechead" style="margin:0 0 6px">이 봉사모임 배정 현황</div>'
+    + (sum.length?sum.map(function(r){
         return '<div class="srow"><b>'+esc(String(r.z.no))+'구역 '+esc(r.z.name)+'</b>'
           +'<span class="row gap" style="gap:4px;flex-wrap:wrap">'+r.names.map(function(u){ return nameBadge(u); }).join('')+'</span></div>';
       }).join(''):'<div class="muted sm">아직 배정된 구역이 없습니다</div>')
@@ -2293,7 +2500,7 @@ function adminHead(title,summary,sumId){
   return '<div class="pad">'
     +'<div class="backrow" id="adminHeadRow"><button class="btn sm ghost" data-act="adminBack">← 관리</button>'
     +'<b class="ahtitle">'+title+'</b>'
-    +(summary?'<span class="ahsum"'+(sumId?' id="'+sumId+'"':'')+'>'+summary+'</span>':'')
+    +((summary||sumId)?'<span class="ahsum"'+(sumId?' id="'+sumId+'"':'')+'>'+(summary||'')+'</span>':'')
     +'</div>';
 }
 function totalHouseholds(){ return db.zones.reduce(function(s,z){ return s+(z.households||[]).length; },0); }
@@ -2303,10 +2510,12 @@ function viewAdmin(){
   var pn=pendingUsers().length;
   var rows=[
     ['adminUsers','👥','회원 관리','회원 '+approvedUsers().length+'명'+(pn?' · 승인 대기 '+pn+'명':''),pn],
+    ['adminGroups','🏷️','집단','집단 '+db.groups.length+'개',0],
     ['adminZones','🗺','구역·세대 관리','구역 '+db.zones.length+'개 · 세대 '+totalHouseholds()+'곳',0],
     ['adminMap','🗺','지도','구역 '+db.zones.length+'개 · 경계 '+db.zones.filter(zoneHasPath).length+'개',0],
     ['adminMeets','📅','봉사모임','봉사모임 '+db.meetings.length+'건',0],
     ['adminStands','🪧','전시대','전시대 '+db.stands.length+'건',0],
+    ['adminStats','📊','통계','전도인 '+approvedUsers().length+'명 · 구역 '+db.zones.length+'개',0],
     ['adminFb','☁️','실시간 연동',fbStateLabel(),0],
     ['adminInfo','ℹ️','앱 정보','쉬운봉사 · v1',0]
   ];
@@ -2371,23 +2580,6 @@ function pendingRow(u){
     +'<div class="row gap"><button class="btn sm primary" data-act="approveUser" data-id="'+u.id+'">수락</button>'
     +'<button class="btn sm danger" data-act="rejectUser" data-id="'+u.id+'" data-confirm="1">거절</button></div></div></div>';
 }
-function userRow(u){
-  var isMe=u.id===me.id;
-  var g=genderOf(u);
-  return '<div class="urow"><div class="row between"><div class="grow">'+nameBadge(u)
-    +(isMe?' <span class="badge me">나</span>':'')
-    +(u.pinDefault?' <span class="badge" style="background:var(--warn-soft);color:var(--warn)">PIN 0000</span>':'')+'</div>'
-    +'<div class="roles">'+ROLES.map(function(r){
-        return '<button class="rb '+(u.role===r?'on':'')+'" data-act="setRole" data-id="'+u.id+'" data-v="'+r+'">'+r+'</button>';
-      }).join('')+'</div></div>'
-    +'<div class="row gap" style="margin-top:6px"><span class="muted sm">성별</span>'
-    +'<button class="gchip sm'+(g==='M'?' on':'')+'" data-act="setGender" data-id="'+u.id+'" data-v="M" aria-label="남자로 설정" title="남자">🙋‍♂️</button>'
-    +'<button class="gchip sm'+(g==='F'?' on':'')+'" data-act="setGender" data-id="'+u.id+'" data-v="F" aria-label="여자로 설정" title="여자">🙋‍♀️</button>'
-    +(g?'<span class="muted sm">'+genderLabel(g)+'</span>':'<span class="muted sm">미지정</span>')+'</div>'
-    +'<div class="row between" style="margin-top:6px"><span class="muted sm">가입 '+new Date(u.createdAt||Date.now()).toLocaleDateString('ko-KR')+'</span>'
-    +'<span class="row gap"><button class="btn sm ghost" data-act="pinReset" data-id="'+u.id+'">PIN 초기화</button>'
-    +(isMe?'':'<button class="btn sm danger" data-act="delUser" data-id="'+u.id+'" data-confirm="1">삭제</button>')+'</span></div></div>';
-}
 /* 구역·세대 관리 — 유형 필터 + 유형별 입력칸 */
 function viewAdminZones(){
   var f=ui.zoneFilter||'all';
@@ -2421,37 +2613,113 @@ function viewAdminZones(){
       :'<div class="card empty"><div class="et">이 유형의 구역이 없습니다</div><div class="muted sm">위에서 구역을 추가하거나 다른 유형을 골라 보세요</div></div>')
     +'</div>';
 }
-/* 모임·전시대 */
+/* ── 봉사모임 관리 — 월~일 요일별 구조 ──
+   화면에 요일 탭(월·화·수·목·금·토·일)을 두고, 고른 요일의 일정만 보여 준다.
+   같은 요일에 여러 일정을 등록할 수 있고, 등록할 때 [매주 반복] 을 체크하면
+   db.recurring 규칙(매주 같은 요일)으로, 체크하지 않으면 그 날짜 하루(db.meetings)로 넣는다. */
+var MEET_DAYS=[1,2,3,4,5,6,0];   /* 월 화 수 목 금 토 일 */
+function dayName(w){ return WEEK.charAt(Number(w))+'요일'; }
+function nextDateOfWeekday(w){
+  var d=todayYmd(), n=0;
+  while(dowOf(d)!==Number(w) && n++<8) d=ymdAdd(d,1);
+  return d;
+}
+function meetDayNow(){
+  if(ui.meetDay==null) ui.meetDay=dowOf(todayYmd());
+  return Number(ui.meetDay);
+}
+function meetFormState(){
+  if(!ui.meetForm) ui.meetForm={repeat:false,types:[],date:'',time:'09:30',place:'',cap:8};
+  var f=ui.meetForm;
+  if(!Array.isArray(f.types)) f.types=[];
+  if(!f.time) f.time='09:30';
+  if(!f.cap) f.cap=8;
+  if(!f.date) f.date=nextDateOfWeekday(meetDayNow());
+  return f;
+}
+function weekdayMeetCount(w){
+  var n=0;
+  db.recurring.forEach(function(r){ if(Number(r.weekday)===w) n++; });
+  db.meetings.forEach(function(m){ if(!m.cancelled && dowOf(m.date)===w) n++; });
+  return n;
+}
+function meetDayTabsHTML(){
+  var cur=meetDayNow(), td=dowOf(todayYmd());
+  return '<div class="mdaybar">'+MEET_DAYS.map(function(w){
+    var n=weekdayMeetCount(w);
+    return '<button class="mday'+(w===cur?' on':'')+(w===td?' today':'')+'" data-act="meetDay" data-v="'+w+'" aria-pressed="'+(w===cur?'true':'false')+'">'
+      +WEEK.charAt(w)+(n?'<span class="mdc">'+n+'</span>':'')+'</button>';
+  }).join('')+'</div>';
+}
+function meetRowHTML(m){
+  return '<div class="row between hh-row" data-meet="'+m.id+'">'
+    +'<span class="sm grow">'+fmtDate(m.date)+' '+esc(m.time)+' · '+esc(m.place)
+    +((m.ruleId)?' <span class="badge">🔁</span>':'')
+    +(meetTypeBadge(m)?' '+meetTypeBadge(m):'')
+    +' <span class="muted">'+(m.attendees||[]).length+'/'+(m.capacity||0)+'</span></span>'
+    +'<button class="btn sm danger" data-act="delMeeting" data-id="'+m.id+'" data-confirm="1">'+(m.ruleId?'이 날 취소':'취소')+'</button></div>';
+}
 function viewAdminMeets(){
-  var list=meetsForAdmin();
-  var rec=db.recurring;
-  return adminHead('📅 봉사모임','봉사모임 '+db.meetings.length+'건','meetsSummary')
-    +'<div class="stack" style="margin-top:0">'
-    +'<button class="btn primary full" data-act="meetNew">📅 봉사모임 일정 등록 <span style="font-weight:600;opacity:.9;font-size:12.5px">여러 날·매주 반복</span></button>'
-    +(rec.length?'<div class="card"><div class="ttl" style="font-size:14px">🔁 매주 반복 일정 <span class="muted sm">'+rec.length+'건</span></div>'
-      +'<div class="stack" style="gap:6px;margin-top:8px">'+rec.map(function(r){
-        return '<div class="row between hh-row"><span class="sm">매주 '+WEEK.charAt(Number(r.weekday)||0)+'요일 '+esc(r.time)+' · '+esc(r.place)
-          +' '+meetTypeBadge(r)
-          +' <span class="muted">정원 '+(r.capacity||0)+(r.skip&&r.skip.length?' · 뺀 주 '+r.skip.length:'')+'</span></span>'
-          +'<button class="btn sm danger" data-act="delRecurring" data-id="'+r.id+'" data-confirm="1">반복 끄기</button></div>';
-      }).join('')+'</div>'
-      +'<p class="hint">끝없이 매주 반복합니다. 위 목록에는 앞으로 4주 일정이 🔁로 보이고, 한 주만 지우면 그 주는 다시 생기지 않습니다.</p></div>':'')
-    +'<div class="card"><div class="ttl" style="font-size:14px">봉사모임 추가</div>'
-    +'<div class="row gap" style="margin-top:6px;align-items:flex-end">'
-    +'<input class="inp" type="date" id="mDate" value="'+todayYmd()+'" style="flex:1;min-height:40px;font-size:14px">'
-    +'<input class="inp" type="time" id="mTime" value="09:30" style="width:104px;min-height:40px;font-size:14px">'
-    +'<input class="inp" type="number" id="mCap" inputmode="numeric" placeholder="정원" value="8" style="width:68px;min-height:40px;font-size:14px"></div>'
-    +'<div class="row gap" style="margin-top:6px"><input class="inp" id="mPlace" placeholder="장소 (예: 효자동 남부 구역 봉사)" style="flex:1;min-height:40px;font-size:14px">'
-    +'<button class="btn sm primary" data-act="addMeeting">추가</button></div>'
-    +'<div class="stack" style="gap:6px;margin-top:8px">'+(list.map(function(it){
-        var m=it.m;
-        return '<div class="row between hh-row"><span class="sm grow">'+fmtDate(m.date)+' '+esc(m.time)+' · '+esc(m.place)
-          +((it.virtual||m.ruleId)?' <span class="badge">🔁</span>':'')
-          +(meetTypeBadge(m)?' '+meetTypeBadge(m):'')
-          +' <span class="muted">'+(m.attendees||[]).length+'/'+(m.capacity||0)+'</span></span>'
-          +'<button class="btn sm danger" data-act="delMeeting" data-id="'+m.id+'" data-confirm="1">'+(it.virtual?'이 주 빼기':'삭제')+'</button></div>';
-      }).join('')||'<div class="muted sm">봉사모임 없음</div>')+'</div></div>'
-    +'</div></div>';
+  var w=meetDayNow(), today=todayYmd(), f=meetFormState();
+  var recs=db.recurring.filter(function(r){ return Number(r.weekday)===w; }).sort(byTime);
+  var mts=db.meetings.filter(function(m){ return !m.cancelled && dowOf(m.date)===w; })
+    .sort(function(a,b){ return String(a.date+a.time).localeCompare(String(b.date+b.time)); });
+  var upcoming=mts.filter(function(m){ return m.date>=today; });
+  var past=mts.filter(function(m){ return m.date<today; }).slice().reverse();
+  var rulesHTML=recs.map(function(r){
+    var seen={};
+    db.meetings.forEach(function(m){ if(m.ruleId===r.id && !m.cancelled) seen[m.date]=1; });
+    var dates=ruleDates(r,today,ymdAdd(today,28)).filter(function(d){ return !seen[d]; }).slice(0,4);
+    return '<div class="mrule" data-rule="'+r.id+'">'
+      +'<div class="row between hh-row" style="align-items:flex-start;border-bottom:0">'
+        +'<span class="sm grow"><span class="badge">🔁 매주</span> <b>매주 '+WEEK.charAt(w)+'요일 '+esc(r.time)+' · '+esc(r.place)+'</b>'
+        +' '+meetTypeBadge(r)
+        +' <span class="muted">정원 '+(r.capacity||0)+(r.skip&&r.skip.length?' · 뺀 주 '+r.skip.length:'')+'</span></span>'
+        +'<button class="btn sm danger" data-act="delRecurring" data-id="'+r.id+'" data-confirm="1">반복 끄기</button>'
+      +'</div>'
+      +(dates.length?'<div class="mdates">'+dates.map(function(d){
+          return '<div class="mdate"><span class="muted">'+fmtDate(d)+'</span>'
+            +'<button class="btn sm ghost" data-act="delMeeting" data-id="'+('v.'+r.id+'.'+d)+'" data-confirm="1">이 주 빼기</button></div>';
+        }).join('')+'</div>'
+        :'<div class="muted sm" style="margin-top:4px">앞으로 4주 동안 뺄 날짜가 없습니다</div>')
+      +'</div>';
+  }).join('');
+  var mtHTML=upcoming.map(meetRowHTML).join('');
+  var pastHTML=past.length
+    ? '<details class="inner" data-sec="meetPast-'+w+'" '+secOpen('meetPast-'+w,false)+'><summary>지난 일정 '+past.length+'건</summary>'
+      +past.map(meetRowHTML).join('')+'</details>'
+    : '';
+  var total=recs.length+upcoming.length;
+  var mt=meetTypes({types:f.types});
+  var repOn=!!f.repeat;
+  return adminHead('📅 봉사모임','봉사모임 '+db.meetings.filter(function(m){ return !m.cancelled; }).length+'건'+(db.recurring.length?' · 반복 '+db.recurring.length+'건':''),'meetsSummary')
+    + meetDayTabsHTML()
+    + '<div class="card">'
+      + '<div class="row between"><div class="ttl" style="font-size:14px">'+dayName(w)+' 일정</div><span class="badge">'+total+'건</span></div>'
+      + (total||past.length ? rulesHTML+mtHTML+pastHTML
+          : '<div class="muted sm" style="margin-top:8px">'+dayName(w)+'에 등록된 일정이 없습니다 · 아래에서 추가하세요</div>')
+    + '</div>'
+    + '<div class="card">'
+      + '<div class="ttl" style="font-size:14px">일정 추가 <span class="muted sm">'+dayName(w)+'</span></div>'
+      + '<div class="row gap" style="margin-top:6px;align-items:flex-end">'
+        + '<div class="grow"><label class="lbl" style="margin-top:2px">날짜</label><input class="inp" type="date" id="mDate" data-mf="date" value="'+esc(f.date)+'" style="min-height:40px;font-size:14px"></div>'
+        + '<div style="width:108px"><label class="lbl" style="margin-top:2px">시간</label><input class="inp" type="time" id="mTime" data-mf="time" value="'+esc(f.time)+'" style="min-height:40px;font-size:14px;padding:8px 4px 8px 8px"></div>'
+        + '<div style="width:62px"><label class="lbl" style="margin-top:2px">정원</label><input class="inp" type="number" id="mCap" data-mf="cap" inputmode="numeric" min="1" max="99" value="'+(f.cap||8)+'" style="min-height:40px;font-size:14px;text-align:center;padding:8px 4px"></div>'
+      + '</div>'
+      + '<div class="row gap" style="margin-top:6px"><input class="inp" id="mPlace" data-mf="place" placeholder="장소 (예: 효자동 남부 구역 봉사)" value="'+esc(f.place||'')+'" style="flex:1;min-height:40px;font-size:14px">'
+      + '<button class="btn sm primary" data-act="addMeeting">추가</button></div>'
+      + '<div class="row gap" style="margin-top:8px;flex-wrap:wrap;align-items:center">'
+        + '<label class="mrep"><input type="checkbox" id="mRepeat" data-act="mRepeat"'+(repOn?' checked':'')+'><span>🔁 매주 반복</span></label>'
+        + '<span class="muted sm">'+(repOn?'매주 '+WEEK.charAt(w)+'요일 '+esc(f.time)+'에 계속 반복':'체크하지 않으면 고른 날짜 하루만')+'</span>'
+      + '</div>'
+      + '<div class="chips" style="margin-top:8px">'+MEET_KINDS.map(function(k){
+          var on=mt.indexOf(k[0])>=0;
+          return '<button class="chip '+(on?'on':'')+'" data-act="mType" data-v="'+k[0]+'" aria-pressed="'+(on?'true':'false')+'">'+k[1]+'</button>';
+        }).join('')+'</div>'
+      + '<p class="hint">구역 유형은 여러 개 고를 수 있고, 아무것도 안 고르면 전체입니다. 같은 요일에 여러 일정을 넣을 수 있습니다.</p>'
+    + '</div>'
+    + '<button class="btn ghost full" data-act="meetNew">📅 봉사모임 일정 등록 <span style="font-weight:600;opacity:.9;font-size:12.5px">여러 날·매주 반복</span></button>'
+    + '</div>';
 }
 /* 전시대 — 봉사모임과 분리된 전용 설정 페이지 */
 function viewAdminStands(){
@@ -2500,6 +2768,60 @@ function viewAdminInfo(){
     +(db.recurring.length?'<span class="badge">매주 반복 '+db.recurring.length+'</span>':'')
     +'<span class="badge">'+fbStateLabel()+'</span></div>'
     +'<p class="hint">'+esc(syncStatusText())+'</p></div></div>';
+}
+/* ── 관리자: 집단 페이지 (지원2팀 viewAdminGroups 연결 — 병합 전에는 안내만) ── */
+function adminGroupsPage(){
+  if(typeof viewAdminGroups==='function') return viewAdminGroups();
+  return adminHead('🏷️ 집단 관리','집단 '+db.groups.length+'개','groupsSummary')
+    +'<div class="card empty"><div class="et">집단 관리</div><div class="muted sm">집단 관리 화면을 준비하고 있습니다.</div></div></div>';
+}
+/* ── 관리자: 통계 탭 껍데기 — 하위 탭 5개(전도인·참여자·일반·전화·편지) ──
+   각 하위 탭 내용은 지원1팀(renderStatsPublishersHTML·renderStatsParticipantsHTML)과
+   지원2팀(renderStatsZoneRotationHTML) 함수를 호출해 그린다. 아직 없으면 안내만 띄운다. */
+var STATS_TABS=[['pub','전도인'],['part','참여자'],['general','일반'],['phone','전화'],['letter','편지']];
+function statsOpt(){
+  if(!ui.stats) ui.stats={month:'',q:'',year:0,from:'',to:''};
+  var o=ui.stats;
+  var td=todayYmd();
+  if(!o.month) o.month=td.slice(0,7);
+  if(!o.year) o.year=Number(td.slice(0,4))||new Date().getFullYear();
+  if(!o.from) o.from=o.month+'-01';
+  if(!o.to) o.to=td;
+  if(typeof o.q!=='string') o.q='';
+  return o;
+}
+function statsSubLabel(sub){
+  for(var i=0;i<STATS_TABS.length;i++) if(STATS_TABS[i][0]===sub) return STATS_TABS[i][1];
+  return '통계';
+}
+function statsPlaceholderHTML(sub){
+  return '<div class="card empty"><div class="et">'+esc(statsSubLabel(sub))+' 통계</div><div class="muted sm">통계 자료를 준비하고 있습니다.</div></div>';
+}
+function viewAdminStats(){
+  var sub=ui.statsSub||'pub', o=statsOpt();
+  var ok=false;
+  STATS_TABS.forEach(function(t){ if(t[0]===sub) ok=true; });
+  if(!ok){ sub='pub'; ui.statsSub='pub'; }
+  var body='';
+  if(sub==='pub'){
+    body=(typeof renderStatsPublishersHTML==='function')
+      ? renderStatsPublishersHTML(db,{month:o.month,q:o.q})
+      : statsPlaceholderHTML(sub);
+  }else if(sub==='part'){
+    body=(typeof renderStatsParticipantsHTML==='function')
+      ? renderStatsParticipantsHTML(db,{year:o.year})
+      : statsPlaceholderHTML(sub);
+  }else{
+    body=(typeof renderStatsZoneRotationHTML==='function')
+      ? renderStatsZoneRotationHTML(sub,db,{from:o.from,to:o.to})
+      : statsPlaceholderHTML(sub);
+  }
+  return adminHead('📊 통계','','statsSummary')
+    +'<div class="chips" id="statsTabs">'+STATS_TABS.map(function(t){
+      return '<button class="chip '+(sub===t[0]?'on':'')+'" data-act="statsSub" data-v="'+t[0]+'" aria-pressed="'+(sub===t[0]?'true':'false')+'">'+t[1]+'</button>';
+    }).join('')+'</div>'
+    + body
+    +'</div>';
 }
 /* 구역 하나 — 유형에 맞는 세대 목록·입력칸 */
 function zoneAdminCard(z){
@@ -2728,6 +3050,7 @@ function renderSheet(){
   else if(t==='hour') html=hourSheetHTML(ui.sheet.date);
   else if(t==='goal') html=goalSheetHTML();
   else if(t==='forgotPin') html=forgotPinSheetHTML();
+  else if(t==='editUser') html=(typeof renderUserEditSheet==='function')?renderUserEditSheet(userById(ui.sheet.id)):'';
   else html=menuSheetHTML();
   sheetEl.innerHTML=html;
 }
@@ -2928,6 +3251,9 @@ function num3(v){ var n=parseInt(v,10); return isNaN(n)?0:n; }
 
 function handleAct(act,el){
   var id=el.getAttribute('data-id'), zid=el.getAttribute('data-z'), hid=el.getAttribute('data-h'), v=el.getAttribute('data-v');
+  /* 지원2팀 파트(집단 관리·회원 정보 수정 등)가 먼저 처리한다 */
+  if(typeof handleAdminGroupsAction==='function' && handleAdminGroupsAction(act,el,id,v)) return;
+  if(typeof handleUserExtAction==='function' && handleUserExtAction(act,el,id,v)) return;
   switch(act){
     case 'tab': ui.tab=v; ui.sheet=null; ui.confirm=null; render(); break;
     /* 관리 설정 페이지 이동 */
@@ -2939,6 +3265,118 @@ function handleAct(act,el){
       ui.tab='admin'; ui.sheet=null; ui.confirm=null; render();
       var abMain=document.querySelector('main'); if(abMain) abMain.scrollTop=0;
       break;
+    /* ── 관리 → 봉사모임: 요일 탭 · 등록 폼 ── */
+    case 'meetDay': {
+      var mw=parseInt(v,10); if(isNaN(mw)) break;
+      ui.meetDay=mw;
+      var mfs=meetFormState(); mfs.date=nextDateOfWeekday(mw); mfs.repeat=false; mfs.types=[];
+      render(); break;
+    }
+    case 'mRepeat': {
+      meetFormState().repeat=!!el.checked; render(); break;
+    }
+    case 'mType': {
+      var mft=meetFormState(), mtList=meetTypes({types:mft.types});
+      var mix=mtList.indexOf(v);
+      if(mix>=0) mtList.splice(mix,1); else mtList.push(v);
+      mft.types=mtList; render(); break;
+    }
+    /* ── 인도자: 동성 팀 편성 · 팀별 구역 배정 ── */
+    case 'autoTeams': {
+      var aka=meetingEnsure(el.getAttribute('data-mid')); if(!aka) break;
+      if(!(aka.attendees||[]).length){ toast('참석자가 없어 팀을 편성할 수 없습니다'); break; }
+      aka.teams=buildTeamsFor(aka.attendees||[]);
+      ui.meetPick=aka.id;
+      commit(['meetings']);
+      toast(aka.teams.length+'팀으로 편성했습니다'); break;
+    }
+    case 'clearTeams': {
+      var acl=meetingEnsure(el.getAttribute('data-mid')); if(!acl) break;
+      acl.teams=[];
+      db.assignments=db.assignments.filter(function(a){ return !(a.meetingId===acl.id && a.teamId); });
+      ui.meetPick=acl.id;
+      commit(['meetings','assignments']);
+      toast('팀 편성을 비웠습니다'); break;
+    }
+    case 'teamRemove': {
+      var rmid=el.getAttribute('data-mid'), rtid=el.getAttribute('data-tid'), ruid=el.getAttribute('data-uid');
+      var rmk=meetingEnsure(rmid), rtm=teamById(rmk,rtid);
+      if(!rmk||!rtm) break;
+      rtm.memberIds=(rtm.memberIds||[]).filter(function(x){ return x!==ruid; });
+      if(!rtm.memberIds.length) rmk.teams=rmk.teams.filter(function(t){ return t.id!==rtid; });
+      db.assignments=db.assignments.filter(function(a){ return !(a.meetingId===rmk.id && a.teamId===rtid && a.userId===ruid); });
+      ui.meetPick=rmk.id;
+      commit(['meetings','assignments']);
+      toast(userName(ruid)+' 님을 팀에서 뺐습니다'); break;
+    }
+    case 'teamAdd': {
+      var amid=el.getAttribute('data-mid'), atid=el.getAttribute('data-tid');
+      var amk=meetingEnsure(amid), atm=teamById(amk,atid);
+      if(!amk||!atm) break;
+      var asel=document.getElementById('teamAdd-'+atid);
+      var auid=asel?asel.value:'';
+      if(!auid){ toast('추가할 참석자를 골라 주세요'); break; }
+      if((atm.memberIds||[]).indexOf(auid)>=0){ toast('이미 이 팀에 있습니다'); break; }
+      (amk.teams||[]).forEach(function(t){ t.memberIds=(t.memberIds||[]).filter(function(x){ return x!==auid; }); });
+      atm.memberIds.push(auid);
+      ui.meetPick=amk.id;
+      commit(['meetings']);
+      toast(userName(auid)+' 님을 '+esc(atm.name||'팀')+'에 넣었습니다'); break;
+    }
+    case 'teamMove': {
+      var mmid=el.getAttribute('data-mid'), mtid=el.getAttribute('data-tid'), muid=el.getAttribute('data-uid');
+      var mmk=meetingEnsure(mmid), mtm=teamById(mmk,mtid);
+      if(!mmk||!mtm) break;
+      var msel=document.getElementById('tmv-'+mtid+'-'+muid);
+      var toTid=msel?msel.value:'';
+      var target=toTid?teamById(mmk,toTid):null;
+      if(toTid && !target){ toast('옮길 팀을 찾을 수 없습니다'); break; }
+      mtm.memberIds=(mtm.memberIds||[]).filter(function(x){ return x!==muid; });
+      if(!mtm.memberIds.length) mmk.teams=mmk.teams.filter(function(t){ return t.id!==mtid; });
+      if(target){ if(!Array.isArray(target.memberIds)) target.memberIds=[]; target.memberIds.push(muid); }
+      db.assignments=db.assignments.filter(function(a){ return !(a.meetingId===mmk.id && a.teamId===mtid && a.userId===muid); });
+      ui.meetPick=mmk.id;
+      commit(['meetings','assignments']);
+      toast(target?(userName(muid)+' 님을 '+(target.name||'팀')+'로 옮겼습니다'):(userName(muid)+' 님을 팀에서 뺐습니다')); break;
+    }
+    case 'assignTeam': {
+      var tmid=el.getAttribute('data-mid'), ttid=el.getAttribute('data-tid');
+      var tmk=meetingEnsure(tmid), ttm=teamById(tmk,ttid);
+      if(!tmk||!ttm){ toast('팀을 찾을 수 없습니다'); break; }
+      var tsel=document.getElementById('teamZone-'+ttid);
+      var tzid=tsel?tsel.value:'';
+      var tz=zoneById(tzid);
+      if(!tz){ toast('구역을 선택해 주세요'); break; }
+      var tmem=(ttm.memberIds||[]).filter(function(uid){ return !!userById(uid); });
+      if(!tmem.length){ toast('팀원이 없습니다'); break; }
+      if(db.assignments.some(function(a){ return a.meetingId===tmk.id && a.zoneId===tz.id; })){ toast('이미 이 봉사모임에 배정된 구역입니다'); break; }
+      tmem.forEach(function(uid){
+        db.assignments.push({id:genId(),meetingId:tmk.id,userId:uid,zoneId:tz.id,date:tmk.date,by:me.id,at:Date.now(),teamId:ttm.id});
+      });
+      ui.meetPick=tmk.id;
+      commit(['assignments','meetings']);
+      toast((ttm.name||'팀')+'에 '+tz.no+'구역 '+tz.name+'을 배정했습니다'); break;
+    }
+    case 'unassignTeam': {
+      var umid=el.getAttribute('data-mid'), utid=el.getAttribute('data-tid'), uzone=el.getAttribute('data-zone');
+      var umk=meetingEnsure(umid);
+      if(!umk) break;
+      db.assignments=db.assignments.filter(function(a){ return !(a.meetingId===umk.id && a.teamId===utid && a.zoneId===uzone); });
+      ui.meetPick=umk.id;
+      commit(['assignments']);
+      toast('팀 구역 배정을 해제했습니다'); break;
+    }
+    /* ── 관리 → 통계 하위 탭 ── */
+    case 'statsSub': ui.statsSub=v||'pub'; render(); break;
+    case 'statsYearPrev': { var sy1=statsOpt(); sy1.year=(Number(sy1.year)||new Date().getFullYear())-1; render(); break; }
+    case 'statsYearNext': { var sy2=statsOpt(); sy2.year=(Number(sy2.year)||new Date().getFullYear())+1; render(); break; }
+    case 'statsRotApply': {
+      var so=statsOpt();
+      var rf=val('statsRotFrom'), rt=val('statsRotTo');
+      if(rf) so.from=rf;
+      if(rt) so.to=rt;
+      render(); break;
+    }
     /* ── 지도 ── */
     case 'mapPick': {
       var mzid=v||id; if(!mzid||!zoneById(mzid)) break;
@@ -3066,6 +3504,7 @@ function handleAct(act,el){
         });
         if(!rAdded){ toast('0건 등록 · 중복 '+rDup+'건 건너뜀'); break; }
         ui.newMeet=null; ui.tab='adminMeets';
+        ui.meetDay=wds[0]; ui.meetForm=null;
         commit(['recurring']);
         toast('매주 '+made.join('·')+'요일 반복으로 등록했습니다'+(rDup?' · 중복 '+rDup+'건 건너뜀':''));
         var nmEndMain2=document.querySelector('main'); if(nmEndMain2) nmEndMain2.scrollTop=0;
@@ -3082,6 +3521,7 @@ function handleAct(act,el){
       var msg=added+'건 등록'+(dup?' · 중복 '+dup+'건 건너뜀':'');
       if(!added){ toast('0건 등록 · 중복 '+dup+'건 건너뜀'); break; }
       ui.newMeet=null; ui.tab='adminMeets';
+      ui.meetDay=dowOf(dates[0]); ui.meetForm=null;
       commit(['meetings']);
       toast(msg);
       var nmEndMain=document.querySelector('main'); if(nmEndMain) nmEndMain.scrollTop=0;
@@ -3369,10 +3809,27 @@ function handleAct(act,el){
       commit(['zones']); toast('세대를 삭제했습니다'); break;
     }
     case 'addMeeting': {
-      var md=val('mDate'), mt=val('mTime'), mp=String(val('mPlace')||'').trim(), mc=num('mCap');
-      if(!md||!mt||!mp){ toast('날짜·시간·장소를 입력해 주세요'); break; }
-      db.meetings.push({id:genId(),date:md,time:mt,place:mp,capacity:mc||8,attendees:[]});
-      commit(['meetings']); toast('봉사모임을 추가했습니다'); break;
+      var md=val('mDate'), mt2=val('mTime')||'09:30', mp=String(val('mPlace')||'').trim(), mc=parseInt(val('mCap'),10)||8;
+      if(!md||!mt2||!mp){ toast('날짜·시간·장소를 입력해 주세요'); break; }
+      var mf2=meetFormState();
+      var mtp=meetTypes({types:mf2.types});
+      var mwd=dowOf(md);
+      mc=Math.max(1,Math.min(99,mc));
+      if(mf2.repeat){
+        if(db.recurring.some(function(r){ return Number(r.weekday)===mwd && r.time===mt2; })){ toast('이미 같은 요일·시간에 반복 일정이 있습니다'); break; }
+        var rnew={id:genId(),weekday:mwd,time:mt2,place:mp,capacity:mc,startDate:md,skip:[]};
+        if(mtp.length) rnew.types=mtp.slice();
+        db.recurring.push(rnew);
+        ui.meetDay=mwd; mf2.date=md; mf2.repeat=false; mf2.place='';
+        commit(['recurring']);
+        toast('매주 '+WEEK.charAt(mwd)+'요일 반복으로 등록했습니다'); break;
+      }
+      var mnew={id:genId(),date:md,time:mt2,place:mp,capacity:mc,attendees:[]};
+      if(mtp.length) mnew.types=mtp.slice();
+      db.meetings.push(mnew);
+      ui.meetDay=mwd; mf2.date=md; mf2.place='';
+      commit(['meetings']);
+      toast('봉사모임을 추가했습니다'); break;
     }
     case 'delMeeting': {
       var dm=meetingById(id); if(!dm) break;
@@ -3559,7 +4016,7 @@ function virtualMeeting(r,d){
 }
 /* 그 날짜의 일정 — 실제 레코드 + 반복 규칙에서 생긴 가상 일정(같은 시각이 실제로 있으면 가상은 안 만든다) */
 function meetingsOn(date){
-  var real=db.meetings.filter(function(m){ return m.date===date; });
+  var real=db.meetings.filter(function(m){ return m.date===date && !m.cancelled; });
   var out=real.slice(), usedTime={};
   real.forEach(function(m){ usedTime[String(m.time)]=1; });
   var w=recurWindow();
@@ -3596,7 +4053,7 @@ function meetingEnsure(id){
 }
 /* 관리 목록 — 실제 일정 + 앞으로 4주 반복 예정(가상) */
 function meetsForAdmin(){
-  var list=db.meetings.map(function(m){ return {m:m,virtual:false}; });
+  var list=db.meetings.filter(function(m){ return !m.cancelled; }).map(function(m){ return {m:m,virtual:false}; });
   var from=todayYmd(), to=ymdAdd(from,28), seen={};
   db.meetings.forEach(function(m){ if(m.ruleId) seen[m.ruleId+'|'+m.date]=1; });
   db.recurring.forEach(function(r){
@@ -3645,7 +4102,7 @@ function doBackup(){
    되살리면 이 기기 자료를 백업 내용으로 바꾸고(이 기기가 기준), 서버 연동 중이면 서버에도 반영한다
    — ⬆️ 서버에 전체 올리기 와 같은 규칙(서버에만 있고 백업에 없는 레코드는 지운다). */
 function bkCountText(colls){
-  var names=[['users','회원'],['zones','구역'],['meetings','모임'],['stands','전시대'],['assignments','배정'],['hours','봉사시간'],['recurring','반복']];
+  var names=[['users','회원'],['zones','구역'],['meetings','모임'],['stands','전시대'],['assignments','배정'],['hours','봉사시간'],['recurring','반복'],['groups','집단']];
   return names.map(function(x){ return x[1]+' '+((colls[x[0]]||[]).length); }).join(' · ');
 }
 function bkSheetHTML(){
@@ -4001,6 +4458,739 @@ function xlSheetName(z){
   return (s||'구역').slice(0,31);
 }
 
+/* ══════════════ 지원1팀(@myny0630) 병합: 동성 팀 편성 순수 함수 · 통계(전도인·참여자) ══════════════ */
+/* 1. 2번 동성 팀 자동 편성 순수 함수 */
+function buildSameGenderTeams(attendeeIds, users) {
+  var ulist = Array.isArray(users) ? users : [];
+  var umap = {};
+  var i;
+  for (i = 0; i < ulist.length; i++) {
+    if (ulist[i] && ulist[i].id) umap[ulist[i].id] = ulist[i];
+  }
+  var males = [];
+  var females = [];
+  var seen = {};
+  var ids = Array.isArray(attendeeIds) ? attendeeIds : [];
+  for (i = 0; i < ids.length; i++) {
+    var uid = ids[i];
+    if (!uid || seen[uid]) continue;
+    seen[uid] = 1;
+    var u = umap[uid];
+    if (!u) continue;
+    if (u.gender === 'M') males.push(uid);
+    else if (u.gender === 'F') females.push(uid);
+  }
+  function pairGroup(list) {
+    var groups = [];
+    var idx = 0;
+    while (idx < list.length) {
+      var rem = list.length - idx;
+      if (rem === 3 && groups.length === 0) {
+        groups.push([list[idx], list[idx + 1], list[idx + 2]]);
+        idx += 3;
+      } else if (rem === 1 && groups.length > 0) {
+        groups[groups.length - 1].push(list[idx]);
+        idx += 1;
+      } else if (rem === 1) {
+        groups.push([list[idx]]);
+        idx += 1;
+      } else {
+        groups.push([list[idx], list[idx + 1]]);
+        idx += 2;
+      }
+    }
+    return groups;
+  }
+  var rawTeams = pairGroup(males).concat(pairGroup(females));
+  var out = [];
+  for (i = 0; i < rawTeams.length; i++) {
+    out.push({
+      id: (typeof genId === 'function') ? genId() : ('team_' + i + '_' + Date.now().toString(36)),
+      name: (i + 1) + '번팀',
+      memberIds: rawTeams[i]
+    });
+  }
+  return out;
+}
+
+/* 통계 원형 차트 공용 헬퍼 */
+function _statsDonutSVG(items, total, centerLabel) {
+  var r = 40;
+  var cx = 60;
+  var cy = 60;
+  var circ = 2 * Math.PI * r;
+  var svg = '<svg class="st-pie-svg" viewBox="0 0 120 120" role="img">';
+  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#edf0f5" stroke-width="18"/>';
+  if (total > 0) {
+    var offset = 0;
+    for (var i = 0; i < items.length; i++) {
+      var cnt = items[i].count;
+      if (!cnt) continue;
+      var seg = (cnt / total) * circ;
+      var dash = seg.toFixed(2) + ' ' + circ.toFixed(2);
+      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + items[i].color +
+        '" stroke-width="18" stroke-dasharray="' + dash + '" stroke-dashoffset="' + (-offset).toFixed(2) +
+        '" transform="rotate(-90 ' + cx + ' ' + cy + ')"/>';
+      offset += seg;
+    }
+  }
+  svg += '<text x="60" y="58" text-anchor="middle" font-size="14" font-weight="900" fill="#18202b">' + esc(String(total)) + '명</text>';
+  svg += '<text x="60" y="73" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7b8798">' + esc(centerLabel) + '</text>';
+  svg += '</svg>';
+  return svg;
+}
+
+function _statsLegendHTML(items, total) {
+  if (!items.length) return '<div class="muted sm">등록된 항목이 없습니다.</div>';
+  var html = '<div class="st-legend">';
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var pct = total > 0 ? Math.round((it.count / total) * 100) : 0;
+    html += '<div class="st-leg-item">' +
+      '<div class="st-leg-l"><i class="st-dot" style="background:' + it.color + '"></i><span>' + esc(it.label) + '</span></div>' +
+      '<div class="st-leg-v">' + it.count + '명 (' + pct + '%)</div>' +
+      '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+/* 2. 5번 통계 — 전도인 하위 탭 */
+function renderStatsPublishersHTML(db, opt) {
+  db = db || {};
+  opt = opt || {};
+  var month = opt.month || (typeof todayYmd === 'function' ? todayYmd().slice(0, 7) : '2026-12');
+  var q = String(opt.q || '');
+  var qLow = q.trim().toLowerCase();
+
+  var rawUsers = Array.isArray(db.users) ? db.users : [];
+  var users = [];
+  var i, j;
+  for (i = 0; i < rawUsers.length; i++) {
+    var u = rawUsers[i];
+    if (u && (!u.status || u.status === 'approved')) users.push(u);
+  }
+  var groups = Array.isArray(db.groups) ? db.groups : [];
+  var groupNameMap = {};
+  for (i = 0; i < groups.length; i++) {
+    if (groups[i] && groups[i].id) groupNameMap[groups[i].id] = groups[i].name || '';
+  }
+
+  var total = users.length;
+  var maleCnt = 0, femaleCnt = 0, otherGenderCnt = 0, standCnt = 0;
+  var groupCounts = {};
+  var unassignedCnt = 0;
+  for (i = 0; i < users.length; i++) {
+    var usr = users[i];
+    if (usr.gender === 'M') maleCnt++;
+    else if (usr.gender === 'F') femaleCnt++;
+    else otherGenderCnt++;
+    if (usr.standSelected) standCnt++;
+    if (usr.groupId && groupNameMap.hasOwnProperty(usr.groupId)) {
+      groupCounts[usr.groupId] = (groupCounts[usr.groupId] || 0) + 1;
+    } else {
+      unassignedCnt++;
+    }
+  }
+
+  var genderItems = [
+    { label: '형제', count: maleCnt, color: '#2f6fed' },
+    { label: '자매', count: femaleCnt, color: '#e26896' }
+  ];
+  if (otherGenderCnt > 0) genderItems.push({ label: '미지정', count: otherGenderCnt, color: '#cbd5e1' });
+
+  var palette = ['#2f6fed', '#0f9d58', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#ef4444', '#84cc16'];
+  var groupItems = [];
+  for (i = 0; i < groups.length; i++) {
+    var g = groups[i];
+    if (!g) continue;
+    groupItems.push({
+      label: g.name || ('집단 ' + (i + 1)),
+      count: groupCounts[g.id] || 0,
+      color: palette[i % palette.length]
+    });
+  }
+  if (unassignedCnt > 0 || !groupItems.length) {
+    groupItems.push({ label: '미소속', count: unassignedCnt, color: '#94a3b8' });
+  }
+
+  var meetings = Array.isArray(db.meetings) ? db.meetings : [];
+  var stands = Array.isArray(db.stands) ? db.stands : [];
+  var pubMeet = {}, pubStand = {};
+  var typeStats = {
+    general: { label: '호별(일반)', sessions: 0, participations: 0, uniq: {}, color: '#2f6fed' },
+    phone:   { label: '전화',       sessions: 0, participations: 0, uniq: {}, color: '#0f9d58' },
+    letter:  { label: '편지',       sessions: 0, participations: 0, uniq: {}, color: '#f59e0b' },
+    remote:  { label: '격지',       sessions: 0, participations: 0, uniq: {}, color: '#8b5cf6' },
+    stand:   { label: '전시대',     sessions: 0, participations: 0, uniq: {}, color: '#ec4899' }
+  };
+
+  for (i = 0; i < meetings.length; i++) {
+    var m = meetings[i];
+    if (!m || m.cancelled) continue;
+    if (!m.date || m.date.slice(0, 7) !== month) continue;
+    var atts = Array.isArray(m.attendees) ? m.attendees : [];
+    for (j = 0; j < atts.length; j++) {
+      pubMeet[atts[j]] = (pubMeet[atts[j]] || 0) + 1;
+    }
+    var mtypes = (Array.isArray(m.types) && m.types.length) ? m.types : ['general'];
+    for (var k = 0; k < mtypes.length; k++) {
+      var tk = mtypes[k];
+      if (!typeStats[tk]) continue;
+      typeStats[tk].sessions++;
+      typeStats[tk].participations += atts.length;
+      for (j = 0; j < atts.length; j++) typeStats[tk].uniq[atts[j]] = 1;
+    }
+  }
+
+  for (i = 0; i < stands.length; i++) {
+    var s = stands[i];
+    if (!s || !s.date || s.date.slice(0, 7) !== month) continue;
+    var parts = Array.isArray(s.participants) ? s.participants : [];
+    for (j = 0; j < parts.length; j++) {
+      pubStand[parts[j]] = (pubStand[parts[j]] || 0) + 1;
+      typeStats.stand.uniq[parts[j]] = 1;
+    }
+    typeStats.stand.sessions++;
+    typeStats.stand.participations += parts.length;
+  }
+
+  var pubRows = [];
+  for (i = 0; i < users.length; i++) {
+    var pu = users[i];
+    var gname = (pu.groupId && groupNameMap[pu.groupId]) ? groupNameMap[pu.groupId] : '';
+    if (qLow) {
+      var nm = String(pu.name || '').toLowerCase();
+      var gm = gname.toLowerCase();
+      if (nm.indexOf(qLow) < 0 && gm.indexOf(qLow) < 0) continue;
+    }
+    var mc = pubMeet[pu.id] || 0;
+    var sc = pubStand[pu.id] || 0;
+    pubRows.push({ u: pu, gname: gname, meet: mc, stand: sc, total: mc + sc });
+  }
+  pubRows.sort(function(a, b) {
+    if (b.total !== a.total) return b.total - a.total;
+    return String(a.u.name || '').localeCompare(String(b.u.name || ''));
+  });
+
+  var html = '';
+  html += '<div class="card">' +
+    '<div class="ttl">전도인 현황</div>' +
+    '<div class="st-grid">' +
+      '<div class="st-kpi"><span>전체 전도인</span><b>' + total + '명</b></div>' +
+      '<div class="st-kpi"><span>형제 / 자매</span><b>' + maleCnt + ' / ' + femaleCnt + '명</b></div>' +
+      '<div class="st-kpi"><span>전시대 선정</span><b>' + standCnt + '명</b></div>' +
+      '<div class="st-kpi"><span>등록 집단</span><b>' + groups.length + '개</b></div>' +
+    '</div>' +
+  '</div>';
+
+  html += '<div class="card">' +
+    '<div class="ttl">형제 / 자매 비율</div>' +
+    '<div class="st-pie-wrap">' +
+      _statsDonutSVG(genderItems, total, '전체') +
+      _statsLegendHTML(genderItems, total) +
+    '</div>' +
+  '</div>';
+
+  html += '<div class="card">' +
+    '<div class="ttl">집단별 성원 비율</div>' +
+    '<div class="st-pie-wrap">' +
+      _statsDonutSVG(groupItems, total, '집단') +
+      _statsLegendHTML(groupItems, total) +
+    '</div>' +
+  '</div>';
+
+  html += '<div class="card">' +
+    '<div class="ttl">전도인별 모임 참여</div>' +
+    '<div class="st-ctrl">' +
+      '<input type="month" id="statsPubMonth" class="inp" value="' + esc(month) + '" style="flex:0 0 142px">' +
+      '<input type="search" id="statsPubSearch" class="inp" value="' + esc(q) + '" placeholder="이름·집단 검색">' +
+    '</div>' +
+    '<div class="stack">';
+  if (!pubRows.length) {
+    html += '<div class="muted sm">조건에 맞는 전도인이 없습니다.</div>';
+  } else {
+    for (i = 0; i < pubRows.length; i++) {
+      var pr = pubRows[i];
+      var badgeHtml = (typeof nameBadge === 'function') ? nameBadge(pr.u) : ('<span class="nbadge">' + esc(pr.u.name) + '</span>');
+      html += '<div class="st-row">' +
+        '<div class="st-row-l">' + badgeHtml + (pr.gname ? '<span class="badge">' + esc(pr.gname) + '</span>' : '') + '</div>' +
+        '<div class="st-row-r">모임 ' + pr.meet + ' · 전시대 ' + pr.stand + ' · <b>총 ' + pr.total + '회</b></div>' +
+      '</div>';
+    }
+  }
+  html += '</div></div>';
+
+  var order = ['general', 'stand', 'phone', 'letter', 'remote'];
+  var maxPart = 1;
+  for (i = 0; i < order.length; i++) {
+    if (typeStats[order[i]].participations > maxPart) maxPart = typeStats[order[i]].participations;
+  }
+  html += '<div class="card">' +
+    '<div class="ttl">모임 형태별 전도인 참여 현황 (' + esc(month) + ')</div>';
+  for (i = 0; i < order.length; i++) {
+    var ts = typeStats[order[i]];
+    var uniqCnt = 0;
+    for (var uk in ts.uniq) { if (ts.uniq.hasOwnProperty(uk)) uniqCnt++; }
+    var wPct = ts.participations > 0 ? Math.max(6, Math.round((ts.participations / maxPart) * 100)) : 0;
+    html += '<div class="st-bar-row">' +
+      '<div class="st-bar-top">' +
+        '<span>' + esc(ts.label) + ' <span class="muted">(' + ts.sessions + '회)</span></span>' +
+        '<span>연인원 ' + ts.participations + '명 · 실인원 ' + uniqCnt + '명</span>' +
+      '</div>' +
+      '<div class="st-bar-track"><i class="st-bar-fill" style="width:' + wPct + '%;background:' + ts.color + '"></i></div>' +
+    '</div>';
+  }
+  html += '</div>';
+
+  return html;
+}
+
+/* 3. 5번 통계 — 참여자 하위 탭 */
+function renderStatsParticipantsHTML(db, opt) {
+  db = db || {};
+  opt = opt || {};
+  var defYear = Number(typeof todayYmd === 'function' ? todayYmd().slice(0, 4) : 2026) || 2026;
+  var year = Number(opt.year) || defYear;
+  var yearStr = String(year);
+
+  var series = [
+    { key: 'general', label: '호별(일반)', color: '#2f6fed', sum: 0, cnt: 0, mSum: [], mCnt: [] },
+    { key: 'stand',   label: '전시대',     color: '#ec4899', sum: 0, cnt: 0, mSum: [], mCnt: [] },
+    { key: 'letter',  label: '편지',       color: '#f59e0b', sum: 0, cnt: 0, mSum: [], mCnt: [] },
+    { key: 'phone',   label: '전화',       color: '#0f9d58', sum: 0, cnt: 0, mSum: [], mCnt: [] }
+  ];
+  var sMap = {};
+  var i, mIdx;
+  for (i = 0; i < series.length; i++) {
+    for (mIdx = 0; mIdx < 12; mIdx++) {
+      series[i].mSum.push(0);
+      series[i].mCnt.push(0);
+    }
+    sMap[series[i].key] = series[i];
+  }
+
+  var meetings = Array.isArray(db.meetings) ? db.meetings : [];
+  for (i = 0; i < meetings.length; i++) {
+    var m = meetings[i];
+    if (!m || m.cancelled || !m.date || m.date.slice(0, 4) !== yearStr) continue;
+    var mon = Number(m.date.slice(5, 7)) - 1;
+    if (mon < 0 || mon > 11) continue;
+    var pLen = Array.isArray(m.attendees) ? m.attendees.length : 0;
+    var mtypes = (Array.isArray(m.types) && m.types.length) ? m.types : ['general'];
+    for (var k = 0; k < mtypes.length; k++) {
+      var target = sMap[mtypes[k]];
+      if (!target) continue;
+      target.sum += pLen;
+      target.cnt += 1;
+      target.mSum[mon] += pLen;
+      target.mCnt[mon] += 1;
+    }
+  }
+
+  var stands = Array.isArray(db.stands) ? db.stands : [];
+  for (i = 0; i < stands.length; i++) {
+    var s = stands[i];
+    if (!s || !s.date || s.date.slice(0, 4) !== yearStr) continue;
+    var sMon = Number(s.date.slice(5, 7)) - 1;
+    if (sMon < 0 || sMon > 11) continue;
+    var spLen = Array.isArray(s.participants) ? s.participants.length : 0;
+    sMap.stand.sum += spLen;
+    sMap.stand.cnt += 1;
+    sMap.stand.mSum[sMon] += spLen;
+    sMap.stand.mCnt[sMon] += 1;
+  }
+
+  var maxBarAvg = 1;
+  for (i = 0; i < series.length; i++) {
+    series[i].avg = series[i].cnt > 0 ? (series[i].sum / series[i].cnt) : 0;
+    if (series[i].avg > maxBarAvg) maxBarAvg = series[i].avg;
+  }
+
+  var maxLineAvg = 1;
+  for (i = 0; i < series.length; i++) {
+    for (mIdx = 0; mIdx < 12; mIdx++) {
+      if (series[i].mCnt[mIdx] > 0) {
+        var mv = series[i].mSum[mIdx] / series[i].mCnt[mIdx];
+        if (mv > maxLineAvg) maxLineAvg = mv;
+      }
+    }
+  }
+
+  var barSvg = '<svg viewBox="0 0 340 165" role="img">';
+  var plotL = 28, plotR = 326, plotT = 20, plotB = 132, plotH = plotB - plotT;
+  for (var g = 0; g <= 2; g++) {
+    var gy = plotB - (plotH * g / 2);
+    var gv = ((maxBarAvg * g) / 2).toFixed(1);
+    barSvg += '<line x1="' + plotL + '" y1="' + gy.toFixed(1) + '" x2="' + plotR + '" y2="' + gy.toFixed(1) + '" stroke="#edf0f5" stroke-width="1"/>';
+    barSvg += '<text x="' + (plotL - 4) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="#7b8798">' + gv + '</text>';
+  }
+  var slotW = (plotR - plotL) / series.length;
+  var barW = 34;
+  for (i = 0; i < series.length; i++) {
+    var sr = series[i];
+    var bh = sr.avg > 0 ? Math.max(4, (sr.avg / maxBarAvg) * plotH) : 0;
+    var bx = plotL + slotW * i + (slotW - barW) / 2;
+    var by = plotB - bh;
+    if (bh > 0) {
+      barSvg += '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + barW + '" height="' + bh.toFixed(1) + '" rx="6" fill="' + sr.color + '"/>';
+    }
+    barSvg += '<text x="' + (bx + barW / 2).toFixed(1) + '" y="' + (by - 5).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#18202b">' + sr.avg.toFixed(1) + '명</text>';
+    barSvg += '<text x="' + (bx + barW / 2).toFixed(1) + '" y="' + (plotB + 16) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#46536a">' + esc(sr.label) + '</text>';
+  }
+  barSvg += '</svg>';
+
+  var lineSvg = '<svg viewBox="0 0 340 185" role="img">';
+  var lL = 28, lR = 326, lT = 16, lB = 152, lH = lB - lT;
+  for (g = 0; g <= 2; g++) {
+    var lgy = lB - (lH * g / 2);
+    var lgv = ((maxLineAvg * g) / 2).toFixed(1);
+    lineSvg += '<line x1="' + lL + '" y1="' + lgy.toFixed(1) + '" x2="' + lR + '" y2="' + lgy.toFixed(1) + '" stroke="#edf0f5" stroke-width="1"/>';
+    lineSvg += '<text x="' + (lL - 4) + '" y="' + (lgy + 3).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="#7b8798">' + lgv + '</text>';
+  }
+  var stepX = (lR - lL) / 11;
+  for (mIdx = 0; mIdx < 12; mIdx++) {
+    var mx = lL + stepX * mIdx;
+    lineSvg += '<text x="' + mx.toFixed(1) + '" y="' + (lB + 16) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7b8798">' + (mIdx + 1) + '월</text>';
+  }
+  for (i = 0; i < series.length; i++) {
+    var ls = series[i];
+    var pts = [];
+    var dots = '';
+    for (mIdx = 0; mIdx < 12; mIdx++) {
+      if (ls.mCnt[mIdx] <= 0) continue;
+      var val = ls.mSum[mIdx] / ls.mCnt[mIdx];
+      var px = lL + stepX * mIdx;
+      var py = lB - (val / maxLineAvg) * lH;
+      pts.push(px.toFixed(1) + ',' + py.toFixed(1));
+      dots += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="3.2" fill="' + ls.color + '" stroke="#fff" stroke-width="1.2"/>';
+    }
+    if (pts.length >= 2) {
+      lineSvg += '<polyline fill="none" stroke="' + ls.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + pts.join(' ') + '"/>';
+    }
+    lineSvg += dots;
+  }
+  lineSvg += '</svg>';
+
+  var html = '';
+  html += '<div class="card">' +
+    '<div class="st-yhead">' +
+      '<button type="button" class="btn ghost sm" data-act="statsYearPrev">‹ 이전</button>' +
+      '<div class="st-ytitle">' + year + '년 참여자 평균</div>' +
+      '<button type="button" class="btn ghost sm" data-act="statsYearNext">다음 ›</button>' +
+    '</div>' +
+    '<div class="st-grid">';
+  for (i = 0; i < series.length; i++) {
+    html += '<div class="st-kpi">' +
+      '<span>' + esc(series[i].label) + ' (' + series[i].cnt + '회)</span>' +
+      '<b>' + series[i].avg.toFixed(1) + '명</b>' +
+    '</div>';
+  }
+  html += '</div></div>';
+
+  html += '<div class="card">' +
+    '<div class="ttl">유형별 평균 참여자 수</div>' +
+    '<div class="st-svg-box">' + barSvg + '</div>' +
+  '</div>';
+
+  html += '<div class="card">' +
+    '<div class="ttl">월별 평균 참여자 추이</div>' +
+    '<div class="st-svg-box">' + lineSvg + '</div>' +
+    '<div class="st-chart-leg">';
+  for (i = 0; i < series.length; i++) {
+    html += '<span><i class="st-dot" style="background:' + series[i].color + '"></i>' + esc(series[i].label) + '</span>';
+  }
+  html += '</div></div>';
+
+  return html;
+}
+
+/* ══════════════ 지원2팀(@jungsunog37) 병합: 집단 탭 · 회원 정보 확장 · 회전 횟수 뼈대 ══════════════ */
+/* 1. 3번 관리자 -> 집단 탭 (adminGroups) */
+function viewAdminGroups(){
+  var groups=(db.groups||[]).slice().sort(function(a,b){
+    return String(a.name||'').localeCompare(String(b.name||''),'ko');
+  });
+  var users=approvedUsers();
+  var countMap={};
+  users.forEach(function(u){
+    if(u.groupId) countMap[u.groupId]=(countMap[u.groupId]||0)+1;
+  });
+  var listHTML=groups.length?groups.map(function(g){
+    var cnt=countMap[g.id]||0;
+    var editing=(ui.editGroupId===g.id);
+    if(editing){
+      return '<div class="grp-row">'
+        +'<div class="row gap" style="flex-wrap:wrap">'
+        +'<input class="inp grow" id="editGroupName_'+esc(g.id)+'" value="'+esc(g.name||'')+'" placeholder="집단 이름" style="min-height:38px;font-size:14px;min-width:120px">'
+        +'<button class="btn sm primary" data-act="saveGroupName" data-id="'+esc(g.id)+'">저장</button>'
+        +'<button class="btn sm ghost" data-act="cancelGroupEdit">취소</button>'
+        +'</div></div>';
+    }
+    return '<div class="grp-row">'
+      +'<div class="row between gap" style="flex-wrap:wrap">'
+      +'<div class="grow" style="min-width:0">'
+      +'<div class="ttl" style="font-size:14.5px;word-break:break-word">'+esc(g.name||'')+'</div>'
+      +'<div class="muted sm">소속 회원 '+cnt+'명</div>'
+      +'</div>'
+      +'<div class="row gap">'
+      +'<button class="btn sm ghost" data-act="editGroupName" data-id="'+esc(g.id)+'">이름 수정</button>'
+      +'<button class="btn sm danger" data-act="delGroup" data-id="'+esc(g.id)+'" data-confirm="1">삭제</button>'
+      +'</div></div></div>';
+  }).join(''):'<div class="muted sm" style="margin-top:8px">등록된 집단이 없습니다</div>';
+
+  return adminHead('🏷️ 집단 관리','집단 '+groups.length+'개','groupsSummary')
+    +'<div class="card">'
+      +'<div class="ttl" style="font-size:14px">새 집단 추가</div>'
+      +'<div class="row gap" style="margin-top:8px">'
+        +'<input class="inp grow" id="newGroupName" placeholder="집단 이름 (예: 1집단)" style="min-height:42px;font-size:14.5px;min-width:0">'
+        +'<button class="btn primary" data-act="addGroup" style="min-height:42px">추가</button>'
+      +'</div>'
+    +'</div>'
+    +'<div class="card">'
+      +'<div class="row between"><div class="ttl" style="font-size:14px">집단 목록</div><span class="badge">'+groups.length+'개</span></div>'
+      +'<div class="stack">'+listHTML+'</div>'
+    +'</div></div>';
+}
+
+function handleAdminGroupsAction(act,el,id,v){
+  if(!db.groups) db.groups=[];
+  switch(act){
+    case 'addGroup': {
+      var name=String(val('newGroupName')||'').trim();
+      if(!name){ toast('집단 이름을 입력해 주세요'); return true; }
+      var dup=db.groups.some(function(g){ return String(g.name||'').trim()===name; });
+      if(dup){ toast('이미 같은 이름의 집단이 있습니다'); return true; }
+      db.groups.push({id:genId(),name:name,createdAt:Date.now()});
+      commit(['groups']);
+      toast('집단을 추가했습니다');
+      render();
+      return true;
+    }
+    case 'editGroupName':
+      ui.editGroupId=id;
+      render();
+      return true;
+    case 'cancelGroupEdit':
+      ui.editGroupId=null;
+      render();
+      return true;
+    case 'saveGroupName': {
+      var g=null;
+      for(var i=0;i<db.groups.length;i++){ if(db.groups[i].id===id){ g=db.groups[i]; break; } }
+      if(!g){ ui.editGroupId=null; render(); return true; }
+      var next=String(val('editGroupName_'+id)||'').trim();
+      if(!next){ toast('집단 이름을 입력해 주세요'); return true; }
+      var dup2=db.groups.some(function(x){ return x.id!==id && String(x.name||'').trim()===next; });
+      if(dup2){ toast('이미 같은 이름의 집단이 있습니다'); return true; }
+      g.name=next;
+      ui.editGroupId=null;
+      commit(['groups']);
+      toast('집단명을 수정했습니다');
+      render();
+      return true;
+    }
+    case 'delGroup': {
+      db.groups=db.groups.filter(function(g){ return g.id!==id; });
+      (db.users||[]).forEach(function(u){
+        if(u.groupId===id) u.groupId='';
+      });
+      if(ui.editGroupId===id) ui.editGroupId=null;
+      commit(['groups','users']);
+      toast('집단을 삭제했습니다');
+      render();
+      return true;
+    }
+    default:
+      return false;
+  }
+}
+
+/* 2. 4번 관리자 -> 회원 관리 정보 확장 및 수정 */
+function groupNameById(gid){
+  if(!gid) return '';
+  var list=db.groups||[];
+  for(var i=0;i<list.length;i++){
+    if(list[i].id===gid) return list[i].name||'';
+  }
+  return '';
+}
+
+function userRow(u){
+  var isMe=u.id===me.id;
+  var g=genderOf(u);
+  var gName=groupNameById(u.groupId);
+  var standOn=!!u.standSelected;
+  var moveIn=u.moveInDate||'';
+  var moveOut=u.moveOutDate||'';
+  return '<div class="urow"><div class="row between"><div class="grow">'+nameBadge(u)
+    +(isMe?' <span class="badge me">나</span>':'')
+    +(u.pinDefault?' <span class="badge" style="background:var(--warn-soft);color:var(--warn)">PIN 0000</span>':'')+'</div>'
+    +'<div class="roles">'+ROLES.map(function(r){
+        return '<button class="rb '+(u.role===r?'on':'')+'" data-act="setRole" data-id="'+u.id+'" data-v="'+r+'">'+r+'</button>';
+      }).join('')+'</div></div>'
+    +'<div class="row gap" style="margin-top:6px"><span class="muted sm">성별</span>'
+    +'<button class="gchip sm'+(g==='M'?' on':'')+'" data-act="setGender" data-id="'+u.id+'" data-v="M" aria-label="남자로 설정" title="남자">🙋‍♂️</button>'
+    +'<button class="gchip sm'+(g==='F'?' on':'')+'" data-act="setGender" data-id="'+u.id+'" data-v="F" aria-label="여자로 설정" title="여자">🙋‍♀️</button>'
+    +(g?'<span class="muted sm">'+genderLabel(g)+'</span>':'<span class="muted sm">미지정</span>')+'</div>'
+    +'<div class="uext-meta">'
+      +'<span class="uext-chip'+(gName?' grp':'')+'">집단: '+(gName?esc(gName):'미지정')+'</span>'
+      +'<span class="uext-chip'+(standOn?' on':'')+'">전시대: '+(standOn?'선정':'미선정')+'</span>'
+      +'<span class="uext-chip">전입: '+(moveIn?esc(moveIn):'-')+'</span>'
+      +'<span class="uext-chip">전출: '+(moveOut?esc(moveOut):'-')+'</span>'
+    +'</div>'
+    +'<div class="row between" style="margin-top:6px;flex-wrap:wrap;gap:6px"><span class="muted sm">가입 '+new Date(u.createdAt||Date.now()).toLocaleDateString('ko-KR')+'</span>'
+    +'<span class="row gap" style="flex-wrap:wrap">'
+    +'<button class="btn sm ghost" data-act="editUserInfo" data-id="'+u.id+'">정보 수정</button>'
+    +'<button class="btn sm ghost" data-act="pinReset" data-id="'+u.id+'">PIN 초기화</button>'
+    +(isMe?'':'<button class="btn sm danger" data-act="delUser" data-id="'+u.id+'" data-confirm="1">삭제</button>')+'</span></div></div>';
+}
+
+function renderUserEditSheet(u){
+  if(!u){
+    return '<div class="sheet-head"><div class="ttl">회원 정보 수정</div>'
+      +'<button class="xbtn" data-act="closeSheet" aria-label="닫기">✕</button></div>'
+      +'<p class="muted sm">회원 정보를 찾을 수 없습니다.</p>';
+  }
+  var groups=(db.groups||[]).slice().sort(function(a,b){
+    return String(a.name||'').localeCompare(String(b.name||''),'ko');
+  });
+  var curG=u.groupId||'';
+  var standOn=!!u.standSelected;
+  return '<div class="sheet-head">'
+      +'<div style="min-width:0"><div class="ttl">👤 회원 정보 수정</div>'
+      +'<div class="meta">'+esc(u.name||'')+'</div></div>'
+      +'<button class="xbtn" data-act="closeSheet" aria-label="닫기">✕</button>'
+    +'</div>'
+    +'<label class="lbl" for="euGroupId">집단</label>'
+    +'<select class="inp" id="euGroupId">'
+      +'<option value=""'+(curG===''?' selected':'')+'>미지정</option>'
+      +groups.map(function(g){
+        return '<option value="'+esc(g.id)+'"'+(curG===g.id?' selected':'')+'>'+esc(g.name||'')+'</option>';
+      }).join('')
+    +'</select>'
+    +'<label class="lbl" for="euStandSelected">전시대</label>'
+    +'<select class="inp" id="euStandSelected">'
+      +'<option value="false"'+(!standOn?' selected':'')+'>미선정</option>'
+      +'<option value="true"'+(standOn?' selected':'')+'>선정</option>'
+    +'</select>'
+    +'<label class="lbl" for="euMoveInDate">전입 날짜</label>'
+    +'<input class="inp" id="euMoveInDate" type="date" value="'+esc(u.moveInDate||'')+'">'
+    +'<label class="lbl" for="euMoveOutDate">전출 날짜</label>'
+    +'<input class="inp" id="euMoveOutDate" type="date" value="'+esc(u.moveOutDate||'')+'">'
+    +'<div class="row gap" style="margin-top:14px">'
+      +'<button class="btn ghost grow" data-act="closeSheet">취소</button>'
+      +'<button class="btn primary grow" data-act="saveUserInfo" data-id="'+esc(u.id)+'">저장</button>'
+    +'</div>';
+}
+
+function handleUserExtAction(act,el,id,v){
+  switch(act){
+    case 'editUserInfo': {
+      var u=userById(id);
+      if(!u){ toast('회원을 찾을 수 없습니다'); return true; }
+      ui.sheet={type:'editUser',id:u.id};
+      renderSheet();
+      return true;
+    }
+    case 'saveUserInfo': {
+      var u2=userById(id);
+      if(!u2){ closeSheet(); return true; }
+      u2.groupId=val('euGroupId')||'';
+      u2.standSelected=(val('euStandSelected')==='true');
+      u2.moveInDate=val('euMoveInDate')||'';
+      u2.moveOutDate=val('euMoveOutDate')||'';
+      commit(['users']);
+      closeSheet();
+      toast('회원 정보를 저장했습니다');
+      render();
+      return true;
+    }
+    default:
+      return false;
+  }
+}
+
+/* 3. 5번 통계 -> 일반 · 전화 · 편지 회전 횟수 체크 뼈대 */
+function renderStatsZoneRotationHTML(kind,dbObj,opt){
+  var src=dbObj||db||{};
+  var o=opt||{};
+  var today=todayYmd();
+  var from=(o.from!==undefined&&o.from!==null)?String(o.from):(today.slice(0,8)+'01');
+  var to=(o.to!==undefined&&o.to!==null)?String(o.to):today;
+  var kindLabel=(kind==='phone'?'전화':(kind==='letter'?'편지':'일반'));
+
+  var zones=(src.zones||[]).filter(function(z){
+    return zoneKind(z)===kind;
+  }).slice().sort(function(a,b){
+    return (Number(a&&a.no)||0)-(Number(b&&b.no)||0);
+  });
+
+  var meetingMap={};
+  (src.meetings||[]).forEach(function(m){
+    if(m&&m.id) meetingMap[m.id]=m;
+  });
+
+  var rotMap={};
+  zones.forEach(function(z){
+    rotMap[z.id]={meetings:{},count:0,lastDate:''};
+  });
+
+  (src.assignments||[]).forEach(function(a){
+    if(!a||!a.zoneId||!rotMap[a.zoneId]) return;
+    var m=meetingMap[a.meetingId];
+    var d=m&&m.date?String(m.date):'';
+    if(!d) return;
+    if(from && d<from) return;
+    if(to && d>to) return;
+    var info=rotMap[a.zoneId];
+    if(!info.meetings[a.meetingId]){
+      info.meetings[a.meetingId]=true;
+      info.count++;
+    }
+    if(!info.lastDate || d>info.lastDate) info.lastDate=d;
+  });
+
+  var totalRot=0, zeroCnt=0;
+  zones.forEach(function(z){
+    var c=rotMap[z.id].count;
+    totalRot+=c;
+    if(c===0) zeroCnt++;
+  });
+
+  var rowsHTML=zones.length?zones.map(function(z){
+    var info=rotMap[z.id];
+    var pillCls=info.count>0?'pill ok':'pill';
+    return '<div class="rot-row">'
+      +'<div class="grow" style="min-width:0">'
+        +'<div style="font-weight:700;font-size:14px;word-break:break-word">'+esc(String(z.no||''))+'구역 '+esc(z.name||'')+'</div>'
+        +'<div class="muted sm">최근 배정: '+(info.lastDate?esc(info.lastDate):'기간 내 없음')+'</div>'
+      +'</div>'
+      +'<span class="'+pillCls+'">'+info.count+'회</span>'
+    +'</div>';
+  }).join(''):'<div class="muted sm" style="margin-top:8px">해당 유형의 구역이 없습니다</div>';
+
+  return '<div class="card">'
+      +'<div class="ttl" style="font-size:14px">'+kindLabel+' 구역 회전 횟수 조회</div>'
+      +'<div class="rot-filter">'
+        +'<div><label class="lbl" for="statsRotFrom" style="margin-top:4px">시작일</label>'
+        +'<input class="inp" type="date" id="statsRotFrom" value="'+esc(from)+'"></div>'
+        +'<div><label class="lbl" for="statsRotTo" style="margin-top:4px">종료일</label>'
+        +'<input class="inp" type="date" id="statsRotTo" value="'+esc(to)+'"></div>'
+      +'</div>'
+      +'<button class="btn sm primary full" style="margin-top:8px" data-act="statsRotApply" data-v="'+esc(kind)+'">기간 조회</button>'
+      +'<div class="uext-meta" style="margin-top:10px">'
+        +'<span class="uext-chip">구역 '+zones.length+'개</span>'
+        +'<span class="uext-chip grp">총 회전 '+totalRot+'회</span>'
+        +'<span class="uext-chip">미배정 '+zeroCnt+'개</span>'
+      +'</div>'
+    +'</div>'
+    +'<div class="card">'
+      +'<div class="row between"><div class="ttl" style="font-size:14px">구역별 회전 횟수</div><span class="badge">'+zones.length+'개</span></div>'
+      +'<div class="stack">'+rowsHTML+'</div>'
+    +'</div>';
+}
+
 /* ────────────────────────── 이벤트 ────────────────────────── */
 document.addEventListener('click',function(e){
   var el=e.target.closest?e.target.closest('[data-act]'):null;
@@ -4012,6 +5202,15 @@ document.addEventListener('click',function(e){
 document.addEventListener('input',function(e){
   var el=e.target, hk=el.getAttribute&&el.getAttribute('data-hf');
   if(hk){ if(!ui.hourDraft) ui.hourDraft={}; ui.hourDraft[hk]=el.value; return; }
+  var mfk=el.getAttribute&&el.getAttribute('data-mf');
+  if(mfk){ var mfs2=meetFormState(); if(mfk==='cap') mfs2.cap=parseInt(el.value,10)||8; else mfs2[mfk]=el.value; return; }
+  if(el.id==='statsPubSearch'){
+    statsOpt().q=el.value;
+    render();
+    var sne=document.getElementById('statsPubSearch');
+    if(sne){ try{ sne.focus(); sne.setSelectionRange(sne.value.length,sne.value.length); }catch(e2){} }
+    return;
+  }
   var xlk=el.getAttribute&&el.getAttribute('data-xl');
   if(xlk){ if(ui.xl) ui.xl[xlk]=el.value; return; }
   var k=el.getAttribute&&el.getAttribute('data-nm');
@@ -4025,6 +5224,7 @@ document.addEventListener('change',function(e){
   var el=e.target;
   if(el && el.id==='bkFile'){ bkFilePicked(el); return; }
   if(el && el.id==='xlFile'){ xlFilePicked(el); return; }
+  if(el && el.id==='statsPubMonth'){ statsOpt().month=el.value||todayYmd().slice(0,7); render(); return; }
   var xls=el.getAttribute&&el.getAttribute('data-xlsel');
   if(xls){
     xlSync();
