@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#2f6fed">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="쉬운봉사">
+<meta name="application-name" content="쉬운봉사">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -447,6 +448,8 @@ nav.tabs button .tb{position:absolute;top:1px;left:50%;margin-left:6px;backgroun
 
 /* ────────────────────────── 상수 · 상태 ────────────────────────── */
 var LS_DATA='hj_service_v1', LS_META='hj_service_meta_v1', LS_SESS='hj_service_session_v1';
+/* 앱 버전 — 패치할 때마다 한 단계씩 올린다 (v1 → v1.1 → v1.2 …) */
+var APP_VER='v1.1';
 /* 기본 실시간 연동 주소 — 링크만 열면 자동으로 연결된다 (관리 → 실시간 연동에서 변경/해제 가능) */
 var DEFAULT_FB_URL='https://myny-service-default-rtdb.asia-southeast1.firebasedatabase.app';
 var COLLS=['users','zones','meetings','assignments','stands','hours','recurring','groups'];
@@ -1457,7 +1460,7 @@ function loginHTML(){
       ?'<button class="btn ghost full" type="button" data-act="authLogin">← 로그인으로 돌아가기</button>'
       :('<button class="btn ghost full" type="button" data-act="authSignup">가입하기</button>'
         +'<button type="button" data-act="forgotPin" style="background:none;border:0;padding:12px 0 0;font:inherit;font-size:13.5px;font-weight:700;color:var(--brand);text-decoration:underline;width:100%">비밀번호를 잊어버리셨나요?</button>'))
-    +'<p class="hint" style="text-align:center;margin-top:auto">만든 사람: 정현진 · v1</p>'
+    +'<p class="hint" style="text-align:center;margin-top:auto">만든 사람: 정현진 · '+APP_VER+'</p>'
     +'</div>';
 }
 function showLoginError(msg){
@@ -2402,7 +2405,7 @@ function viewStand(){
   return '<div class="pad">'
     +dateCard(d,'standDate')
     +'<div class="sechead">'+fmtDate(d)+' 전시대 <span class="muted sm">'+list.length+'건</span></div>'
-    +(list.length?list.map(standCard).join(''):emptyCard('이 날짜에는 전시대가 없습니다','관리자 탭 → 전시대에서 추가할 수 있습니다'))
+    +(list.length?list.map(standCard).join(''):emptyCard('이 날짜에는 전시대가 없습니다',''))
     +'</div>';
 }
 function standCard(s){
@@ -2622,7 +2625,7 @@ function adminHead(title,summary,sumId){
 function totalHouseholds(){ return db.zones.reduce(function(s,z){ return s+(z.households||[]).length; },0); }
 function fbStateLabel(){ return db.settings.fbUrl ? (sync.state==='online'?'연결됨':'설정됨') : '로컬 모드'; }
 /* 설정 목록 화면 — 항목을 연기 전용 설정 페이지로 (항목 순서는 순서 편집으로 바꾼다) */
-var ADMIN_DEFAULT_ORDER=['users','groups','zones','map','meets','stands','stats','fb','info'];
+var ADMIN_DEFAULT_ORDER=['users','groups','zones','map','meets','stats','fb','info'];
 
 function getAdminOrderKeys(){
   var saved=db&&db.settings&&Array.isArray(db.settings.adminOrder)?db.settings.adminOrder:[];
@@ -2661,10 +2664,9 @@ function viewAdmin(){
     zones:['adminZones','🗺','구역·세대 관리','구역 '+db.zones.length+'개 · 세대 '+totalHouseholds()+'곳',0],
     map:['adminMap','🗺','지도','구역 '+db.zones.length+'개 · 경계 '+db.zones.filter(zoneHasPath).length+'개',0],
     meets:['adminMeets','📅','봉사계획','봉사계획 '+db.recurring.length+'건',0],
-    stands:['adminStands','🪧','전시대','전시대 '+db.stands.length+'건',0],
     stats:['adminStats','📊','통계','전도인 '+approvedUsers().length+'명 · 구역 '+db.zones.length+'개',0],
     fb:['adminFb','☁️','실시간 연동',fbStateLabel(),0],
-    info:['adminInfo','ℹ️','앱 정보','쉬운봉사 · v1',0]
+    info:['adminInfo','ℹ️','앱 정보','쉬운봉사 · '+APP_VER,0]
   };
   var keys=getAdminOrderKeys();
   var editing=!!ui.adminEditOrder;
@@ -3011,7 +3013,7 @@ function viewAdminFb(){
 function viewAdminInfo(){
   return adminHead('ℹ️ 앱 정보','')
     +'<div class="card"><div class="ttl" style="font-size:14px">쉬운봉사</div>'
-    +'<p class="hint" style="margin-top:6px">회중 봉사 일정·구역·전시대·봉사시간을 한 화면에서 관리하는 앱입니다. 만든 사람: 정현진 · v1</p>'
+    +'<p class="hint" style="margin-top:6px">회중 봉사 일정·구역·전시대·봉사시간을 한 화면에서 관리하는 앱입니다. 만든 사람: 정현진 · '+APP_VER+'</p>'
     +'<p class="hint">입력한 구역·세대 주소와 봉사 기록은 서버에 저장되며, 회중 봉사 목적으로만 사용합니다.</p>'
     +'<div class="badges"><span class="badge">회원 '+approvedUsers().length+'명</span>'
     +'<span class="badge">구역 '+db.zones.length+'개</span><span class="badge">세대 '+totalHouseholds()+'곳</span>'
@@ -3254,7 +3256,7 @@ function renderZoneHistorySheet(sheet){
 
 /* ── 봉사계획 추가·수정 시트 · 날짜별 예외(오늘만 수정 / 이 날 빼기) ── */
 /* 봉사형태 — 여러 개 고를 수 있고, 비어 있으면 전체(제한 없음) */
-var MEET_KINDS=[['general','일반'],['phone','전화'],['letter','편지'],['remote','격지']];
+var MEET_KINDS=[['general','호별'],['phone','전화'],['letter','편지'],['remote','격지'],['stand','전시대'],['zoom','줌'],['street','가두'],['return','재방문'],['group','집단봉사']];
 function meetTypes(m){
   var t=(m&&m.types)||[];
   if(!Array.isArray(t)) return [];
@@ -5074,7 +5076,11 @@ function renderStatsPublishersHTML(db, opt) {
     phone:   { label: '전화',       sessions: 0, participations: 0, uniq: {}, color: '#0f9d58' },
     letter:  { label: '편지',       sessions: 0, participations: 0, uniq: {}, color: '#f59e0b' },
     remote:  { label: '격지',       sessions: 0, participations: 0, uniq: {}, color: '#8b5cf6' },
-    stand:   { label: '전시대',     sessions: 0, participations: 0, uniq: {}, color: '#ec4899' }
+    stand:   { label: '전시대',     sessions: 0, participations: 0, uniq: {}, color: '#ec4899' },
+    zoom:    { label: '줌',         sessions: 0, participations: 0, uniq: {}, color: '#14b8a6' },
+    street:  { label: '가두',       sessions: 0, participations: 0, uniq: {}, color: '#f97316' },
+    'return': { label: '재방문',    sessions: 0, participations: 0, uniq: {}, color: '#a855f7' },
+    group:   { label: '집단봉사',   sessions: 0, participations: 0, uniq: {}, color: '#64748b' }
   };
 
   for (i = 0; i < meetings.length; i++) {
@@ -5174,7 +5180,7 @@ function renderStatsPublishersHTML(db, opt) {
   }
   html += '</div></div>';
 
-  var order = ['general', 'stand', 'phone', 'letter', 'remote'];
+  var order = ['general', 'stand', 'phone', 'letter', 'remote', 'zoom', 'street', 'return', 'group'];
   var maxPart = 1;
   for (i = 0; i < order.length; i++) {
     if (typeStats[order[i]].participations > maxPart) maxPart = typeStats[order[i]].participations;
