@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="강화 시험">
+<title>강화 외형 시험</title>
+<style>
+  :root{
+    --bg:#0b1120; --panel:#111a2e; --line:#1f2c48; --ink:#e8eefc; --mut:#7f8da8;
+    --w:#ffffff; --c:#6fd8ff; --v:#b48bff; --g:#ffc94a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;overflow-x:hidden}
+  body{
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+    padding:22px 16px calc(34px + env(safe-area-inset-bottom));
+    touch-action:manipulation;
+  }
+  h1{font-size:18px;margin:4px 0 2px;letter-spacing:-.3px}
+  .sub{font-size:12px;color:var(--mut);margin:0 0 16px}
+  .stage{
+    position:relative;width:264px;height:264px;border-radius:26px;overflow:hidden;
+    background:radial-gradient(circle at 50% 45%,#1b2744 0%,#0e1526 72%);
+    border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .stage.flash{animation:stageflash .45s ease-out}
+  @keyframes stageflash{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55) inset}100%{box-shadow:0 0 0 26px rgba(255,255,255,0) inset}}
+  .sprite{
+    width:144px;height:144px;position:relative;z-index:2;
+    background:url(assets/sword_base.png) center/144px 144px no-repeat;
+    image-rendering:pixelated;
+  }
+  .sprite.g5{
+    filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 15px rgba(255,255,255,.6));
+  }
+  .sprite.g10{
+    background-image:url(assets/shimmer_cyan.png);
+    background-size:864px 144px;background-position:0 0;background-repeat:no-repeat;
+    animation:shim .6s steps(6) infinite, breathe 1.5s ease-in-out infinite alternate;
+  }
+  .sprite.g15{
+    background-image:url(assets/shimmer_violet.png);
+    background-size:864px 144px;background-position:0 0;background-repeat:no-repeat;
+    animation:shim .55s steps(6) infinite, breathe 1.2s ease-in-out infinite alternate;
+  }
+  .sprite.g20{
+    background-image:url(assets/shimmer_amber.png);
+    background-size:864px 144px;background-position:0 0;background-repeat:no-repeat;
+    animation:shim .45s steps(6) infinite, breathe .9s ease-in-out infinite alternate;
+  }
+  @keyframes shim{from{background-position:0 0}to{background-position:-864px 0}}
+  .sprite.g10{--gl:var(--c)} .sprite.g15{--gl:var(--v)} .sprite.g20{--gl:var(--g)}
+  .sprite.g10,.sprite.g15,.sprite.g20{
+    filter:drop-shadow(0 0 5px var(--gl)) drop-shadow(0 0 18px var(--gl)) drop-shadow(0 0 34px rgba(255,255,255,.25));
+  }
+  @keyframes breathe{
+    from{filter:drop-shadow(0 0 4px var(--gl)) drop-shadow(0 0 12px var(--gl)) drop-shadow(0 0 24px rgba(255,255,255,.18))}
+    to{filter:drop-shadow(0 0 7px var(--gl)) drop-shadow(0 0 24px var(--gl)) drop-shadow(0 0 46px rgba(255,255,255,.32))}
+  }
+  .halo{position:absolute;width:210px;height:210px;border-radius:50%;z-index:1;opacity:0;transition:opacity .25s;filter:blur(10px)}
+  .stage.t5 .halo{opacity:.22;background:radial-gradient(circle,rgba(255,255,255,.8),transparent 70%)}
+  .stage.t10 .halo{opacity:.3;background:radial-gradient(circle,rgba(111,216,255,.85),transparent 70%)}
+  .stage.t15 .halo{opacity:.32;background:radial-gradient(circle,rgba(180,139,255,.9),transparent 70%)}
+  .stage.t20 .halo{opacity:.4;background:radial-gradient(circle,rgba(255,201,74,.95),transparent 70%)}
+  .burst{
+    position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);
+    font-size:26px;font-weight:800;letter-spacing:-.5px;text-shadow:0 0 14px currentColor;
+    opacity:0;pointer-events:none;white-space:nowrap;
+  }
+  .burst.show{animation:burst 1.15s ease-out}
+  @keyframes burst{
+    0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}
+    18%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
+    75%{opacity:1}
+    100%{opacity:0;transform:translate(-50%,-78%) scale(1)}
+  }
+  .lvrow{display:flex;align-items:baseline;gap:10px;margin:16px 0 12px}
+  #lv{font-size:40px;font-weight:900;letter-spacing:-1px;line-height:1}
+  #tier{font-size:14px;color:var(--mut)}
+  #tier.w{color:#fff} #tier.c{color:var(--c)} #tier.v{color:var(--v)} #tier.g{color:var(--g)}
+  .bar{display:flex;gap:8px;width:264px}
+  .btn{
+    flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:14px;padding:13px 14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.main{flex:1;background:#2e6bff;border-color:#3f7bff;color:#fff}
+  .chips{display:flex;gap:6px;margin:14px 0 0;flex-wrap:wrap;justify-content:center;max-width:300px}
+  .chips button{
+    border:1px solid var(--line);background:#0f1729;color:#9fb0d0;border-radius:999px;
+    padding:6px 11px;font-size:12px;font-family:inherit;cursor:pointer;
+  }
+  .note{font-size:12px;color:var(--mut);margin:16px 0 0;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+  <h1>⚔️ 강화 외형 시험</h1>
+  <p class="sub">Pixemith 팩 · 같은 검에 단계별 빛 입히기</p>
+
+  <div class="stage" id="stage">
+    <div class="halo"></div>
+    <div class="sprite" id="sprite"></div>
+    <div class="burst" id="burst"></div>
+  </div>
+
+  <div class="lvrow"><span id="lv">+0</span><span id="tier">기본</span></div>
+
+  <div class="bar">
+    <button class="btn" id="minus" aria-label="내리기">−</button>
+    <button class="btn main" id="plus">강화 +1</button>
+    <button class="btn" id="reset">초기화</button>
+  </div>
+
+  <div class="chips" id="chips">
+    <button data-jump="0">+0</button>
+    <button data-jump="5">+5</button>
+    <button data-jump="10">+10</button>
+    <button data-jump="15">+15</button>
+    <button data-jump="20">+20</button>
+  </div>
+
+  <p class="note">+5 흰빛 · +10 푸른 검광 · +15 보랏빛 검광 · +20 황금빛<br>(검 6종에만 shimmer 애니메이션이 있어요)</p>
+
+<script>
+(function(){
+  var MAX=20, lv=0;
+  var stage=document.getElementById('stage'), sprite=document.getElementById('sprite');
+  var lvEl=document.getElementById('lv'), tierEl=document.getElementById('tier');
+  var burst=document.getElementById('burst');
+
+  function tierOf(n){
+    if(n>=20) return {key:'g20', name:'황금빛', cls:'g', glow:'#ffc94a'};
+    if(n>=15) return {key:'g15', name:'보랏빛 검광', cls:'v', glow:'#b48bff'};
+    if(n>=10) return {key:'g10', name:'푸른 검광', cls:'c', glow:'#6fd8ff'};
+    if(n>=5)  return {key:'g5',  name:'흰빛', cls:'w', glow:'#ffffff'};
+    return {key:'', name:'기본', cls:'', glow:''};
+  }
+
+  function render(prev){
+    var t=tierOf(lv);
+    lvEl.textContent='+'+lv;
+    tierEl.textContent=t.name;
+    tierEl.className=t.cls;
+    sprite.className='sprite'+(t.key?' '+t.key:'');
+    stage.className='stage'+(t.key?' t'+(t.key==='g5'?'5':t.key==='g10'?'10':t.key==='g15'?'15':'20'):'');
+    if(prev!==undefined && prev!==t.key && t.key){
+      var labels={'g5':'+5 · 흰빛','g10':'+10 · 푸른 검광','g15':'+15 · 보랏빛 검광','g20':'+20 · 황금빛'};
+      burst.textContent=labels[t.key]; burst.style.color=t.glow;
+      burst.classList.remove('show'); void burst.offsetWidth; burst.classList.add('show');
+      stage.classList.remove('flash'); void stage.offsetWidth; stage.classList.add('flash');
+    }
+  }
+
+  function set(n){
+    n=Math.max(0,Math.min(MAX,n));
+    var prev=tierOf(lv).key;
+    lv=n; render(prev);
+  }
+
+  document.getElementById('plus').onclick=function(){ if(lv<MAX) set(lv+1); };
+  document.getElementById('minus').onclick=function(){ set(lv-1); };
+  document.getElementById('reset').onclick=function(){ set(0); };
+  document.getElementById('chips').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-jump]'); if(!b) return; set(parseInt(b.getAttribute('data-jump'),10));
+  });
+  render();
+})();
+</script>
+</body>
+</html>
