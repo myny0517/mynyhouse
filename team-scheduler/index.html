@@ -2352,6 +2352,7 @@ function syncKakaoObjects(){
         path: path, strokeWeight: 4, strokeColor: mm.m.color, strokeOpacity: 0.8, strokeStyle: "solid", zIndex: 1
       });
       line.setMap(kakaoMap);
+      line.__tschedKind = "line";
       kakaoObjs.push(line);
     }
     mm.pins.forEach(function(p){
@@ -2373,6 +2374,7 @@ function syncKakaoObjects(){
         content: wrap, xAnchor: 0.5, yAnchor: 1.0, zIndex: 3, clickable: true
       });
       ov.setMap(kakaoMap);
+      ov.__tschedKind = "pin";
       kakaoObjs.push(ov);
       bounds.extend(new kakao.maps.LatLng(p.lat, p.lng));
     });
