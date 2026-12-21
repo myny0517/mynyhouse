@@ -293,6 +293,8 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height
 .mapstatus.warn{background:rgba(180,83,9,.9);}
 /* 핀(방문 순번) */
 .mpin-wrap{background:none !important;border:0 !important;}
+.mpin-cur{position:relative;width:30px;height:36px;background:none;border:0;cursor:pointer;}
+.mpin-cur .mpin{position:absolute;left:0;top:0;}
 .mpin{
   width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
   border:2px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.42);
@@ -2009,8 +2011,15 @@ function doImport(){
 
 /* ================= 지도 / 동선 ================= */
 var KAKAO_REST_KEY = "6fa5c3fb82294fbb9b0df30705766307";
+var KAKAO_JS_KEY = "67c1e2e7c712b68c84bd9f2984fd9229";
+var KAKAO_SDK_URL = "https://dapi.kakao.com/v2/maps/sdk.js?appkey=" + KAKAO_JS_KEY + "&autoload=false";
 var GEO_TIMEOUT = 9000;
 var PROJ_CENTER = [35.8242, 127.1480];   /* 전주 시청 부근 — 표시할 위치가 없을 때 기본 중심 */
+/* 지도 엔진: 카카오맵 JS SDK 우선, SDK를 못 불러오면 로컬 Leaflet으로 폴백 */
+var mapSdkState = "idle";   /* idle | loading | ready | fail */
+var mapSdkErr = null, mapSdkWaiters = [];
+var mapEngine = "";         /* "kakao" | "leaflet" */
+var kakaoMap = null, kakaoMapHost = null, kakaoObjs = [];
 var leafletMap = null, mapObjLayer = null, mapFitKey = "";
 var geoBusy = false;
 var geoPending = {};
@@ -2209,9 +2218,76 @@ function renderMap(){
   ensureGeocodes(ds);
 }
 
+/* 카카오맵 JS SDK 로드 (autoload=false → kakao.maps.load 콜백) */
+function mapSdkLoad(cb){
+  if(mapSdkState === "ready"){ cb(null); return; }
+  if(mapSdkState === "fail"){ cb(mapSdkErr || new Error("sdk fail")); return; }
+  mapSdkWaiters.push(cb);
+  if(mapSdkState === "loading") return;
+  mapSdkState = "loading";
+  var done = false;
+  function finish(err){
+    if(done) return;
+    done = true;
+    mapSdkErr = err || null;
+    mapSdkState = err ? "fail" : "ready";
+    var ws = mapSdkWaiters.slice(); mapSdkWaiters = [];
+    ws.forEach(function(f){ try{ f(mapSdkErr); }catch(e){} });
+  }
+  var s = document.createElement("script");
+  s.src = KAKAO_SDK_URL; s.async = true;
+  s.onload = function(){
+    try{
+      if(!window.kakao || !window.kakao.maps) throw new Error("kakao.maps 없음");
+      if(typeof window.kakao.maps.load === "function") window.kakao.maps.load(function(){ finish(null); });
+      else finish(null);
+    }catch(e){ finish(e); }
+  };
+  s.onerror = function(){ finish(new Error("script error")); };
+  document.head.appendChild(s);
+  setTimeout(function(){ if(!done) finish(new Error("timeout")); }, 8000);
+}
+function kakaoReady(){
+  return !!(window.kakao && window.kakao.maps && typeof window.kakao.maps.Map === "function");
+}
+
 function initMap(){
   var host = document.getElementById("mapHost");
   if(!host) return null;
+  if(mapSdkState === "idle" || mapSdkState === "loading"){
+    host.classList.add("offline");
+    host.textContent = "지도를 불러오는 중…";
+    mapSdkLoad(function(){
+      if(state.view !== "map") return;
+      var h2 = document.getElementById("mapHost") || host;
+      h2.classList.remove("offline"); h2.textContent = "";
+      mapFitKey = "";
+      initMap(); syncMapObjects(); updateMapStatus();
+    });
+    return null;
+  }
+  if(mapSdkState === "ready" && kakaoReady()){
+    var km = initKakaoMap(host);
+    if(km){ mapEngine = "kakao"; return km; }
+  }
+  mapEngine = "leaflet";
+  return initLeafletMap(host);
+}
+
+function initKakaoMap(host){
+  if(kakaoMap && kakaoMapHost === host) return kakaoMap;
+  if(kakaoMap){ kakaoMap = null; kakaoObjs = []; }
+  try{
+    kakaoMap = new kakao.maps.Map(host, { center: new kakao.maps.LatLng(PROJ_CENTER[0], PROJ_CENTER[1]), level: 7 });
+  }catch(e){ kakaoMap = null; return null; }
+  kakaoMapHost = host;
+  mapFitKey = "";
+  try{ kakaoMap.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT); }catch(e){}
+  setTimeout(function(){ try{ if(kakaoMap && kakaoMapHost === host) kakaoMap.relayout(); }catch(e){} }, 60);
+  return kakaoMap;
+}
+
+function initLeafletMap(host){
   if(typeof window.L === "undefined" || !window.L.map){
     host.classList.add("offline");
     host.innerHTML = "지도를 불러오지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 열어 주세요.";
@@ -2236,44 +2312,117 @@ function initMap(){
   return leafletMap;
 }
 
-function syncMapObjects(){
-  if(!leafletMap || !mapObjLayer) return;
-  mapObjLayer.clearLayers();
+/* 지도에 그릴 핀·선 — 엔진(카카오/Leaflet) 공통 스펙 */
+function buildMapSpec(){
   var ds = iso(state.cursor);
   var mems = filteredMembers();
-  var allPts = [], sig = [];
+  var out = { ds: ds, members: [], allPts: [], sig: [] };
   mems.forEach(function(m){
     var ids = routeOrderFor(ds, m.id);
     var list = ids.map(findEvent).filter(function(e){ return e && e.memberId === m.id; });
     var pts = list.filter(hasGeo);
-    if(pts.length >= 2){
-      L.polyline(pts.map(function(e){ return [e.lat, e.lng]; }), {
-        color: m.color, weight: 4, opacity: 0.8, lineJoin: "round", lineCap: "round"
-      }).addTo(mapObjLayer);
-    }
+    var pins = [];
     list.forEach(function(e, i){
       if(!hasGeo(e)) return;
-      var icon = L.divIcon({
-        className: "mpin-wrap",
-        html: '<div class="mpin" style="background:' + m.color + '"><span>' + (i + 1) + '</span></div>',
-        iconSize: [30, 30], iconAnchor: [15, 28]
+      pins.push({ ev: e, num: i + 1, lat: e.lat, lng: e.lng, color: m.color });
+      out.allPts.push([e.lat, e.lng]);
+      out.sig.push(e.id + ":" + e.lat + "," + e.lng);
+    });
+    out.members.push({ m: m, pts: pts, pins: pins });
+  });
+  out.sig.sort();
+  out.key = ds + "|" + state.mapFilter + "|" + out.sig.join(";");
+  return out;
+}
+
+function clearKakaoObjects(){
+  kakaoObjs.forEach(function(o){ try{ o.setMap(null); }catch(e){} });
+  kakaoObjs = [];
+}
+
+function syncKakaoObjects(){
+  if(!kakaoMap) return;
+  clearKakaoObjects();
+  var spec = buildMapSpec();
+  var bounds = new kakao.maps.LatLngBounds();
+  spec.members.forEach(function(mm){
+    if(mm.pts.length >= 2){
+      var path = mm.pts.map(function(e){ return new kakao.maps.LatLng(e.lat, e.lng); });
+      var line = new kakao.maps.Polyline({
+        path: path, strokeWeight: 4, strokeColor: mm.m.color, strokeOpacity: 0.8, strokeStyle: "solid", zIndex: 1
       });
-      var mk = L.marker([e.lat, e.lng], { icon: icon, keyboard: true, title: (e.name || "") + " " + (i + 1) + "번" });
-      mk.on("click", function(){ openMapDetail(e.id); });
-      mk.addTo(mapObjLayer);
-      allPts.push([e.lat, e.lng]);
-      sig.push(e.id + ":" + e.lat + "," + e.lng);
+      line.setMap(kakaoMap);
+      kakaoObjs.push(line);
+    }
+    mm.pins.forEach(function(p){
+      var wrap = document.createElement("div");
+      wrap.className = "mpin-cur";
+      wrap.setAttribute("title", (p.ev.name || "") + " " + p.num + "번");
+      wrap.setAttribute("role", "button");
+      wrap.setAttribute("aria-label", (p.ev.name || "") + " " + p.num + "번 방문");
+      var pin = document.createElement("div");
+      pin.className = "mpin";
+      pin.style.background = p.color;
+      var sp = document.createElement("span");
+      sp.textContent = String(p.num);
+      pin.appendChild(sp);
+      wrap.appendChild(pin);
+      wrap.addEventListener("click", function(ev){ if(ev && ev.stopPropagation) ev.stopPropagation(); openMapDetail(p.ev.id); });
+      var ov = new kakao.maps.CustomOverlay({
+        position: new kakao.maps.LatLng(p.lat, p.lng),
+        content: wrap, xAnchor: 0.5, yAnchor: 1.0, zIndex: 3, clickable: true
+      });
+      ov.setMap(kakaoMap);
+      kakaoObjs.push(ov);
+      bounds.extend(new kakao.maps.LatLng(p.lat, p.lng));
     });
   });
-  sig.sort();
-  var key = ds + "|" + state.mapFilter + "|" + sig.join(";");
-  if(key !== mapFitKey && allPts.length){
-    mapFitKey = key;
+  if(spec.key !== mapFitKey && spec.allPts.length){
+    mapFitKey = spec.key;
     try{
-      if(allPts.length === 1){ leafletMap.setView(allPts[0], 15); }
-      else { leafletMap.fitBounds(L.latLngBounds(allPts), { padding: [28, 28], maxZoom: 15 }); }
+      if(spec.allPts.length === 1){
+        kakaoMap.setCenter(new kakao.maps.LatLng(spec.allPts[0][0], spec.allPts[0][1]));
+        kakaoMap.setLevel(4);
+      } else {
+        try{ kakaoMap.setBounds(bounds, 36, 36, 36, 36); }catch(e){ kakaoMap.setBounds(bounds); }
+      }
     }catch(e){}
   }
+}
+
+function syncLeafletObjects(){
+  if(!leafletMap || !mapObjLayer) return;
+  mapObjLayer.clearLayers();
+  var spec = buildMapSpec();
+  spec.members.forEach(function(mm){
+    if(mm.pts.length >= 2){
+      L.polyline(mm.pts.map(function(e){ return [e.lat, e.lng]; }), {
+        color: mm.m.color, weight: 4, opacity: 0.8, lineJoin: "round", lineCap: "round"
+      }).addTo(mapObjLayer);
+    }
+    mm.pins.forEach(function(p){
+      var icon = L.divIcon({
+        className: "mpin-wrap",
+        html: '<div class="mpin" style="background:' + p.color + '"><span>' + p.num + '</span></div>',
+        iconSize: [30, 30], iconAnchor: [15, 28]
+      });
+      var mk = L.marker([p.lat, p.lng], { icon: icon, keyboard: true, title: (p.ev.name || "") + " " + p.num + "번" });
+      mk.on("click", function(){ openMapDetail(p.ev.id); });
+      mk.addTo(mapObjLayer);
+    });
+  });
+  if(spec.key !== mapFitKey && spec.allPts.length){
+    mapFitKey = spec.key;
+    try{
+      if(spec.allPts.length === 1){ leafletMap.setView(spec.allPts[0], 15); }
+      else { leafletMap.fitBounds(L.latLngBounds(spec.allPts), { padding: [28, 28], maxZoom: 15 }); }
+    }catch(e){}
+  }
+}
+
+function syncMapObjects(){
+  if(mapEngine === "kakao" && kakaoMap){ syncKakaoObjects(); return; }
+  if(mapEngine === "leaflet" && leafletMap && mapObjLayer){ syncLeafletObjects(); return; }
 }
 
 function renderRouteList(){
@@ -2417,7 +2566,12 @@ function focusOnMap(id){
   var e = findEvent(id); if(!e || !hasGeo(e)) return;
   closeSheet();
   if(state.view !== "map"){ state.view = "map"; putCfg(); render(); return; }
-  try{ leafletMap.setView([e.lat, e.lng], 15); }catch(err){}
+  try{
+    if(mapEngine === "kakao" && kakaoMap){
+      kakaoMap.setCenter(new kakao.maps.LatLng(e.lat, e.lng));
+      kakaoMap.setLevel(4);
+    } else if(leafletMap){ leafletMap.setView([e.lat, e.lng], 15); }
+  }catch(err){}
 }
 
 /* ================= 확대 / 이동 ================= */
@@ -2608,7 +2762,13 @@ var rz = null;
 window.addEventListener("resize", function(){
   clearTimeout(rz);
   rz = setTimeout(function(){
-    if(state.view === "map"){ try{ if(leafletMap) leafletMap.invalidateSize(); }catch(e){} return; }
+    if(state.view === "map"){
+      try{
+        if(mapEngine === "kakao" && kakaoMap) kakaoMap.relayout();
+        else if(leafletMap) leafletMap.invalidateSize();
+      }catch(e){}
+      return;
+    }
     render();
   }, 180);
 });
@@ -2629,7 +2789,10 @@ window.__tsched = {
   keys: function(){ return lsKeys("tsched_"); },
   geocodeAddress: geocodeAddress, naverDirUrl: naverDirUrl, hasGeo: hasGeo,
   routeOrderFor: routeOrderFor, filteredMembers: filteredMembers, haversine: haversine,
-  getMap: function(){ return leafletMap; }, getMapLayer: function(){ return mapObjLayer; }
+  getMap: function(){ return mapEngine === "kakao" ? kakaoMap : leafletMap; },
+  getMapEngine: function(){ return mapEngine; }, getKakaoMap: function(){ return kakaoMap; },
+  getKakaoObjs: function(){ return kakaoObjs; },
+  getMapLayer: function(){ return mapObjLayer; }
 };
 })();
 </script>
