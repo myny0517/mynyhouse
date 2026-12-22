@@ -1638,8 +1638,11 @@ function tplBack(){
 /* ================= 붙여넣기 파서 ================= */
 function parseText(txt){
   var out = {};
-  var s = String(txt||"").replace(/\r/g,"");
-  if(!s.trim()) return out;
+  var raw = String(txt||"").replace(/\r/g,"");
+  if(!raw.trim()) return out;
+
+  /* 우렁총각 고객 상세 — '케어메모' 부터 '케어 내역' 전까지는 일정에 필요 없어 뺀다 */
+  var s = raw.replace(/(?:^|\n)\s*케어\s*메모[\s\S]*?(?=\n\s*케어\s*내역|$)/, "\n");
 
   var pm = s.match(/01[016789][\s\-\.]?\d{3,4}[\s\-\.]?\d{4}/);
   if(pm) out.phone = telHref(pm[0]);
@@ -1661,54 +1664,104 @@ function parseText(txt){
     var lines = s.split("\n").map(function(x){return x.trim();}).filter(Boolean);
     for(var i=0;i<lines.length;i++){
       var L = lines[i];
-      if(/^(?:고객|이름|성함|주소|연락처|전화|품목|메모)/.test(L)) continue;
+      if(/^(?:고객|이름|성함|주소|연락처|전화|품목|메모|케어|담당)/.test(L)) continue;
       if(/(시|군|구|동|로|길)\s*\d/.test(L)) continue;
       var m3 = L.match(/^([가-힣]{2,4})$/);
       if(m3){ out.name = m3[1]; break; }
     }
   }
 
+  function cleanAddr(a){ return String(a||"").replace(/\s*(?:지도\s*)?네이버\s*$/, "").trim(); }
   var am = s.match(/(?:주소|방문지|장소)\s*[:：]?\s*([^\n]{4,80})/);
-  if(am) out.address = am[1].trim();
+  if(am) out.address = cleanAddr(am[1]);
   if(!out.address){
     var segs = s.split(/[\n\/\|,;·]+/).map(function(t){ return t.trim(); }).filter(Boolean);
     for(var j=0;j<segs.length;j++){
       var A = segs[j];
       if(A.length>45) continue;
       if(/\d{2,3}[\s\-.]\d{3,4}[\s\-.]\d{4}/.test(A)) continue;
-      if(/(?:시|군|구)/.test(A) && /(?:동|읍|면|로|길|가)/.test(A)){ out.address = A; break; }
+      if(/(?:시|군|구)/.test(A) && /(?:동|읍|면|로|길|가)/.test(A)){ out.address = cleanAddr(A); break; }
     }
   }
   if(!out.address){
     var am2 = s.match(/([가-힣]{2,4}(?:시|도)?\s*[가-힣]{1,5}(?:시|군|구)\s+[가-힣0-9\-]{1,12}(?:동|읍|면|가|로|길)[0-9\-]*(?:\s+[0-9가-힣\-]{1,10})?)/);
-    if(am2) out.address = am2[1].trim();
+    if(am2) out.address = cleanAddr(am2[1]);
   }
 
-  var MAP = [
-    ["천정형","천정형 4웨이"],["4웨이","천정형 4웨이"],["사방","천정형 4웨이"],
-    ["포웨이","포웨이"],["원웨이","원웨이"],["1웨이","원웨이"],["냉난방기","냉난방기"],
-    ["벽걸이","벽걸이"],["스탠드","스탠드"],["투인원","투인원"],["2in1","투인원"],
-    ["아기사랑","아기사랑"],["드럼","드럼세탁기"],["통돌이","통돌이"],["건조기","건조기"],
-    ["냉장고","냉장고"],["김치냉장고","김치냉장고"],["공기청정기","공기청정기"],
-    ["식기세척기","식기세척기"],["후드","후드"],["오븐","오븐"],["에어컨","에어컨"],["세탁기","세탁기"]
-  ];
+  /* 우렁총각 '케어 내역' — 고객이 요청한 품목과 금액 */
+  var careDetails = [], careItems = [];
+  var cm = s.match(/케어\s*내역[ \t]*\n?([\s\S]*?)(?=\n\s*(?:케어\s*금액|합계|결제\s*예정|후기|담당자)|$)/);
+  if(cm){
+    var clines = cm[1].split("\n").map(function(x){ return x.trim(); }).filter(Boolean);
+    var cur = "";
+    clines.forEach(function(L){
+      if(/^[\d,]+\s*원/.test(L)){
+        if(cur){ careDetails.push(cur + " " + L); cur = ""; }
+      } else {
+        if(cur) careDetails.push(cur);
+        cur = L;
+      }
+    });
+    if(cur) careDetails.push(cur);
+    careDetails.forEach(function(D){
+      var t = D.replace(/\s*[\d,]+\s*원\s*$/, "").trim();
+      var k = t.replace(/\([^)]*\)/g, "").trim();
+      var it = "";
+      if(/건조기\s*이동/.test(k)) it = "건조기 이동";
+      else if(/건조기/.test(k)) it = "건조기";
+      else if(/아기사랑/.test(k)) it = "아기사랑";
+      else if(/통돌이/.test(k)) it = "통돌이";
+      else if(/드럼/.test(k)) it = "드럼";
+      else if(/천정형|4웨이|사방/.test(k)) it = "천정형 4웨이";
+      else if(/포웨이/.test(k)) it = "포웨이";
+      else if(/원웨이|1웨이/.test(k)) it = "원웨이";
+      else if(/냉난방기/.test(k)) it = "냉난방기";
+      else if(/벽걸이/.test(k)) it = "벽걸이";
+      else if(/스탠드/.test(k)) it = "스탠드";
+      else if(/투인원|2in1/i.test(k)) it = "투인원";
+      else if(/에어컨/.test(k)) it = "에어컨";
+      else it = k;
+      if(it && careItems.indexOf(it)<0) careItems.push(it);
+    });
+  }
+
   var items = [];
-  MAP.forEach(function(p){
-    if(s.indexOf(p[0])>=0 && items.indexOf(p[1])<0) items.push(p[1]);
-  });
-  CATEGORY_ORDER.forEach(function(g){
-    var hasOther = items.some(function(x){ return x!==g && itemCategory(x)===g; });
-    if(hasOther) items = items.filter(function(x){ return x!==g; });
-  });
+  if(careItems.length){
+    items = careItems;
+  } else {
+    var MAP = [
+      ["천정형","천정형 4웨이"],["4웨이","천정형 4웨이"],["사방","천정형 4웨이"],
+      ["포웨이","포웨이"],["원웨이","원웨이"],["1웨이","원웨이"],["냉난방기","냉난방기"],
+      ["벽걸이","벽걸이"],["스탠드","스탠드"],["투인원","투인원"],["2in1","투인원"],
+      ["아기사랑","아기사랑"],["드럼","드럼세탁기"],["통돌이","통돌이"],["건조기","건조기"],
+      ["냉장고","냉장고"],["김치냉장고","김치냉장고"],["공기청정기","공기청정기"],
+      ["식기세척기","식기세척기"],["후드","후드"],["오븐","오븐"],["에어컨","에어컨"],["세탁기","세탁기"]
+    ];
+    MAP.forEach(function(p){
+      if(s.indexOf(p[0])>=0 && items.indexOf(p[1])<0) items.push(p[1]);
+    });
+    CATEGORY_ORDER.forEach(function(g){
+      var hasOther = items.some(function(x){ return x!==g && itemCategory(x)===g; });
+      if(hasOther) items = items.filter(function(x){ return x!==g; });
+    });
+  }
   if(items.length) out.items = items;
+
+  /* 시간 범위(09:00~11:20) — 시작 시각과 소요 시간 */
+  var tr = s.match(/(\d{1,2})\s*[:：]\s*(\d{2})\s*(?:~|∼|–|—|-)\s*(\d{1,2})\s*[:：]\s*(\d{2})/);
+  if(tr){
+    var t1 = Number(tr[1])*60 + Number(tr[2]);
+    var t2 = Number(tr[3])*60 + Number(tr[4]);
+    if(t1>=START_MIN && t1<=END_MIN && t2>t1 && (t2-t1)<=720){ out.start = t1; out.dur = t2-t1; }
+  }
 
   var hm = s.match(/(\d+)\s*시간\s*(\d+)?\s*분?/);
   if(hm){
     var mins = Number(hm[1])*60 + (hm[2]? Number(hm[2]):0);
-    if(mins>=30 && mins<=480) out.dur = mins;
+    if(!out.dur && mins>=30 && mins<=480) out.dur = mins;
   } else {
     var mm = s.match(/(\d+)\s*분/);
-    if(mm){ var v=Number(mm[1]); if(v>=30 && v<=480) out.dur = v; }
+    if(mm){ var v=Number(mm[1]); if(!out.dur && v>=30 && v<=480) out.dur = v; }
   }
 
   var dm = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
@@ -1719,7 +1772,7 @@ function parseText(txt){
   }
 
   var tm = s.match(/(오전|오후|아침|저녁|점심)?\s*(\d{1,2})\s*(?::|시(?!간))\s*(\d{1,2})?\s*분?/);
-  if(tm){
+  if(tm && typeof out.start!=="number"){
     var hh = Number(tm[2]);
     var mm2 = tm[3]? Number(tm[3]):0;
     var ap = tm[1];
@@ -1730,6 +1783,44 @@ function parseText(txt){
       if(total>=START_MIN && total<=END_MIN) out.start = total;
     }
   }
+
+  /* 담당자 — 팀원 이름이 한 명만 맞으면 그 팀원으로 */
+  var mgrLines = [], mgrNames = [];
+  var dmg = s.match(/담당자\s*\n?([\s\S]*)$/);
+  if(dmg){
+    dmg[1].split("\n").map(function(x){ return x.trim(); }).filter(Boolean).forEach(function(L){
+      var tm2 = L.match(/(\d{1,2}\s*:\s*\d{2}\s*[~∼–—-]\s*\d{1,2}\s*:\s*\d{2})/);
+      var nmline = L.replace(/\s*\d{1,2}\s*:\s*\d{2}\s*[~∼–—-]\s*\d{1,2}\s*:\s*\d{2}\s*$/, "").trim();
+      var nmx = nmline.match(/^([가-힣]{2,4})\s*(?:주임|기사|팀장|사원|실장|대리)/);
+      if(!nmx) return;
+      if(mgrNames.indexOf(nmx[1])<0) mgrNames.push(nmx[1]);
+      mgrLines.push(nmline + (tm2 ? " " + tm2[1].replace(/\s+/g,"") : ""));
+    });
+  }
+  if(mgrNames.length){
+    out.managers = mgrNames;
+    try{
+      if(typeof state!=="undefined" && state && state.members && state.members.length){
+        var hitIds = [];
+        mgrNames.forEach(function(n){ state.members.forEach(function(m){ if(m.name===n && hitIds.indexOf(m.id)<0) hitIds.push(m.id); }); });
+        if(hitIds.length===1) out.memberId = hitIds[0];
+      }
+    }catch(e){}
+  }
+
+  /* 메모 — 케어 내역부터: 고객이 요청한 품목·금액·담당자 */
+  var memoLines = [];
+  if(careDetails.length) memoLines.push("케어 내역: " + careDetails.join(" / "));
+  var amt1 = (s.match(/케어\s*금액\s*\n?\s*([\d,]+\s*원)/)||[])[1] || "";
+  var disM = s.match(/후기\s*[·ㆍ∙]?\s*공유[^\n]*\n?\s*([\d,]+\s*원)/);
+  var disNote = (s.match(/\([^()\n]*후기[^()\n]*\)/)||[])[0] || "";
+  var pay = [];
+  if(amt1) pay.push("케어금액 " + amt1);
+  if(disM) pay.push("후기·공유 적용 시 " + disM[1] + (disNote ? " " + disNote : ""));
+  if(pay.length) memoLines.push(pay.join(" · "));
+  if(mgrLines.length) memoLines.push("담당자: " + mgrLines.join(", "));
+  if(memoLines.length) out.memo = memoLines.join("\n");
+
   return out;
 }
 
@@ -1743,7 +1834,7 @@ function openPaste(opts){
   };
   var html = ''
    + '<div class="sh-head"><div><div class="sh-title">📋 텍스트 붙여넣기</div>'
-   + '<div class="sh-sub">예약 문자를 붙여넣으면 이름·연락처·주소·품목을 채워 드려요</div></div>'
+   + '<div class="sh-sub">예약 문자나 우렁총각 고객 상세를 붙여넣으면 이름·연락처·주소·품목·시간을 채워 드려요</div></div>'
    + '<button class="xbtn" data-act="close" aria-label="닫기">✕</button></div>'
    + '<div class="field"><label>붙여넣을 내용</label>'
    + '<textarea class="inp" id="pasteBox" style="min-height:150px" placeholder="예) 김다솜 010-1234-5678 전주시 완산구 효자동 2시간 천정형 4웨이"></textarea></div>'
@@ -1773,7 +1864,7 @@ function runParse(){
   openForm({
     date: p.date || base.date,
     start: (typeof p.start==="number")? p.start : base.start,
-    memberId: base.memberId,
+    memberId: p.memberId || base.memberId,
     prefill: p
   });
   if(p.name || p.phone || p.address) toast("자동으로 채웠어요. 확인하고 저장하세요");
