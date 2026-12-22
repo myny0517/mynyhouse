@@ -67,6 +67,8 @@ header{
 .row3 .lbl{margin:0 2px 0 6px;font-size:13px;color:#5b6376;}
 .zbtn{width:44px;height:44px;border:1px solid #cfd5e0;background:#fff;border-radius:50%;font-size:18px;line-height:1;color:#4a5265;display:flex;align-items:center;justify-content:center;}
 .zval{min-width:30px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;color:#333b4d;}
+.row3 .jsep{width:1px;height:22px;background:#d9dee7;margin:0 2px;}
+.jbtn{height:44px;padding:0 10px;border:1px solid #cfd5e0;background:#fff;border-radius:999px;font-size:12.5px;font-weight:700;color:#4a5265;}
 
 /* ---------- grid ---------- */
 #gridwrap{padding:0;min-width:0;}
@@ -95,7 +97,7 @@ header{
 .cell.hour{border-top:1px solid #ccd5e4;}
 .cell.first{border-top:0;}
 .cell:active{background:#eef1ff;}
-.blocks{position:absolute;inset:0;pointer-events:none;}
+.blocks{position:absolute;inset:0;pointer-events:none;z-index:3;}
 .blk{
   position:absolute;pointer-events:auto;border-radius:6px;overflow:hidden;
   padding:2px 4px;border:1px solid var(--todo-bd);background:var(--todo-bg);color:var(--todo-tx);
@@ -119,6 +121,8 @@ header{
 .blk.done .rs{background:rgba(255,255,255,.24);color:#fff;border-color:rgba(255,255,255,.45);}
 .blk .nst{font-weight:500;font-size:10px;opacity:.75;margin-left:auto;padding-left:3px;flex:0 0 auto;}
 .nowline{position:absolute;left:0;right:0;height:0;border-top:2px solid #e0514a;z-index:5;pointer-events:none;}
+.tguide{position:absolute;left:46px;right:0;border-top:1px dashed rgba(74,79,214,.5);pointer-events:none;z-index:2;}
+.tguide span{position:absolute;right:4px;top:-9px;font-size:9.5px;font-weight:800;color:#4a4fd6;background:#ececff;border-radius:999px;padding:1px 6px;line-height:1.3;}
 .nowline::before{content:"";position:absolute;left:0;top:-4px;width:7px;height:7px;border-radius:50%;background:#e0514a;}
 
 /* ---------- 월간 달력 ---------- */
@@ -348,6 +352,32 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height
   #app{max-width:940px;}
   .sheet{max-width:600px;}
 }
+
+/* 사다리 배지·경고·체크박스 (1번) */
+.lbadge{display:inline-flex;align-items:center;font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;background:#eef2ff;color:#3b40b8;border:1px solid #d5daf8;line-height:1.3;white-space:nowrap;flex:0 0 auto;}
+.mh .mlad,.fchip .mlad,.rsec .mlad{display:inline-flex;gap:3px;flex-wrap:wrap;vertical-align:middle;}
+.mh .mlad{margin-top:2px;justify-content:center;}
+.fchip.on .lbadge{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.45);}
+.lwarn-tag{display:inline-flex;align-items:center;font-size:9.5px;font-weight:800;padding:0 4px;border-radius:4px;background:#fee2e2;color:#b91c1c;margin-left:3px;flex:0 0 auto;}
+.lwarn-box{margin:10px 0 6px;padding:9px 11px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:12.5px;font-weight:700;line-height:1.45;}
+.lchks{display:flex;gap:8px;flex-wrap:wrap;}
+.lchk{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid #d3d9e3;background:#fff;font-size:13px;font-weight:700;color:#2f3748;cursor:pointer;}
+.lchk input{width:16px;height:16px;margin:0;accent-color:#4a4fd6;}
+/* 현장 간 이동 거리·시간 (4번) */
+.rleg{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 24px;font-size:11.5px;font-weight:700;color:#5b6376;background:#f8f9fc;border-top:1px dashed #e2e6ef;font-variant-numeric:tabular-nums;}
+.rleg.miss{color:#8b93a5;font-weight:600;}
+
+/* 넓은 화면(아이패드 가로 등) 좌우 분할: 왼쪽 1/3 시간표 · 오른쪽 2/3 지도 */
+@media (min-width:900px){
+  #app{max-width:1280px;}
+  .splitwrap{display:flex;align-items:flex-start;gap:10px;padding:0 10px 24px;}
+  .splitleft{flex:0 0 34%;max-width:34%;min-width:0;}
+  .splitright{flex:1 1 66%;min-width:0;position:sticky;top:calc(var(--hdrH, 120px) + 6px);}
+  .splitright .mfilter{padding-top:4px;}
+  .splitright .splitmap .maphost{height:calc(100vh - 360px);min-height:300px;}
+  .splitright .maptools{margin-top:8px;}
+  .splitright .routebox{margin-top:10px;}
+}
 </style>
 </head>
 <body>
@@ -382,6 +412,10 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height
     <button class="zbtn" data-act="zoom" data-d="-1" aria-label="시간표 축소">−</button>
     <span class="zval" id="zLabel">0.8</span>
     <button class="zbtn" data-act="zoom" data-d="1" aria-label="시간표 확대">＋</button>
+    <span class="jsep"></span>
+    <button class="jbtn" data-act="jump" data-v="540">9시</button>
+    <button class="jbtn" data-act="jump" data-v="780">1시</button>
+    <button class="jbtn" data-act="jump" data-v="960">4시</button>
   </div>
 </header>
 
@@ -410,25 +444,67 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height
    ======================================================================= */
 var K_EV = "tsched_ev:", K_TPL = "tsched_tpl:", K_MEM = "tsched_members", K_CFG = "tsched_cfg";
 
-var START_MIN = 6*60, END_MIN = 19*60, SLOT = 30;
-var ROWS = (END_MIN-START_MIN)/SLOT;         /* 26 */
+var START_MIN = 5*60, END_MIN = 23*60, SLOT = 30;
+var ROWS = (END_MIN-START_MIN)/SLOT;         /* 36 */
 var GUTTER = 46, BASE_ROW = 30, MIN_COLW = 110;
 var WD = ["일","월","화","수","목","금","토"];
 var PALETTE = ["#4a4fd6","#0b7c62","#c2410c","#2563eb","#9333ea","#b83280","#7a5b00","#475569"];
 var DEFAULT_MEMBERS = [
-  { id:"m_default_1", name:"정현진", color:"#4a4fd6" },
-  { id:"m_default_2", name:"팀원 1", color:"#0b7c62" },
-  { id:"m_default_3", name:"팀원 2", color:"#c2410c" }
+  { id:"m_default_1", name:"정현진", color:"#4a4fd6", ladders:[] },
+  { id:"m_default_2", name:"팀원 1", color:"#0b7c62", ladders:[] },
+  { id:"m_default_3", name:"팀원 2", color:"#c2410c", ladders:[] }
 ];
-var DEFAULT_PRESETS = ["천정형 4웨이","벽걸이","스탠드","투인원","드럼세탁기","통돌이","건조기","기타"];
+var DEFAULT_PRESETS = ["4웨이","벽걸이","스탠드","투인원","드럼세탁기","통돌이","건조기","기타"];
 
 /* 관리 품목 2단계 분류 (대분류 3종 → 세부 품목) */
 var ITEM_GROUPS = [
-  { key:"에어컨", subs:["투인원","스탠드","벽걸이","원웨이","포웨이","냉난방기"] },
+  { key:"에어컨", subs:["투인원","스탠드","벽걸이","1웨이","4웨이","냉난방기"] },
   { key:"세탁기", subs:["드럼","통돌이","아기사랑"] },
   { key:"건조기", subs:["건조기","이동"] }
 ];
 var CATEGORY_ORDER = ["에어컨","세탁기","건조기"];
+
+/* 8번: 품목 이름 정규화 (4웨이 / 1웨이) */
+function normalizeItemName(raw){
+  var s = String(raw == null ? "" : raw).trim();
+  if(!s) return "";
+  var c = s.replace(/\s+/g, "");
+  if(/^(?:천[정장]형)?(?:포웨이|4웨이|4way)$/i.test(c)) return "4웨이";
+  if(/^(?:천[정장]형)?(?:원웨이|1웨이|1way)$/i.test(c)) return "1웨이";
+  return s;
+}
+function normalizeItemList(arr){
+  var out = [];
+  (Array.isArray(arr) ? arr : []).forEach(function(v){
+    var n = normalizeItemName(v);
+    if(n && out.indexOf(n) < 0) out.push(n);
+  });
+  return out;
+}
+
+/* 1번: 팀원 보유 사다리 & 4웨이 경고 */
+var LADDER_SIZES = ["3단","4단","5단"];
+function normalizeLadders(arr){
+  var raw = Array.isArray(arr) ? arr : [];
+  return LADDER_SIZES.filter(function(sz){ return raw.indexOf(sz) >= 0; });
+}
+function ladderBadgesHTML(mem){
+  var ls = (mem && Array.isArray(mem.ladders)) ? normalizeLadders(mem.ladders) : [];
+  if(!ls.length) return "";
+  return '<span class="mlad">' + ls.map(function(sz){
+    return '<span class="lbadge">' + esc(sz) + '</span>';
+  }).join("") + '</span>';
+}
+function has4WayItem(items){
+  return (items || []).some(function(v){ return normalizeItemName(v) === "4웨이"; });
+}
+function memberCanHandle4Way(mem){
+  var ls = (mem && Array.isArray(mem.ladders)) ? mem.ladders : [];
+  return ls.indexOf("4단") >= 0 || ls.indexOf("5단") >= 0;
+}
+function needsLadderWarn(items, mem){
+  return has4WayItem(items) && !memberCanHandle4Way(mem);
+}
 
 function itemCategory(raw){
   var s = String(raw==null?"":raw).toLowerCase().replace(/\s+/g,"");
@@ -488,7 +564,7 @@ var DEFAULT_TEMPLATES = [
   { id:"t_after",  name:"작업 완료 안내", body:"{고객명} 고객님, {품목} 완료했습니다.\n이용해 주셔서 감사합니다." }
 ];
 function defaultTemplates(){ return DEFAULT_TEMPLATES.map(function(t){ return { id:t.id, name:t.name, body:t.body }; }); }
-function defaultMembers(){ return DEFAULT_MEMBERS.map(function(m){ return { id:m.id, name:m.name, color:m.color }; }); }
+function defaultMembers(){ return DEFAULT_MEMBERS.map(function(m){ return { id:m.id, name:m.name, color:m.color, ladders:[] }; }); }
 
 /* ================= helpers ================= */
 function pad(n){ return (n<10?"0":"")+n; }
@@ -554,7 +630,7 @@ function normalizeMember(x, idx){
   if(!nm) return null;
   var c = String(x.color || "").trim().toLowerCase();
   if(!/^#[0-9a-f]{6}$/.test(c)) c = PALETTE[(idx||0) % PALETTE.length];
-  return { id: String(x.id || uid("m")), name: nm, color: c };
+  return { id: String(x.id || uid("m")), name: nm, color: c, ladders: normalizeLadders(x.ladders), addr: String(x.addr||"").trim(), lat: (typeof x.lat==="number"&&isFinite(x.lat))?x.lat:null, lng: (typeof x.lng==="number"&&isFinite(x.lng))?x.lng:null };
 }
 
 function normalizeEvent(x, keyId){
@@ -578,7 +654,7 @@ function normalizeEvent(x, keyId){
     name: String(x.name || x.customer || "").trim(),
     phone: String(x.phone || "").trim(),
     address: String(x.address || "").trim(),
-    items: items.map(String),
+    items: normalizeItemList(items),
     memo: String(x.memo || "").trim(),
     done: !!x.done,
     createdAt: x.createdAt || "",
@@ -594,7 +670,7 @@ function load(){
   var c = jparse(lsGet(K_CFG)||"");
   if(c && typeof c==="object"){
     if(Array.isArray(c.presets) && c.presets.length){
-      var ps = c.presets.filter(function(x){ return typeof x==="string" && x.trim(); });
+      var ps = normalizeItemList(c.presets);
       if(ps.length) state.presets = ps;
     }
     if(c.view==="team"||c.view==="month"||c.view==="map") state.view = c.view;
@@ -802,17 +878,19 @@ function blkColorStyle(m, done){
   return "background:rgba("+rgb+",.14);border-color:rgba("+rgb+",.5);color:#1b2230;";
 }
 
-function renderGrid(){
-  if(state.view==="month"){ renderMonth(); return; }
-  if(state.view==="map"){ renderMap(); return; }
+function isSplitOn(){
+  try{ return state.view === "team" && window.innerWidth >= 900; }catch(e){ return false; }
+}
+function gridHTML(){
   var wrap = document.getElementById("gridwrap");
   var rowH = BASE_ROW * state.zoomH;
   var bodyH = ROWS * rowH;
-  var winW = (wrap && wrap.clientWidth) || window.innerWidth || 390;
+  var appW = Math.min(window.innerWidth || 390, 1280);
+  var winW = isSplitOn() ? Math.max(280, Math.round(appW * 0.34) - 24) : ((wrap && wrap.clientWidth) || window.innerWidth || 390);
   var mems = state.members;
   var n = mems.length;
   var avail = winW - GUTTER;
-  var colW = Math.max(MIN_COLW, Math.floor(avail / n));
+  var colW = Math.max(isSplitOn() ? 88 : MIN_COLW, Math.floor(avail / n));
   var totalW = GUTTER + colW * n;
   var big = colW >= 150;
   var ds = iso(state.cursor);
@@ -833,6 +911,7 @@ function renderGrid(){
     if(jobs.length) cnt = jobs.length+"건" + (done===jobs.length ? " ✓" : (done ? " · 완료 "+done : ""));
     h.push('<button class="mh" style="width:'+colW+'px" data-act="mh" data-id="'+esc(m.id)+'" title="'+esc(m.name)+' 팀원 시간으로 일정 추가">'
       +'<span class="mn"><i class="mdot" style="background:'+m.color+'"></i><span class="mtxt">'+esc(m.name)+'</span></span>'
+      + (ladderBadgesHTML(m)||'')
       +'<span class="mc">'+cnt+'</span></button>');
   });
   h.push('</div>');
@@ -877,6 +956,7 @@ function renderGrid(){
       var nameLine = '<div class="n">'
         + (rsTxt ? '<span class="rs">'+rsTxt+'</span>' : '')
         + '<span class="nm">'+esc(e.name||"이름 없음")+'</span>'
+        + (needsLadderWarn(e.items, mem) ? '<span class="lwarn-tag" title="4단·5단 사다리 없음">⚠사다리</span>' : '')
         + (!timeOn ? '<span class="nst">'+hhmm(e.start)+'</span>' : '')
         + '</div>';
       var posStyle = 'left:calc('+left+'% + 1px);width:calc('+wPct+'% - 2px);';
@@ -891,11 +971,53 @@ function renderGrid(){
     h.push('</div></div>');
   });
 
+  [ [9*60,"9시"], [13*60,"1시"], [16*60,"4시"] ].forEach(function(g){
+    if(g[0] > START_MIN && g[0] < END_MIN){
+      h.push('<div class="tguide" style="top:'+((g[0]-START_MIN)/SLOT*rowH)+'px"><span>'+g[1]+'</span></div>');
+    }
+  });
   if(ds===todayStr && nowMin>=START_MIN && nowMin<=END_MIN){
     h.push('<div class="nowline" style="top:'+((nowMin-START_MIN)/SLOT*rowH)+'px"></div>');
   }
   h.push('</div></div></div>');
+  return h.join("");
+}
+
+function renderGrid(){
+  if(state.view==="month"){ renderMonth(); return; }
+  if(state.view==="map"){ renderMap(); return; }
+  var wrap = document.getElementById("gridwrap");
+  if(!wrap) return;
+  if(isSplitOn()){ renderSplit(); return; }
+  wrap.innerHTML = gridHTML();
+}
+
+/* 아이패드 가로 등 넓은 화면(900px~): 왼쪽 1/3 팀원별 시간표 · 오른쪽 2/3 지도 */
+function renderSplit(){
+  var wrap = document.getElementById("gridwrap");
+  if(!wrap) return;
+  var ds = iso(state.cursor);
+  var hd = document.querySelector("header");
+  if(hd){ try{ document.documentElement.style.setProperty("--hdrH", hd.offsetHeight + "px"); }catch(e){} }
+  var h = [];
+  h.push('<div class="splitwrap">');
+  h.push('<div class="splitleft" id="splitLeft">' + gridHTML() + '</div>');
+  h.push('<div class="splitright" id="splitRight">');
+  h.push('<div class="mfilter" id="mapFilter">' + filterChipsHTML() + '</div>');
+  h.push('<div class="mapbox splitmap"><div id="mapHost" class="maphost"></div><div class="mapstatus" id="mapStatus"></div></div>');
+  h.push('<div class="maptools">'
+    + '<button class="btn primary" data-act="autosort">🧭 자동 동선 추천</button>'
+    + '<button class="btn ghost" data-act="autoassign">⚡ 최소 경로 자동 배정</button>'
+    + '<button class="btn ghost" data-act="georetry">↺ 위치 다시 확인</button>'
+    + '</div>');
+  h.push('<div class="routebox"><div class="rtopbar"><div><div class="rttl">방문 순서</div><div class="rsub" id="routeSub"></div></div></div><div id="routeList"></div></div>');
+  h.push('</div></div>');
   wrap.innerHTML = h.join("");
+  initMap();
+  syncMapObjects();
+  renderRouteList();
+  updateMapStatus();
+  ensureGeocodes(ds);
 }
 
 /* ---------- 월간 ---------- */
@@ -987,7 +1109,7 @@ function askConfirm(o){
    + '</div><button class="xbtn" data-act="askno" aria-label="닫기">✕</button></div>'
    + '<div class="btnrow" style="margin-top:14px">'
    +   '<button class="btn ghost" data-act="askno">취소</button>'
-   +   '<button class="btn danger" data-act="askyes">'+esc(o.yes||"삭제")+'</button>'
+   +   '<button class="btn '+(o.yesCls||"danger")+'" data-act="askyes">'+esc(o.yes||"삭제")+'</button>'
    + '</div>';
   openSheet(html);
 }
@@ -1013,7 +1135,7 @@ function renderMembersSheet(){
     var cnt = counts[m.id]||0;
     return '<div class="mrow">'
       + '<button class="mdotbtn" data-act="medit" data-id="'+esc(m.id)+'" aria-label="'+esc(m.name)+' 이름·색 수정"><i class="mdot big" style="background:'+m.color+'"></i></button>'
-      + '<button class="mname" data-act="medit" data-id="'+esc(m.id)+'"><span class="mn1">'+esc(m.name)+'</span><span class="cnt">일정 '+cnt+'건</span></button>'
+      + '<button class="mname" data-act="medit" data-id="'+esc(m.id)+'"><span class="mn1">'+esc(m.name)+'</span><span class="cnt">일정 '+cnt+'건</span>'+ladderBadgesHTML(m)+'</button>'
       + '<button class="minibtn" data-act="medit" data-id="'+esc(m.id)+'">수정</button>'
       + '<button class="minibtn del" data-act="mdel" data-id="'+esc(m.id)+'">삭제</button>'
       + '</div>';
@@ -1023,9 +1145,16 @@ function renderMembersSheet(){
     var sws = PALETTE.map(function(c){
       return '<button class="sw'+(c===ed.color?' on':'')+'" data-act="mcolor" data-v="'+c+'" style="--c:'+c+'" aria-label="색 '+c+'" aria-pressed="'+(c===ed.color?'true':'false')+'"><i></i></button>';
     }).join("");
+    var edLad = normalizeLadders(ed.ladders);
+    var lchks = LADDER_SIZES.map(function(sz){
+      var ck = edLad.indexOf(sz) >= 0;
+      return '<label class="lchk"><input type="checkbox" class="m_lad" value="'+sz+'"'+(ck?' checked':'')+'>'+sz+'</label>';
+    }).join("");
     editor = '<div class="section"><h4>'+(ed.id ? "팀원 수정" : "새 팀원")+'</h4>'
       + '<div class="field"><label>이름</label><input class="inp" id="m_name" value="'+esc(ed.name||"")+'" placeholder="팀원 이름" autocomplete="off"></div>'
       + '<div class="field"><label>색상</label><div class="pal" id="m_pal">'+sws+'</div></div>'
+      + '<div class="field"><label>보유 사다리 (중복 선택)</label><div class="lchks" id="m_lads">'+lchks+'</div></div>'
+      + '<div class="field"><label>출발지 주소</label><input class="inp" id="m_addr" value="'+esc(ed.addr||"")+'" placeholder="출발지 주소 (자동 루트용)" autocomplete="off"></div>'
       + '<div class="btnrow"><button class="btn ghost" data-act="mcancel">취소</button>'
       + '<button class="btn primary" data-act="msave">저장</button></div></div>';
   } else {
@@ -1041,21 +1170,40 @@ function renderMembersSheet(){
   if(nameEl){
     nameEl.addEventListener("input", function(){ if(window._memEdit) window._memEdit.name = this.value; });
   }
+  Array.prototype.forEach.call(document.querySelectorAll(".m_lad"), function(x){
+    x.addEventListener("change", function(){
+      if(!window._memEdit) return;
+      var ls = [];
+      Array.prototype.forEach.call(document.querySelectorAll(".m_lad"), function(y){ if(y.checked) ls.push(y.value); });
+      window._memEdit.ladders = normalizeLadders(ls);
+    });
+  });
 }
 function saveMember(){
   var ed = window._memEdit; if(!ed) return;
   var el = document.getElementById("m_name");
   var nm = (el ? el.value : (ed.name||"")).trim();
   if(!nm){ toast("팀원 이름을 입력해 주세요"); return; }
+  var ladEls = document.querySelectorAll(".m_lad");
+  var ladders = ladEls.length ? [] : normalizeLadders(ed.ladders);
+  if(ladEls.length){
+    Array.prototype.forEach.call(ladEls, function(x){ if(x.checked) ladders.push(x.value); });
+    ladders = normalizeLadders(ladders);
+  }
+  var addrEl = document.getElementById("m_addr");
+  var newAddr = addrEl ? addrEl.value.trim() : String(ed.addr||"").trim();
   if(ed.id){
     var m = memberById(ed.id);
     if(!m){ toast("팀원을 찾을 수 없어요"); return; }
-    m.name = nm; m.color = ed.color;
+    m.name = nm; m.color = ed.color; m.ladders = ladders;
+    if(String(m.addr||"").trim() !== newAddr){ m.addr = newAddr; m.lat = null; m.lng = null; }
   } else {
-    state.members.push({ id: uid("m"), name: nm, color: ed.color });
+    state.members.push({ id: uid("m"), name: nm, color: ed.color, ladders: ladders, addr: newAddr, lat:null, lng:null });
   }
   if(!putMembers()) return;
+  var saved = ed.id ? memberById(ed.id) : state.members[state.members.length-1];
   window._memEdit = null;
+  if(saved && saved.addr && (saved.lat==null || saved.lng==null)) geocodeMemberAddr(saved.id);
   renderMembersSheet();
   render();
   toast(ed.id ? "팀원 정보를 수정했어요" : "팀원을 추가했어요");
@@ -1122,10 +1270,16 @@ function updateFormSub(){
   var m = memberById(d.memberId);
   el.textContent = fmtLong(fromIso(d.date))+" · "+hhmm(d.start)+"~"+hhmm(end)+" ("+durLabel(d.dur)+")"+(m?" · "+m.name:"");
 }
+function multiMemberNoteHTML(d){
+  if(!d || !Array.isArray(d.memberIds) || d.memberIds.length<2) return "";
+  var names = d.memberIds.map(function(id){ var mm=memberById(id); return mm?mm.name:""; }).filter(Boolean);
+  if(names.length<2) return "";
+  return '<div class="note" style="flex-basis:100%;margin-top:4px">담당자 '+names.length+'명: '+esc(names.join(", "))+' — 저장하면 팀원마다 같은 일정이 하나씩 만들어져요.</div>';
+}
 function refreshMemberChips(){
   var d = window._draft; if(!d) return;
   var box = document.getElementById("memChips"); if(!box) return;
-  box.innerHTML = memberChipsHTML(d.memberId, "fmember");
+  box.innerHTML = memberChipsHTML(d.memberId, "fmember") + multiMemberNoteHTML(d);
 }
 
 function renderForm(title){
@@ -1146,7 +1300,7 @@ function renderForm(title){
    + '<div class="sh-head"><div><div class="sh-title">'+title+'</div>'
    + '<div class="sh-sub" id="formSub">'+fmtLong(fromIso(d.date))+" · "+hhmm(d.start)+"~"+hhmm(endMin)+" ("+durLabel(d.dur)+")"+(memberById(d.memberId)?" · "+esc(memberById(d.memberId).name):"")+'</div></div>'
    + '<button class="xbtn" data-act="close" aria-label="닫기">✕</button></div>'
-   + '<div class="field"><label>담당 팀원</label><div class="chips" id="memChips">'+memberChipsHTML(d.memberId,"fmember")+'</div></div>'
+   + '<div class="field"><label>담당 팀원</label><div class="chips" id="memChips">'+memberChipsHTML(d.memberId,"fmember")+multiMemberNoteHTML(d)+'</div></div>'
    + '<div class="grid2">'
    +   '<div class="field"><label>날짜</label><input class="inp" type="date" id="f_date" value="'+d.date+'"></div>'
    +   '<div class="field"><label>시작 시간</label><select class="inp" id="f_start">'+startSel+'</select></div>'
@@ -1221,7 +1375,7 @@ function itemsFieldHTML(d){
   return '<div class="selrow chips" id="selItems">'+sel+'</div>'
     + '<div class="chips grps" id="grpChips">'+grps+'</div>'
     + '<div id="grpPanels">'+panels+'</div>'
-    + '<div class="additem"><input id="f_newitem" placeholder="품목 직접 입력 (예: 천정형 4웨이)" autocomplete="off"><button data-act="additem" type="button">추가</button></div>'
+    + '<div class="additem"><input id="f_newitem" placeholder="품목 직접 입력 (예: 4웨이)" autocomplete="off"><button data-act="additem" type="button">추가</button></div>'
     + quickRow;
 }
 
@@ -1294,6 +1448,8 @@ function removeItem(v){
 
 function addPresetItem(v){
   var d = window._draft; if(!d) return;
+  v = normalizeItemName(v);
+  if(!v) return;
   d.items = d.items || [];
   if(d.items.indexOf(v)<0) d.items.push(v);
   refreshItemField();
@@ -1303,7 +1459,7 @@ function addPresetItem(v){
 function addItem(){
   var el = document.getElementById("f_newitem");
   if(!el) return;
-  var v = el.value.trim();
+  var v = normalizeItemName(el.value);
   if(!v) return;
   var d = window._draft; if(!d) return;
   d.items = d.items || [];
@@ -1333,6 +1489,7 @@ function setFormMember(id){
   var d = window._draft; if(!d) return;
   if(!memberById(id)) return;
   d.memberId = id;
+  d.memberIds = null;
   refreshMemberChips();
   updateFormSub();
 }
@@ -1352,34 +1509,56 @@ function saveForm(){
   if(!d.name || !d.name.trim()){ toast("고객명을 입력해 주세요"); return; }
   if(!memberById(d.memberId)){ toast("담당 팀원을 골라 주세요"); return; }
   var start = Number(d.start)||0;
-  if(start < START_MIN || start > END_MIN-SLOT){ toast("시간은 06:00~18:30 사이로 정해 주세요"); return; }
+  if(start < START_MIN || start > END_MIN-SLOT){ toast("시간은 "+hhmm(START_MIN)+"~"+hhmm(END_MIN-SLOT)+" 사이로 정해 주세요"); return; }
   var now = new Date().toISOString();
   var prev = d.id ? findEvent(d.id) : null;
   var addrNew = (d.address||"").trim();
   var keepGeo = prev && prev.address === addrNew && typeof prev.lat==="number" && isFinite(prev.lat) && typeof prev.lng==="number" && isFinite(prev.lng);
-  var ev = {
-    id: d.id || uid("e"),
-    memberId: d.memberId,
-    date: d.date,
-    start: start,
-    dur: Number(d.dur)||60,
-    name: d.name.trim(),
-    phone: (d.phone||"").trim(),
-    address: addrNew,
-    items: (d.items||[]).slice(),
-    memo: (d.memo||"").trim(),
-    done: !!d.done,
-    createdAt: prev && prev.createdAt ? prev.createdAt : now,
-    updatedAt: now,
-    lat: keepGeo ? prev.lat : null,
-    lng: keepGeo ? prev.lng : null,
-    geoAddr: keepGeo ? (prev.geoAddr||normAddr(addrNew)) : "",
-    geoFail: keepGeo ? !!prev.geoFail : false
-  };
-  if(!putEvent(ev)) return;
-  state.cursor = fromIso(ev.date);
-  closeSheet(); render();
-  toast(d.id ? "일정을 수정했어요" : "일정을 등록했어요");
+  /* 담당자 여러 명이면(붙여넣기) 팀원마다 같은 일정을 하나씩 만든다 */
+  var targetIds = [d.memberId];
+  if(!d.id && Array.isArray(d.memberIds) && d.memberIds.length > 1){
+    var mids = [];
+    d.memberIds.forEach(function(id){ if(memberById(id) && mids.indexOf(id) < 0) mids.push(id); });
+    if(mids.length > 1) targetIds = mids;
+  }
+  function commitSave(){
+    for(var i=0;i<targetIds.length;i++){
+      var ev = {
+        id: (i === 0 && d.id) ? d.id : uid("e"),
+        memberId: targetIds[i],
+        date: d.date,
+        start: start,
+        dur: Number(d.dur)||60,
+        name: d.name.trim(),
+        phone: (d.phone||"").trim(),
+        address: addrNew,
+        items: normalizeItemList(d.items),
+        memo: (d.memo||"").trim(),
+        done: !!d.done,
+        createdAt: (i === 0 && prev && prev.createdAt) ? prev.createdAt : now,
+        updatedAt: now,
+        lat: (i === 0 && keepGeo) ? prev.lat : null,
+        lng: (i === 0 && keepGeo) ? prev.lng : null,
+        geoAddr: (i === 0 && keepGeo) ? (prev.geoAddr||normAddr(addrNew)) : "",
+        geoFail: (i === 0 && keepGeo) ? !!prev.geoFail : false
+      };
+      if(!putEvent(ev)) return;
+    }
+    state.cursor = fromIso(d.date);
+    closeSheet(); render();
+    toast(d.id ? "일정을 수정했어요" : (targetIds.length > 1 ? targetIds.length + "개 일정을 만들었어요" : "일정을 등록했어요"));
+  }
+  var warnNames = [];
+  targetIds.forEach(function(mid){ var mm = memberById(mid); if(mm && needsLadderWarn(d.items, mm)) warnNames.push(mm.name); });
+  if(warnNames.length){
+    askConfirm({
+      title: "사다리 확인 필요",
+      msg: warnNames.join(", ") + " 팀원에게 4단·5단 사다리가 없습니다. 4웨이 일정을 그대로 저장할까요?",
+      yes: "그대로 저장", yesCls: "primary", onYes: commitSave
+    });
+    return;
+  }
+  commitSave();
 }
 
 /* ================= 상세 ================= */
@@ -1395,13 +1574,20 @@ function openDetail(id){
   var d = fromIso(e.date);
   var items = (e.items||[]).join(", ");
   var seq = visitSeqMap()[id];
+  var lwarn = needsLadderWarn(e.items, mem);
+  var legAdj = adjacentLegInfo(e);
+  var legHtml = "";
+  if(legAdj.prev) legHtml += '<div class="kv"><div class="k">이동</div><div class="v">이전 '+esc(legAdj.prev.ev.name||"")+' — '+(legAdj.prev.info ? "직선 "+legAdj.prev.info.distText+" · 차량 "+legAdj.prev.info.timeText : "위치 확인 필요")+'</div></div>';
+  if(legAdj.next) legHtml += '<div class="kv"><div class="k">이동</div><div class="v">다음 '+esc(legAdj.next.ev.name||"")+' — '+(legAdj.next.info ? "직선 "+legAdj.next.info.distText+" · 차량 "+legAdj.next.info.timeText : "위치 확인 필요")+'</div></div>';
   var html = ''
    + '<div class="sh-head"><div><div class="sh-title">'+esc(e.name)
    +   (seq ? ' <span class="pill seq">'+seq+'회차</span>' : '')
    +   ' <span class="pill '+(e.done?"done":"todo")+'">'+(e.done?"작업 완료":"예정")+'</span></div>'
    +   '<div class="sh-sub">'+fmtLong(d)+' · '+hhmm(e.start)+'~'+hhmm(end)+' ('+fmtDur(e.dur)+')</div></div>'
    +   '<button class="xbtn" data-act="close" aria-label="닫기">✕</button></div>'
-   + '<div class="kv"><div class="k">담당</div><div class="v"><i class="mdot" style="background:'+mem.color+'"></i>'+esc(mem.name)+'</div></div>'
+   + (lwarn ? '<div class="lwarn-box">⚠ 4웨이 일정인데 '+esc(mem.name)+' 팀원은 4단·5단 사다리가 없어요.</div>' : '')
+   + '<div class="kv"><div class="k">담당</div><div class="v"><i class="mdot" style="background:'+mem.color+'"></i>'+esc(mem.name)+ladderBadgesHTML(mem)+'</div></div>'
+   + '<div class="kv"><div class="k">다른 팀원에게</div><div class="v"><div class="chips">'+reassignChipsHTML(e)+'</div></div></div>'
    + '<div class="kv"><div class="k">연락처</div><div class="v">'
    +   (e.phone
         ? '<a href="tel:'+digits(e.phone)+'">'+esc(telHref(e.phone))+'</a>'
@@ -1412,6 +1598,7 @@ function openDetail(id){
    +   (e.address ? '<a class="minibtn" href="'+esc(naverUrl(e.address))+'" target="_blank" rel="noopener noreferrer">네이버</a>' : '')
    + '</div></div>'
    + '<div class="kv"><div class="k">품목</div><div class="v">'+esc(items||"—")+'</div></div>'
+   + legHtml
    + (e.memo ? '<div class="kv"><div class="k">메모</div><div class="v">'+esc(e.memo).replace(/\n/g,"<br>")+'</div></div>' : '')
    + '<div class="btnrow" style="margin-top:14px">'
    +   '<button class="btn '+(e.done?"ghost":"blue")+'" data-act="toggle" data-id="'+esc(e.id)+'">'
@@ -1425,6 +1612,29 @@ function openDetail(id){
   openSheet(html);
 }
 
+function reassignChipsHTML(ev){
+  return state.members.filter(function(m){ return m.id !== ev.memberId; }).map(function(m){
+    return '<button class="chip mchip" data-act="reassign" data-id="'+esc(ev.id)+'" data-mid="'+esc(m.id)+'"><i class="mdot" style="background:'+m.color+'"></i>'+esc(m.name)+'</button>';
+  }).join("");
+}
+function moveEventToMember(id, mid){
+  var e = findEvent(id); if(!e) return;
+  var m = memberById(mid); if(!m) return;
+  if(e.memberId === mid) return;
+  var next = JSON.parse(JSON.stringify(e));
+  next.items = (e.items||[]).slice();
+  next.memberId = mid;
+  next.updatedAt = new Date().toISOString();
+  if(!putEvent(next)) return;
+  try{
+    var od = routeOrderFor(e.date, e.memberId), i = od.indexOf(id);
+    if(i >= 0){ od.splice(i, 1); setRouteOrder(e.date, e.memberId, od); }
+    var nd = routeOrderFor(e.date, mid);
+    if(nd.indexOf(id) < 0){ nd.push(id); setRouteOrder(e.date, mid, nd); }
+  }catch(err){}
+  render(); openDetail(id);
+  toast(m.name + " 팀원에게 옮겼어요" + (needsLadderWarn(next.items, m) ? " · ⚠ 4단·5단 사다리 없음" : ""));
+}
 function toggleDone(id){
   var e = findEvent(id); if(!e) return;
   var next = JSON.parse(JSON.stringify(e));
@@ -1712,9 +1922,8 @@ function parseText(txt){
       else if(/아기사랑/.test(k)) it = "아기사랑";
       else if(/통돌이/.test(k)) it = "통돌이";
       else if(/드럼/.test(k)) it = "드럼";
-      else if(/천정형|4웨이|사방/.test(k)) it = "천정형 4웨이";
-      else if(/포웨이/.test(k)) it = "포웨이";
-      else if(/원웨이|1웨이/.test(k)) it = "원웨이";
+      else if(/천정형|천장형|4웨이|포웨이|사방/i.test(k)) it = "4웨이";
+      else if(/원웨이|1웨이/i.test(k)) it = "1웨이";
       else if(/냉난방기/.test(k)) it = "냉난방기";
       else if(/벽걸이/.test(k)) it = "벽걸이";
       else if(/스탠드/.test(k)) it = "스탠드";
@@ -1730,8 +1939,8 @@ function parseText(txt){
     items = careItems;
   } else {
     var MAP = [
-      ["천정형","천정형 4웨이"],["4웨이","천정형 4웨이"],["사방","천정형 4웨이"],
-      ["포웨이","포웨이"],["원웨이","원웨이"],["1웨이","원웨이"],["냉난방기","냉난방기"],
+      ["천정형","4웨이"],["천장형","4웨이"],["4웨이","4웨이"],["사방","4웨이"],
+      ["포웨이","4웨이"],["원웨이","1웨이"],["1웨이","1웨이"],["냉난방기","냉난방기"],
       ["벽걸이","벽걸이"],["스탠드","스탠드"],["투인원","투인원"],["2in1","투인원"],
       ["아기사랑","아기사랑"],["드럼","드럼세탁기"],["통돌이","통돌이"],["건조기","건조기"],
       ["냉장고","냉장고"],["김치냉장고","김치냉장고"],["공기청정기","공기청정기"],
@@ -1745,6 +1954,7 @@ function parseText(txt){
       if(hasOther) items = items.filter(function(x){ return x!==g; });
     });
   }
+  items = normalizeItemList(items);
   if(items.length) out.items = items;
 
   /* 시간 범위(09:00~11:20) — 시작 시각과 소요 시간 */
@@ -1752,16 +1962,21 @@ function parseText(txt){
   if(tr){
     var t1 = Number(tr[1])*60 + Number(tr[2]);
     var t2 = Number(tr[3])*60 + Number(tr[4]);
-    if(t1>=START_MIN && t1<=END_MIN && t2>t1 && (t2-t1)<=720){ out.start = t1; out.dur = t2-t1; }
+    if(t1>=START_MIN && t1<=END_MIN && t2>t1 && (t2-t1)<=720){
+      /* 시간표는 30분 칸 — 시작은 앞 칸, 끝은 뒤 칸으로 맞춘다 (09:00~11:20 → 09:00~11:30) */
+      var s1 = Math.floor(t1/30)*30, s2 = Math.ceil(t2/30)*30;
+      if(s2-s1>720) s2 = s1+720;
+      out.start = s1; out.dur = s2-s1;
+    }
   }
 
   var hm = s.match(/(\d+)\s*시간\s*(\d+)?\s*분?/);
   if(hm){
     var mins = Number(hm[1])*60 + (hm[2]? Number(hm[2]):0);
-    if(!out.dur && mins>=30 && mins<=480) out.dur = mins;
+    if(!out.dur && mins>=30 && mins<=480) out.dur = Math.max(30, Math.round(mins/30)*30);
   } else {
     var mm = s.match(/(\d+)\s*분/);
-    if(mm){ var v=Number(mm[1]); if(!out.dur && v>=30 && v<=480) out.dur = v; }
+    if(mm){ var v=Number(mm[1]); if(!out.dur && v>=30 && v<=480) out.dur = Math.max(30, Math.round(v/30)*30); }
   }
 
   var dm = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
@@ -1804,6 +2019,7 @@ function parseText(txt){
         var hitIds = [];
         mgrNames.forEach(function(n){ state.members.forEach(function(m){ if(m.name===n && hitIds.indexOf(m.id)<0) hitIds.push(m.id); }); });
         if(hitIds.length===1) out.memberId = hitIds[0];
+        else if(hitIds.length>1){ out.memberId = hitIds[0]; out.memberIds = hitIds.slice(); }
       }
     }catch(e){}
   }
@@ -2184,6 +2400,17 @@ function geocodeAddress(addr){
     return geocodeNominatim(addr).catch(function(){ return null; });
   });
 }
+/* 팀원 출발지 주소 → 좌표 (한 번 찾으면 member.lat/lng 에 저장) */
+function geocodeMemberAddr(id){
+  var m = memberById(id); if(!m || !String(m.addr||"").trim()) return;
+  var addr = String(m.addr).trim();
+  geocodeAddress(addr).then(function(g){
+    var mm = memberById(id); if(!mm || String(mm.addr||"").trim() !== addr) return;
+    if(g && typeof g.lat==="number" && typeof g.lng==="number"){
+      mm.lat = g.lat; mm.lng = g.lng; putMembers();
+    }
+  }).catch(function(){});
+}
 
 /* 주소 → 좌표 결과를 일정 객체(lat·lng·geoAddr·geoFail)에 캐시해 매번 다시 찾지 않는다 */
 function ensureGeocodes(ds){
@@ -2272,6 +2499,39 @@ function routeDistance(list){
   return tot;
 }
 
+/* 4번: 현장 간 거리·예상 이동 시간 추정
+   - 직선 거리는 기존 haversine(a, b) / fmtDist(m) 재사용
+   - 예상 이동 시간 가정:
+     * 도로 우회 계수 ROUTE_DETOUR_FACTOR = 1.3 (직선 거리 × 1.3을 예상 도로 거리로 환산)
+     * 시내 평균 주행 속도 ROUTE_AVG_SPEED_KMH = 25 (km/h)
+     * 최소 1분 이상으로 반올림 표시
+   ※ 신호·정체·주차 시간은 반영되지 않은 단순 추정치입니다. */
+var ROUTE_DETOUR_FACTOR = 1.3;
+var ROUTE_AVG_SPEED_KMH = 25;
+function fmtDriveMin(mins){
+  if(mins < 60) return "약 " + mins + "분";
+  var h = Math.floor(mins / 60), m = mins % 60;
+  return m ? ("약 " + h + "시간 " + m + "분") : ("약 " + h + "시간");
+}
+function estDriveInfo(a, b){
+  if(!hasGeo(a) || !hasGeo(b)) return null;
+  var straightM = haversine(a, b);
+  var roadKm = (straightM * ROUTE_DETOUR_FACTOR) / 1000;
+  var mins = Math.max(1, Math.round((roadKm / ROUTE_AVG_SPEED_KMH) * 60));
+  return { straightM: straightM, distText: fmtDist(straightM), mins: mins, timeText: fmtDriveMin(mins) };
+}
+function adjacentLegInfo(ev){
+  var order = routeOrderFor(ev.date, ev.memberId);
+  var idx = order.indexOf(ev.id);
+  if(idx < 0) return { prev: null, next: null };
+  var prevEv = idx > 0 ? findEvent(order[idx - 1]) : null;
+  var nextEv = idx < order.length - 1 ? findEvent(order[idx + 1]) : null;
+  return {
+    prev: (prevEv && prevEv.memberId === ev.memberId) ? { ev: prevEv, info: estDriveInfo(prevEv, ev) } : null,
+    next: (nextEv && nextEv.memberId === ev.memberId) ? { ev: nextEv, info: estDriveInfo(ev, nextEv) } : null
+  };
+}
+
 function filterChipsHTML(){
   var cur = state.mapFilter;
   var allOn = cur === "all";
@@ -2282,7 +2542,7 @@ function filterChipsHTML(){
     var on = cur === m.id;
     h.push('<button class="fchip' + (on ? ' on' : '') + '" data-act="mapfilter" data-id="' + esc(m.id) + '" aria-pressed="' + (on?'true':'false') + '"'
       + (on ? ' style="background:' + m.color + ';border-color:' + m.color + ';color:#fff"' : '')
-      + '><i class="mdot' + (on?' nm':'') + '" style="background:' + (on ? '#fff' : m.color) + '"></i>' + esc(m.name) + '</button>');
+      + '><i class="mdot' + (on?' nm':'') + '" style="background:' + (on ? '#fff' : m.color) + '"></i>' + esc(m.name) + ladderBadgesHTML(m) + '</button>');
   });
   return h.join("");
 }
@@ -2296,6 +2556,7 @@ function renderMap(){
   h.push('<div class="mapbox"><div id="mapHost" class="maphost"></div><div class="mapstatus" id="mapStatus"></div></div>');
   h.push('<div class="maptools">'
     + '<button class="btn primary" data-act="autosort">🧭 자동 동선 추천 (가까운 순)</button>'
+    + '<button class="btn ghost" data-act="autoassign">⚡ 최소 경로 자동 배정</button>'
     + '<button class="btn ghost" data-act="georetry">↺ 위치 다시 확인</button>'
     + '</div>');
   h.push('<div class="routebox"><div class="rtopbar"><div><div class="rttl">방문 순서</div><div class="rsub" id="routeSub"></div></div></div><div id="routeList"></div></div>');
@@ -2349,7 +2610,7 @@ function initMap(){
     host.classList.add("offline");
     host.textContent = "지도를 불러오는 중…";
     mapSdkLoad(function(){
-      if(state.view !== "map") return;
+      if(state.view !== "map" && !isSplitOn()) return;
       var h2 = document.getElementById("mapHost") || host;
       h2.classList.remove("offline"); h2.textContent = "";
       mapFitKey = "";
@@ -2531,9 +2792,17 @@ function renderRouteList(){
     totalN += list.length;
     var pts = list.filter(hasGeo);
     var dist = pts.length >= 2 ? routeDistance(pts) : 0;
-    h.push('<div class="rsec"><i class="mdot" style="background:' + m.color + '"></i>' + esc(m.name)
+    h.push('<div class="rsec"><i class="mdot" style="background:' + m.color + '"></i>' + esc(m.name) + ladderBadgesHTML(m)
       + '<span class="dist">' + list.length + '곳' + (pts.length >= 2 ? ' · ' + fmtDist(dist) : '') + '</span></div>');
     list.forEach(function(e, i){
+      if(i > 0){
+        var leg = estDriveInfo(list[i - 1], e);
+        if(leg){
+          h.push('<div class="rleg">↓ 직선 ' + leg.distText + ' · 차량 ' + leg.timeText + '</div>');
+        } else {
+          h.push('<div class="rleg miss">↓ 위치 확인 후 거리·이동 시간 표시</div>');
+        }
+      }
       var pending = geoPendingNow(e) || (normAddr(e.address) && geoNeeds(e));
       var ok = hasGeo(e);
       var badge = "";
@@ -2569,24 +2838,190 @@ function moveRouteEvent(id, dir){
   syncMapObjects(); renderRouteList();
   toast((j + 1) + "번째로 옮겼어요");
 }
+/* ===== 11번: 팀원 간 최소 경로 자동 배정 (같은 타임 안에서만 · 협업 묶음 유지 · 사다리 조건) ===== */
+function collabEventIds(ds){
+  var map = {};
+  state.events.forEach(function(e){
+    if(e.date !== ds) return;
+    var key = e.start + "|" + (e.name||"") + "|" + (e.address||"");
+    (map[key] = map[key] || []).push(e);
+  });
+  var ids = {};
+  Object.keys(map).forEach(function(k){
+    var g = map[k], mids = {};
+    g.forEach(function(e){ mids[e.memberId] = 1; });
+    if(g.length > 1 && Object.keys(mids).length > 1) g.forEach(function(e){ ids[e.id] = 1; });
+  });
+  return ids;
+}
+function timeOverlap(a, b){ return a.start < b.start + b.dur && b.start < a.start + a.dur; }
+function sortedRouteEvents(evs, startPt){
+  var pool = evs.filter(hasGeo).slice();
+  var out = [], cur = startPt || null;
+  while(pool.length){
+    var g0 = slotOfTime(pool[0].start);
+    var grp = pool.filter(function(e){ return slotOfTime(e.start) === g0; });
+    grp.sort(function(a,b){ return a.start - b.start || (a.id < b.id ? -1 : 1); });
+    while(grp.length){
+      var t0 = grp[0].start;
+      var tied = grp.filter(function(e){ return e.start === t0; });
+      while(tied.length){
+        var bi = 0, bd = Infinity;
+        for(var i = 0; i < tied.length; i++){ var d = cur ? haversine(cur, tied[i]) : i; if(d < bd){ bd = d; bi = i; } }
+        var pick = tied.splice(bi, 1)[0];
+        out.push(pick); cur = pick;
+      }
+      grp = grp.filter(function(e){ return e.start !== t0; });
+    }
+    pool = pool.filter(function(e){ return slotOfTime(e.start) !== g0; });
+  }
+  evs.forEach(function(e){ if(!hasGeo(e) && out.indexOf(e) < 0) out.push(e); });
+  return out;
+}
+function routeCostOf(m, evs){
+  var ordered = sortedRouteEvents(evs, memberStartPt(m));
+  var pts = ordered.filter(hasGeo), tot = 0, cur = memberStartPt(m);
+  for(var i = 0; i < pts.length; i++){ if(cur) tot += haversine(cur, pts[i]); cur = pts[i]; }
+  return tot;
+}
+function autoAssignRoute(){
+  var ds = iso(state.cursor);
+  var mems = filteredMembers();
+  if(mems.length < 2){ toast("팀원이 2명 이상일 때 자동 배정할 수 있어요"); return; }
+  var evs = eventsOn(ds).filter(function(e){ return mems.some(function(m){ return m.id === e.memberId; }); });
+  if(!evs.length){ toast("이 날 일정이 없어요"); return; }
+  var collab = collabEventIds(ds);
+  var assign = {}; evs.forEach(function(e){ assign[e.id] = e.memberId; });
+  function evsOf(mid){ return evs.filter(function(e){ return assign[e.id] === mid; }); }
+  function totalCost(){ var t = 0; mems.forEach(function(m){ t += routeCostOf(m, evsOf(m.id)); }); return t; }
+  function canMove(e, toId){
+    if(collab[e.id]) return false;
+    var to = memberById(toId); if(!to) return false;
+    if(needsLadderWarn(e.items, to)) return false;
+    var list = evsOf(toId);
+    for(var i = 0; i < list.length; i++){ if(list[i].id !== e.id && timeOverlap(list[i], e)) return false; }
+    return true;
+  }
+  var before = totalCost(), curCost = before, changes = {};
+  for(var iter = 0; iter < 60; iter++){
+    var moved = false;
+    for(var i = 0; i < evs.length; i++){
+      var e = evs[i]; if(collab[e.id]) continue;
+      var fromId = assign[e.id];
+      for(var j = 0; j < mems.length; j++){
+        var mid = mems[j].id; if(mid === fromId) continue;
+        if(!canMove(e, mid)) continue;
+        assign[e.id] = mid;
+        var c = totalCost();
+        if(c < curCost - 1){ curCost = c; changes[e.id] = mid; moved = true; break; }
+        assign[e.id] = fromId;
+      }
+    }
+    if(!moved) break;
+  }
+  /* 같은 시간대끼리 서로 맞바꾸기 — 한 명씩 옮기는 것만으로는 못 줄일 때 */
+  for(var iter2 = 0; iter2 < 60; iter2++){
+    var swapped = false;
+    for(var a = 0; a < evs.length; a++){
+      for(var b2 = a + 1; b2 < evs.length; b2++){
+        var ea = evs[a], eb = evs[b2];
+        if(collab[ea.id] || collab[eb.id]) continue;
+        var ma = assign[ea.id], mb = assign[eb.id];
+        if(ma === mb) continue;
+        if(slotOfTime(ea.start) !== slotOfTime(eb.start)) continue;
+        var mma = memberById(ma), mmb = memberById(mb);
+        if(needsLadderWarn(ea.items, mmb) || needsLadderWarn(eb.items, mma)) continue;
+        var ok = true, listA = evsOf(ma), listB = evsOf(mb), k;
+        for(k = 0; k < listB.length; k++){ if(listB[k].id !== eb.id && timeOverlap(listB[k], ea)){ ok = false; break; } }
+        if(ok) for(k = 0; k < listA.length; k++){ if(listA[k].id !== ea.id && timeOverlap(listA[k], eb)){ ok = false; break; } }
+        if(!ok) continue;
+        assign[ea.id] = mb; assign[eb.id] = ma;
+        var c2 = totalCost();
+        if(c2 < curCost - 1){ curCost = c2; changes[ea.id] = mb; changes[eb.id] = ma; swapped = true; }
+        else { assign[ea.id] = ma; assign[eb.id] = mb; }
+      }
+    }
+    if(!swapped) break;
+  }
+  Object.keys(changes).forEach(function(id){ var o = findEvent(id); if(o && o.memberId === changes[id]) delete changes[id]; });
+  var chIds = Object.keys(changes);
+  if(!chIds.length){ toast("지금 배정이 이미 최소 경로에 가까워요"); return; }
+  var rows = chIds.map(function(id){ return findEvent(id); }).filter(Boolean).sort(function(a,b){ return a.start - b.start; });
+  var html = '<div class="sh-head"><div><div class="sh-title">⚡ 최소 경로 자동 배정 미리보기</div><div class="sh-sub">'+esc(fmtLong(state.cursor))+' · 같은 시간대 안에서만 담당을 바꿔요</div></div><button class="xbtn" data-act="close" aria-label="닫기">✕</button></div>'
+    + '<div class="kv"><div class="k">총 이동</div><div class="v">'+ (before/1000).toFixed(1) +'km → '+ (curCost/1000).toFixed(1) +'km ('+ ((before-curCost)/1000).toFixed(1) +'km 줄어요)</div></div>';
+  rows.forEach(function(e){
+    var mFrom = memberById(e.memberId), mTo = memberById(changes[e.id]);
+    html += '<div class="kv"><div class="k">'+hhmm(e.start)+'</div><div class="v">'+esc(e.name||"이름 없음")+' — '+(mFrom?esc(mFrom.name):"")+' → '+(mTo?esc(mTo.name):"")+'</div></div>';
+  });
+  if(Object.keys(collab).length) html += '<div class="note">협업 일정 '+Object.keys(collab).length+'건은 팀원들이 찢어지지 않게 그대로 뒀어요.</div>';
+  html += '<div class="btnrow" style="margin-top:14px"><button class="btn ghost" data-act="close">취소</button><button class="btn primary" data-act="aassignok">이대로 적용</button></div>';
+  window._autoAssign = { changes: changes };
+  openSheet(html);
+}
+function applyAutoAssign(){
+  var pend = window._autoAssign; if(!pend) return;
+  var ds = iso(state.cursor);
+  var changed = 0;
+  Object.keys(pend.changes).forEach(function(id){
+    var e = findEvent(id); var mid = pend.changes[id];
+    if(!e || !memberById(mid)) return;
+    var next = JSON.parse(JSON.stringify(e)); next.items = (e.items||[]).slice(); next.memberId = mid; next.updatedAt = new Date().toISOString();
+    if(putEvent(next)) changed++;
+  });
+  /* 바뀐 배정대로 팀원별 방문 순서를 다시 계산 */
+  filteredMembers().forEach(function(m){
+    var evs = eventsFor(ds, m.id);
+    if(!evs.length) return;
+    var ord = sortedRouteEvents(evs, memberStartPt(m)).map(function(e){ return e.id; });
+    if(!state.routeOrder[ds]) state.routeOrder[ds] = {};
+    state.routeOrder[ds][m.id] = ord;
+  });
+  putCfg();
+  window._autoAssign = null;
+  closeSheet(); render();
+  toast(changed + "건을 최소 경로로 다시 배정했어요");
+}
+/* 시간대: 9시 타임(12시 전 시작) · 1시 타임(12~16시 전 시작) · 4시 타임(16시 이후 시작) */
+function slotOfTime(m){ return m < 12*60 ? 0 : (m < 16*60 ? 1 : 2); }
+function memberStartPt(m){
+  if(m && typeof m.lat==="number" && isFinite(m.lat) && typeof m.lng==="number" && isFinite(m.lng)) return { lat:m.lat, lng:m.lng };
+  return null;
+}
+/* 팀원 출발지 → 시간대 순서(첫타임→둘째→셋째)는 지키고, 같은 시간대·같은 시작 시각 안에서만 가까운 순 */
 function autoSortRoute(){
   var ds = iso(state.cursor);
   var mems = filteredMembers();
-  var did = 0;
+  var did = 0, noStart = 0;
   mems.forEach(function(m){
     var ids = routeOrderFor(ds, m.id);
     var evs = ids.map(findEvent).filter(Boolean);
     var withPts = evs.filter(hasGeo);
     if(withPts.length < 2) return;
-    var startEv = withPts.slice().sort(function(a,b){ return a.start - b.start || (a.id < b.id ? -1 : 1); })[0];
-    var out = [startEv.id];
-    var rest = withPts.filter(function(e){ return e.id !== startEv.id; });
-    var cur = startEv;
-    while(rest.length){
-      var bi = 0, bd = Infinity;
-      for(var i = 0; i < rest.length; i++){ var d = haversine(cur, rest[i]); if(d < bd){ bd = d; bi = i; } }
-      cur = rest.splice(bi, 1)[0];
-      out.push(cur.id);
+    var startPt = memberStartPt(m);
+    if(!startPt) noStart++;
+    var cur = startPt;
+    var pool = withPts.slice();
+    var out = [];
+    while(pool.length){
+      var g0 = slotOfTime(pool[0].start);
+      var grp = pool.filter(function(e){ return slotOfTime(e.start) === g0; });
+      grp.sort(function(a,b){ return a.start - b.start || (a.id < b.id ? -1 : 1); });
+      while(grp.length){
+        var t0 = grp[0].start;
+        var tied = grp.filter(function(e){ return e.start === t0; });
+        while(tied.length){
+          var bi = 0, bd = Infinity;
+          for(var i = 0; i < tied.length; i++){
+            var d = cur ? haversine(cur, tied[i]) : i;
+            if(d < bd){ bd = d; bi = i; }
+          }
+          var pick = tied.splice(bi, 1)[0];
+          out.push(pick.id);
+          cur = pick;
+        }
+        grp = grp.filter(function(e){ return e.start !== t0; });
+      }
+      pool = pool.filter(function(e){ return slotOfTime(e.start) !== g0; });
     }
     evs.forEach(function(e){ if(!hasGeo(e) && out.indexOf(e.id) < 0) out.push(e.id); });
     if(!state.routeOrder[ds]) state.routeOrder[ds] = {};
@@ -2596,7 +3031,7 @@ function autoSortRoute(){
   if(!did){ toast("위치를 찾은 일정이 2곳 이상일 때 정렬할 수 있어요"); return; }
   putCfg();
   syncMapObjects(); renderRouteList();
-  toast("가까운 순으로 동선을 정리했어요");
+  toast("출발지 기준 시간대별로 동선을 정리했어요" + (noStart ? " (출발지 없는 팀원 "+noStart+"명은 첫 일정에서 출발)" : ""));
 }
 function retryGeo(){
   var ds = iso(state.cursor);
@@ -2673,6 +3108,20 @@ function zoom(dir){
   putCfg(); render();
 }
 
+/* 9시·1시·4시 빠른 이동 — 시간표를 그 시각 근처로 스크롤 */
+function jumpToTime(m){
+  var cv = document.querySelector("#gridwrap .canvas");
+  if(!cv || typeof m!=="number" || !isFinite(m)) return;
+  var rowH = BASE_ROW * state.zoomH;
+  var y = (window.pageYOffset || window.scrollY || 0);
+  var top = cv.getBoundingClientRect().top + y + ((m - START_MIN)/SLOT)*rowH;
+  var hdr = document.querySelector("header");
+  var off = (hdr ? hdr.offsetHeight : 0) + 52 + 6;
+  var dest = Math.max(0, top - off);
+  try{ window.scrollTo({ top: dest, behavior: "smooth" }); }
+  catch(e){ window.scrollTo(0, dest); }
+}
+
 function nav(dir){
   if(state.view==="month"){
     state.cursor = new Date(state.cursor.getFullYear(), state.cursor.getMonth()+dir, 1);
@@ -2707,6 +3156,7 @@ document.addEventListener("click", function(ev){
     case "next": nav(1); break;
     case "today": goToday(); break;
     case "zoom": zoom(Number(el.getAttribute("data-d"))); break;
+    case "jump": jumpToTime(Number(el.getAttribute("data-v"))); break;
     case "members": openMembersSheet(); break;
     case "add": openForm({ date: iso(state.cursor), start: 9*60, memberId: state.members[0].id }); break;
     case "mh":
@@ -2722,6 +3172,8 @@ document.addEventListener("click", function(ev){
       putCfg(); refreshMapFilter();
       break;
     case "autosort": autoSortRoute(); break;
+    case "autoassign": autoAssignRoute(); break;
+    case "aassignok": applyAutoAssign(); break;
     case "georetry": retryGeo(); break;
     case "row": openMapDetail(el.getAttribute("data-id")); break;
     case "moveup": moveRouteEvent(el.getAttribute("data-id"), -1); break;
@@ -2737,11 +3189,11 @@ document.addEventListener("click", function(ev){
     case "medit": {
       var mid0 = el.getAttribute("data-id");
       var mm0 = memberById(mid0);
-      if(mm0){ window._memEdit = { id:mm0.id, name:mm0.name, color:mm0.color }; renderMembersSheet(); }
+      if(mm0){ window._memEdit = { id:mm0.id, name:mm0.name, color:mm0.color, ladders:normalizeLadders(mm0.ladders), addr:mm0.addr||"" }; renderMembersSheet(); }
       break;
     }
     case "mnew":
-      window._memEdit = { id:null, name:"", color:nextMemberColor() };
+      window._memEdit = { id:null, name:"", color:nextMemberColor(), ladders:[], addr:"" };
       renderMembersSheet();
       try{ var ni=document.getElementById("m_name"); if(ni) ni.focus(); }catch(e){}
       break;
@@ -2749,6 +3201,11 @@ document.addEventListener("click", function(ev){
       if(window._memEdit){
         var ne = document.getElementById("m_name");
         if(ne) window._memEdit.name = ne.value;
+        var ae0 = document.getElementById("m_addr");
+        if(ae0) window._memEdit.addr = ae0.value;
+        var lsel0 = [];
+        Array.prototype.forEach.call(document.querySelectorAll(".m_lad"), function(x){ if(x.checked) lsel0.push(x.value); });
+        window._memEdit.ladders = normalizeLadders(lsel0);
         window._memEdit.color = el.getAttribute("data-v");
         renderMembersSheet();
       }
@@ -2770,6 +3227,7 @@ document.addEventListener("click", function(ev){
       break;
     }
     case "fmember": setFormMember(el.getAttribute("data-id")); break;
+    case "reassign": moveEventToMember(el.getAttribute("data-id"), el.getAttribute("data-mid")); break;
     case "fstatus": setFormStatus(el.getAttribute("data-v")); break;
     case "group": toggleGroup(el.getAttribute("data-g")); break;
     case "subitem": toggleSubItem(el.getAttribute("data-g"), el.getAttribute("data-v")); break;

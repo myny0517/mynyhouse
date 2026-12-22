@@ -315,16 +315,34 @@ var START_MIN = 6*60, END_MIN = 19*60, SLOT = 30;
 var ROWS = (END_MIN-START_MIN)/SLOT;         // 26
 var GUTTER = 44, BASE_COL = 58, BASE_ROW = 30;
 var WD = ["일","월","화","수","목","금","토"];
-var DEFAULT_PRESETS = ["천정형 4웨이","벽걸이","스탠드","투인원","드럼세탁기","통돌이","건조기","기타"];
+var DEFAULT_PRESETS = ["4웨이","벽걸이","스탠드","투인원","드럼세탁기","통돌이","건조기","기타"];
 
 /* ===== 관리 품목 2단계 분류 (대분류 3종 → 세부 품목) =====
    문자 템플릿 {품목} 자리에는 아래 대분류만 중복 없이 들어간다. */
 var ITEM_GROUPS = [
-  { key:"에어컨", subs:["투인원","스탠드","벽걸이","원웨이","포웨이","냉난방기"] },
+  { key:"에어컨", subs:["투인원","스탠드","벽걸이","1웨이","4웨이","냉난방기"] },
   { key:"세탁기", subs:["드럼","통돌이","아기사랑"] },
   { key:"건조기", subs:["건조기","이동"] }
 ];
 var CATEGORY_ORDER = ["에어컨","세탁기","건조기"];
+
+/* 8번: 품목 이름 정규화 (4웨이 / 1웨이) */
+function normalizeItemName(raw){
+  var s = String(raw == null ? "" : raw).trim();
+  if(!s) return "";
+  var c = s.replace(/\s+/g, "");
+  if(/^(?:천[정장]형)?(?:포웨이|4웨이|4way)$/i.test(c)) return "4웨이";
+  if(/^(?:천[정장]형)?(?:원웨이|1웨이|1way)$/i.test(c)) return "1웨이";
+  return s;
+}
+function normalizeItemList(arr){
+  var out = [];
+  (Array.isArray(arr) ? arr : []).forEach(function(v){
+    var n = normalizeItemName(v);
+    if(n && out.indexOf(n) < 0) out.push(n);
+  });
+  return out;
+}
 
 /* 품목 이름 하나를 대분류로 매핑 (예전에 저장된 '천정형 4웨이', '1웨이 2+1' 같은 이름도 인식) */
 function itemCategory(raw){
@@ -975,6 +993,8 @@ function removeItem(v){
 
 function addPresetItem(v){
   var d = window._draft; if(!d) return;
+  v = normalizeItemName(v);
+  if(!v) return;
   d.items = d.items || [];
   if(d.items.indexOf(v)<0) d.items.push(v);
   refreshItemField();
@@ -984,7 +1004,7 @@ function addPresetItem(v){
 function addItem(){
   var el = document.getElementById("f_newitem");
   if(!el) return;
-  var v = el.value.trim();
+  var v = normalizeItemName(el.value);
   if(!v) return;
   var d = window._draft; if(!d) return;
   d.items = d.items || [];
@@ -1412,9 +1432,8 @@ function parseText(txt){
       else if(/아기사랑/.test(k)) it = "아기사랑";
       else if(/통돌이/.test(k)) it = "통돌이";
       else if(/드럼/.test(k)) it = "드럼";
-      else if(/천정형|4웨이|사방/.test(k)) it = "천정형 4웨이";
-      else if(/포웨이/.test(k)) it = "포웨이";
-      else if(/원웨이|1웨이/.test(k)) it = "원웨이";
+      else if(/천정형|천장형|4웨이|포웨이|사방/i.test(k)) it = "4웨이";
+      else if(/원웨이|1웨이/i.test(k)) it = "1웨이";
       else if(/냉난방기/.test(k)) it = "냉난방기";
       else if(/벽걸이/.test(k)) it = "벽걸이";
       else if(/스탠드/.test(k)) it = "스탠드";
@@ -1430,8 +1449,8 @@ function parseText(txt){
     items = careItems;
   } else {
     var MAP = [
-      ["천정형","천정형 4웨이"],["4웨이","천정형 4웨이"],["사방","천정형 4웨이"],
-      ["포웨이","포웨이"],["원웨이","원웨이"],["1웨이","원웨이"],["냉난방기","냉난방기"],
+      ["천정형","4웨이"],["천장형","4웨이"],["4웨이","4웨이"],["사방","4웨이"],
+      ["포웨이","4웨이"],["원웨이","1웨이"],["1웨이","1웨이"],["냉난방기","냉난방기"],
       ["벽걸이","벽걸이"],["스탠드","스탠드"],["투인원","투인원"],["2in1","투인원"],
       ["아기사랑","아기사랑"],["드럼","드럼세탁기"],["통돌이","통돌이"],["건조기","건조기"],
       ["냉장고","냉장고"],["김치냉장고","김치냉장고"],["공기청정기","공기청정기"],
@@ -1445,6 +1464,7 @@ function parseText(txt){
       if(hasOther) items = items.filter(function(x){ return x!==g; });
     });
   }
+  items = normalizeItemList(items);
   if(items.length) out.items = items;
 
   /* 시간 범위(09:00~11:20) — 시작 시각과 소요 시간 */
@@ -1452,16 +1472,21 @@ function parseText(txt){
   if(tr){
     var t1 = Number(tr[1])*60 + Number(tr[2]);
     var t2 = Number(tr[3])*60 + Number(tr[4]);
-    if(t1>=START_MIN && t1<=END_MIN && t2>t1 && (t2-t1)<=720){ out.start = t1; out.dur = t2-t1; }
+    if(t1>=START_MIN && t1<=END_MIN && t2>t1 && (t2-t1)<=720){
+      /* 시간표는 30분 칸 — 시작은 앞 칸, 끝은 뒤 칸으로 맞춘다 (09:00~11:20 → 09:00~11:30) */
+      var s1 = Math.floor(t1/30)*30, s2 = Math.ceil(t2/30)*30;
+      if(s2-s1>720) s2 = s1+720;
+      out.start = s1; out.dur = s2-s1;
+    }
   }
 
   var hm = s.match(/(\d+)\s*시간\s*(\d+)?\s*분?/);
   if(hm){
     var mins = Number(hm[1])*60 + (hm[2]? Number(hm[2]):0);
-    if(!out.dur && mins>=30 && mins<=480) out.dur = mins;
+    if(!out.dur && mins>=30 && mins<=480) out.dur = Math.max(30, Math.round(mins/30)*30);
   } else {
     var mm = s.match(/(\d+)\s*분/);
-    if(mm){ var v=Number(mm[1]); if(!out.dur && v>=30 && v<=480) out.dur = v; }
+    if(mm){ var v=Number(mm[1]); if(!out.dur && v>=30 && v<=480) out.dur = Math.max(30, Math.round(v/30)*30); }
   }
 
   var dm = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
@@ -1705,7 +1730,7 @@ function normalizeImport(data){
       name: String(x.customer || x.name || x.고객명 || x.고객 || "").trim(),
       phone: String(x.phone || x.tel || x.연락처 || "").trim(),
       address: String(x.address || x.addr || x.주소 || "").trim(),
-      items: items.map(String),
+      items: normalizeItemList(items),
       memo: String(x.memo || x.note || x.메모 || "").trim(),
       done: !!(x.done || x.completed || x.완료),
       createdAt: x.createdAt || new Date().toISOString(),
