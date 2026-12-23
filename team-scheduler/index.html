@@ -782,10 +782,13 @@ function putCfg(){
   c.presets = state.presets; c.tplTouched = !!state.tplTouched;
   c.mapFilter = state.mapFilter; c.routeOrder = state.routeOrder;
   lsSet(K_CFG, JSON.stringify(c));
+  if(typeof tsSyncCfgMaybe === "function") tsSyncCfgMaybe();
 }
 function putMembers(){
   state.membersSeeded = true;
-  return lsSet(K_MEM, JSON.stringify(state.members));
+  var ok = lsSet(K_MEM, JSON.stringify(state.members));
+  if(ok && typeof tsSyncTouch === "function") tsSyncTouch("members");
+  return ok;
 }
 function putEvent(ev){
   ev.updatedAt = ev.updatedAt || new Date().toISOString();
@@ -793,11 +796,14 @@ function putEvent(ev){
   var i = -1;
   for(var j=0;j<state.events.length;j++){ if(state.events[j].id===ev.id){ i=j; break; } }
   if(i>=0) state.events[i] = ev; else state.events.push(ev);
+  if(typeof tsSyncSchedule === "function") tsSyncSchedule();
   return true;
 }
 function delEvent(id){
   lsDel(K_EV+id);
   state.events = state.events.filter(function(x){ return x.id!==id; });
+  if(typeof tsSyncTombstone === "function") tsSyncTombstone(id);
+  if(typeof tsSyncSchedule === "function") tsSyncSchedule();
 }
 function seedTpls(){
   state.templates.forEach(function(t){
@@ -812,6 +818,7 @@ function putTpl(t){
   for(var j=0;j<state.templates.length;j++){ if(state.templates[j].id===t.id){ i=j; break; } }
   if(i>=0) state.templates[i] = t; else state.templates.push(t);
   putCfg();
+  if(typeof tsSyncTouch === "function") tsSyncTouch("templates");
   return true;
 }
 function delTpl(id){
@@ -820,6 +827,7 @@ function delTpl(id){
   lsDel(K_TPL+id);
   state.templates = state.templates.filter(function(x){ return x.id!==id; });
   putCfg();
+  if(typeof tsSyncTouch === "function") tsSyncTouch("templates");
 }
 
 /* ================= 팀원·일정 조회 ================= */
@@ -2463,6 +2471,11 @@ function openBackup(){
    + '<div class="sh-sub">팀원 '+state.members.length+'명 · 일정 '+n+'건 (완료 '+done+'건) · 앱에 자동 저장 중</div></div>'
    + '<button class="xbtn" data-act="close" aria-label="닫기">✕</button></div>'
 
+   + '<div class="section"><h4>☁ 자동 동기화</h4>'
+   +   '<div class="note" id="syncNote" style="margin-top:0">…</div>'
+   +   '<button class="btn ghost" data-act="syncnow" style="margin-top:8px">🔄 지금 동기화</button>'
+   + '</div>'
+
    + '<div class="section"><h4>내보내기</h4>'
    +   '<div class="btnrow" style="margin-top:0">'
    +     '<button class="btn ghost" data-act="exportfile">📥 내보내기</button>'
@@ -2487,6 +2500,7 @@ function openBackup(){
    + '</div>';
   window._importMode = "merge";
   openSheet(html);
+  if(typeof tsSyncBadge === "function") tsSyncBadge();
 
   document.getElementById("importFile").addEventListener("change", function(){
     var f = this.files && this.files[0];
@@ -3741,6 +3755,7 @@ document.addEventListener("click", function(ev){
     case "parse": runParse(); break;
     case "backup": openBackup(); break;
     case "exportfile": downloadExportJson(); break;
+    case "syncnow": tsSyncNow(true); break;
     case "exportcopy": copyExportCode(); break;
     case "exportcode": showExportCode(); break;
     case "mode":
@@ -4069,9 +4084,237 @@ window.addEventListener("resize", function(){
   }, 180);
 });
 
+/* ================= Firebase 자동 동기화 (tsched_7k3m9x2) ================= */
+var TS_SYNC_BASE = "https://myny-service-default-rtdb.asia-southeast1.firebasedatabase.app/tsched_7k3m9x2";
+var TS_SYNC_URL = (function(){
+  var m = String(location.search||"").match(/[?&]sync=([^&]+)/);
+  if(m && m[1] === "off") return "";
+  if(m && m[1]) return decodeURIComponent(m[1]).replace(/\/+$/,"");
+  if(location.hostname === "myny0517.github.io") return TS_SYNC_BASE;
+  return "";
+})();
+var TSYNC = { busy:false, pending:false, applying:false, last:0, err:"", timer:null };
+var K_SYNC = "tsched_syncmeta";
+
+function tsSyncMeta(){
+  var m = jparse(lsGet(K_SYNC)||"");
+  if(!m || typeof m!=="object") m = {};
+  m.membersAt = Number(m.membersAt)||0;
+  m.templatesAt = Number(m.templatesAt)||0;
+  m.cfgAt = Number(m.cfgAt)||0;
+  m.cfgSig = String(m.cfgSig||"");
+  m.dels = (m.dels && typeof m.dels==="object") ? m.dels : {};
+  return m;
+}
+function tsSyncSaveMeta(m){ lsSet(K_SYNC, JSON.stringify(m)); }
+function tsSyncTouch(kind){
+  if(!TS_SYNC_URL || TSYNC.applying) return;
+  var m = tsSyncMeta(); m[kind+"At"] = Date.now(); tsSyncSaveMeta(m);
+  tsSyncSchedule();
+}
+function tsSyncCfgMaybe(){
+  if(!TS_SYNC_URL || TSYNC.applying) return;
+  var m = tsSyncMeta();
+  var sig = JSON.stringify({ p: state.presets, r: state.routeOrder });
+  if(sig === m.cfgSig) return;
+  m.cfgSig = sig; m.cfgAt = Date.now(); tsSyncSaveMeta(m);
+  tsSyncSchedule();
+}
+function tsSyncTombstone(id){
+  if(!TS_SYNC_URL) return;
+  var m = tsSyncMeta(); m.dels[id] = Date.now(); tsSyncSaveMeta(m);
+}
+function tsSyncSchedule(){
+  if(!TS_SYNC_URL || TSYNC.applying) return;
+  clearTimeout(TSYNC.timer);
+  TSYNC.timer = setTimeout(function(){ tsSyncNow(); }, 1200);
+}
+function tsSyncPut(path, val){
+  return fetch(TS_SYNC_URL + path + ".json", { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(val) })
+    .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); });
+}
+function tsSyncPush(plan){
+  var chain = Promise.resolve();
+  Object.keys(plan.evPut).forEach(function(id){
+    chain = chain.then(function(){ return tsSyncPut("/events/" + encodeURIComponent(id), plan.evPut[id]); });
+  });
+  Object.keys(plan.evDel).forEach(function(id){
+    chain = chain.then(function(){ return tsSyncPut("/dels/" + encodeURIComponent(id), plan.evDel[id]); });
+    chain = chain.then(function(){ return tsSyncPut("/events/" + encodeURIComponent(id), null); });
+  });
+  Object.keys(plan.delPush).forEach(function(id){
+    chain = chain.then(function(){ return tsSyncPut("/dels/" + encodeURIComponent(id), plan.delPush[id]); });
+  });
+  if(plan.members) chain = chain.then(function(){ return tsSyncPut("/members", plan.members); });
+  if(plan.templates) chain = chain.then(function(){ return tsSyncPut("/templates", plan.templates); });
+  if(plan.cfg) chain = chain.then(function(){ return tsSyncPut("/cfg", plan.cfg); });
+  return chain;
+}
+function tsSyncMergeRemote(remote){
+  var meta = tsSyncMeta();
+  var plan = { evPut: {}, evDel: {}, delPush: {}, members: null, templates: null, cfg: null };
+  var changedLocal = false;
+  var rEv = (remote.events && typeof remote.events==="object") ? remote.events : {};
+  var rDel = (remote.dels && typeof remote.dels==="object") ? remote.dels : {};
+
+  /* 삭제 기록(툼스톤) 합치기 */
+  var dels = {};
+  Object.keys(meta.dels).forEach(function(id){ dels[id] = Number(meta.dels[id])||0; });
+  Object.keys(rDel).forEach(function(id){ dels[id] = Math.max(dels[id]||0, Number(rDel[id])||0); });
+  meta.dels = dels; tsSyncSaveMeta(meta);
+  Object.keys(dels).forEach(function(id){
+    if(dels[id] > (Number(rDel[id])||0)) plan.delPush[id] = dels[id];
+  });
+
+  TSYNC.applying = true;
+  var lEv = {};
+  state.events.forEach(function(e){ lEv[e.id] = e; });
+  var ids = {};
+  Object.keys(lEv).forEach(function(id){ ids[id]=1; });
+  Object.keys(rEv).forEach(function(id){ ids[id]=1; });
+  Object.keys(ids).forEach(function(id){
+    var l = lEv[id] || null;
+    var r = rEv[id] ? normalizeEvent(rEv[id], id) : null;
+    var lt = l ? (Date.parse(l.updatedAt)||0) : 0;
+    var rt = r ? (Date.parse(r.updatedAt)||0) : 0;
+    var dt = Number(dels[id])||0;
+    if(dt && dt >= lt && dt >= rt){
+      if(l){
+        lsDel(K_EV+id);
+        state.events = state.events.filter(function(x){ return x.id!==id; });
+        changedLocal = true;
+      }
+      if(r) plan.evDel[id] = dt;
+      return;
+    }
+    if(r && rt > lt){
+      putEvent(r);
+      changedLocal = true;
+    } else if(l && (rt === 0 || lt > rt)){
+      if(!l.updatedAt) l.updatedAt = new Date().toISOString();
+      plan.evPut[id] = l;
+    }
+  });
+
+  /* 팀원 목록 */
+  var rMem = remote.members;
+  if(rMem && Array.isArray(rMem.list)){
+    var rmAt = Date.parse(rMem.updatedAt)||0;
+    var lmAt = meta.membersAt||0;
+    if(rmAt > lmAt){
+      var arr = [], seen = {};
+      rMem.list.forEach(function(x,i){ var mm = normalizeMember(x,i); if(!mm) return; if(seen[mm.id]) mm.id = uid("m"); seen[mm.id]=1; arr.push(mm); });
+      if(arr.length){
+        state.members = arr; state.membersSeeded = true;
+        lsSet(K_MEM, JSON.stringify(arr));
+        meta.membersAt = rmAt; tsSyncSaveMeta(meta);
+        changedLocal = true;
+      }
+    } else if(state.membersSeeded && lmAt > rmAt && lmAt > 0){
+      plan.members = { list: state.members, updatedAt: new Date(lmAt).toISOString() };
+    }
+  } else if(state.membersSeeded && meta.membersAt){
+    plan.members = { list: state.members, updatedAt: new Date(meta.membersAt).toISOString() };
+  }
+
+  /* 문자 템플릿 */
+  var rTpl = remote.templates;
+  if(rTpl && Array.isArray(rTpl.list)){
+    var rt2 = Date.parse(rTpl.updatedAt)||0;
+    var lt2 = meta.templatesAt||0;
+    if(rt2 > lt2){
+      lsKeys(K_TPL).forEach(lsDel);
+      state.templates = [];
+      rTpl.list.forEach(function(t){
+        if(!t || typeof t!=="object") return;
+        var id = String(t.id || uid("t")), nm = String(t.name||"").trim(), bd = String(t.body==null?"":t.body);
+        if(!nm && !bd.trim()) return;
+        var tt = { id:id, name:(nm||"템플릿"), body:bd };
+        lsSet(K_TPL+id, JSON.stringify(tt)); state.templates.push(tt);
+      });
+      state.tplTouched = true;
+      meta.templatesAt = rt2; tsSyncSaveMeta(meta);
+      changedLocal = true;
+    } else if(state.tplTouched && lt2 > rt2 && lt2 > 0){
+      plan.templates = { list: state.templates, updatedAt: new Date(lt2).toISOString() };
+    }
+  } else if(state.tplTouched && meta.templatesAt){
+    plan.templates = { list: state.templates, updatedAt: new Date(meta.templatesAt).toISOString() };
+  }
+
+  /* 프리셋·방문 순서(cfg) */
+  var rCfg = remote.cfg;
+  if(rCfg && typeof rCfg==="object"){
+    var rcAt = Date.parse(rCfg.updatedAt)||0;
+    var lcAt = meta.cfgAt||0;
+    if(rcAt > lcAt){
+      if(Array.isArray(rCfg.presets)){ var ps = normalizeItemList(rCfg.presets); if(ps.length) state.presets = ps; }
+      if(rCfg.routeOrder && typeof rCfg.routeOrder==="object") state.routeOrder = rCfg.routeOrder;
+      meta.cfgAt = rcAt; meta.cfgSig = JSON.stringify({ p: state.presets, r: state.routeOrder });
+      tsSyncSaveMeta(meta);
+      changedLocal = true;
+    } else if(lcAt > rcAt && lcAt > 0 && meta.cfgSig){
+      plan.cfg = { presets: state.presets, routeOrder: state.routeOrder, updatedAt: new Date(lcAt).toISOString() };
+    }
+  } else if(meta.cfgAt && meta.cfgSig){
+    plan.cfg = { presets: state.presets, routeOrder: state.routeOrder, updatedAt: new Date(meta.cfgAt).toISOString() };
+  }
+  TSYNC.applying = false;
+
+  if(changedLocal){ try{ render(); }catch(e){} }
+  return plan;
+}
+function tsSyncNow(manual){
+  if(!TS_SYNC_URL) return;
+  if(TSYNC.busy){ TSYNC.pending = true; return; }
+  TSYNC.busy = true;
+  fetch(TS_SYNC_URL + ".json", { cache:"no-store" })
+    .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(remote){
+      var plan = tsSyncMergeRemote(remote || {});
+      return tsSyncPush(plan);
+    })
+    .then(function(){
+      TSYNC.err = ""; TSYNC.last = Date.now();
+      if(manual) toast("동기화했어요");
+    })
+    .catch(function(e){
+      TSYNC.err = (e && e.message) ? e.message : "연결 안 됨";
+      if(manual) toast("동기화 실패: " + TSYNC.err);
+    })
+    .then(function(){
+      TSYNC.busy = false;
+      tsSyncBadge();
+      if(TSYNC.pending){ TSYNC.pending = false; tsSyncNow(); }
+    });
+}
+function tsSyncBadge(){
+  var el = document.getElementById("syncNote");
+  if(!el) return;
+  if(!TS_SYNC_URL){ el.textContent = "동기화 꺼짐 (이 주소에서는 저장하지 않아요)"; return; }
+  if(TSYNC.err){ el.textContent = "☁ 동기화 연결 안 됨 (" + TSYNC.err + ") · 다시 시도할게요"; return; }
+  if(TSYNC.last){
+    var d = new Date(TSYNC.last);
+    var p = function(n){ return (n<10?"0":"")+n; };
+    el.textContent = "☁ 자동 동기화 켜짐 · 마지막 " + p(d.getHours()) + ":" + p(d.getMinutes()) + " · 폰·아이패드가 같은 자료를 써요";
+    return;
+  }
+  el.textContent = "☁ 자동 동기화 켜짐 · 확인 중…";
+}
+function tsSyncInit(){
+  if(!TS_SYNC_URL) return;
+  var m = tsSyncMeta();
+  if(!m.cfgSig){ m.cfgSig = JSON.stringify({ p: state.presets, r: state.routeOrder }); tsSyncSaveMeta(m); }
+  setInterval(function(){ if(!document.hidden) tsSyncNow(); }, 20000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) tsSyncNow(); });
+  window.addEventListener("online", function(){ tsSyncNow(); });
+  setTimeout(function(){ tsSyncNow(); }, 700);
+}
+
 /* ================= boot ================= */
 load();
 render();
+tsSyncInit();
 
 /* 확인·점검용 노출 */
 window.__tsched = {
@@ -4088,7 +4331,8 @@ window.__tsched = {
   getMap: function(){ return mapEngine === "kakao" ? kakaoMap : leafletMap; },
   getMapEngine: function(){ return mapEngine; }, getKakaoMap: function(){ return kakaoMap; },
   getKakaoObjs: function(){ return kakaoObjs; },
-  getMapLayer: function(){ return mapObjLayer; }
+  getMapLayer: function(){ return mapObjLayer; },
+  tsSyncNow: tsSyncNow, tsSyncMeta: tsSyncMeta, getSyncUrl: function(){ return TS_SYNC_URL; }
 };
 })();
 </script>
