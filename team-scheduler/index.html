@@ -145,6 +145,20 @@ body.blk-dragging .blk{pointer-events:none;}
   background:rgba(74,79,214,.20) !important;
   box-shadow:inset 0 0 0 2px #4a4fd6;
 }
+.drop-slot{
+  position:fixed;left:0;top:0;z-index:990;pointer-events:none;
+  border-radius:6px;
+  background:rgba(74,79,214,.16);
+  border:2px solid #4a4fd6;
+  box-sizing:border-box;
+  display:flex;align-items:flex-start;justify-content:flex-end;
+  padding:3px 5px;
+}
+.drop-slot .dst{
+  background:#4a4fd6;color:#fff;font-size:10px;font-weight:700;
+  line-height:1.2;padding:2px 5px;border-radius:4px;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
 .col.drop-col{background:rgba(74,79,214,.04);}
 
 /* ---------- 월간 달력 ---------- */
@@ -3475,6 +3489,7 @@ document.addEventListener("touchstart", function(){}, {passive:true});
   function clearTargetHL(){
     if(d && d.targetCell){ d.targetCell.classList.remove("drop-over"); d.targetCell = null; }
     if(d && d.targetCol){ d.targetCol.classList.remove("drop-col"); d.targetCol = null; }
+    if(d && d.dropBox) d.dropBox.style.display = "none";
   }
 
   function stopAutoScroll(){
@@ -3488,6 +3503,7 @@ document.addEventListener("touchstart", function(){}, {passive:true});
     clearTargetHL();
     if(d.src) d.src.classList.remove("drag-src");
     if(d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+    if(d.dropBox && d.dropBox.parentNode) d.dropBox.parentNode.removeChild(d.dropBox);
     document.body.classList.remove("blk-dragging");
     d = null;
   }
@@ -3500,8 +3516,13 @@ document.addEventListener("touchstart", function(){}, {passive:true});
 
   function updateDropTarget(cx, cy){
     if(!d || !d.active) return;
-    var hit = document.elementFromPoint(cx, cy);
+    var probeY = cy - d.offY + Math.min(12, Math.max(4, (d.slotH || 24) * 0.4));
+    var hit = document.elementFromPoint(cx, probeY);
     var cell = (hit && hit.closest) ? hit.closest(".cell[data-member][data-start]") : null;
+    if(!cell){
+      hit = document.elementFromPoint(cx, cy);
+      cell = (hit && hit.closest) ? hit.closest(".cell[data-member][data-start]") : null;
+    }
     if(!cell){
       clearTargetHL();
       d.memberId = null;
@@ -3511,7 +3532,6 @@ document.addEventListener("touchstart", function(){}, {passive:true});
     var col = cell.closest(".col");
     if(d.targetCell !== cell){
       if(d.targetCell) d.targetCell.classList.remove("drop-over");
-      cell.classList.add("drop-over");
       d.targetCell = cell;
     }
     if(d.targetCol !== col){
@@ -3519,8 +3539,33 @@ document.addEventListener("touchstart", function(){}, {passive:true});
       if(col) col.classList.add("drop-col");
       d.targetCol = col;
     }
+    var rawStart = clampStart(Number(cell.getAttribute("data-start")));
+    var maxStart = Math.max(START_MIN, END_MIN - d.origDur);
+    if(rawStart > maxStart) rawStart = maxStart;
     d.memberId = cell.getAttribute("data-member");
-    d.startMin = clampStart(Number(cell.getAttribute("data-start")));
+    d.startMin = rawStart;
+
+    var label = hhmm(rawStart) + "~" + hhmm(rawStart + d.origDur);
+    if(d.dropBox && col){
+      var cr = cell.getBoundingClientRect();
+      var colR = col.getBoundingClientRect();
+      var startCell = col.querySelector('.cell[data-start="'+rawStart+'"]') || cell;
+      var scr = startCell.getBoundingClientRect();
+      var slotH = scr.height || cr.height || 24;
+      d.slotH = slotH;
+      var boxH = Math.max(slotH, (d.origDur / SLOT) * slotH);
+      d.dropBox.style.left = Math.round(colR.left + 2) + "px";
+      d.dropBox.style.top = Math.round(scr.top) + "px";
+      d.dropBox.style.width = Math.max(20, Math.round(colR.width - 4)) + "px";
+      d.dropBox.style.height = Math.round(boxH) + "px";
+      d.dropBox.style.display = "flex";
+      var dst = d.dropBox.querySelector(".dst");
+      if(dst) dst.textContent = label;
+    }
+    if(d.ghost){
+      var gt = d.ghost.querySelector(".t");
+      if(gt) gt.textContent = label;
+    }
   }
 
   function tickAutoScroll(){
@@ -3560,6 +3605,13 @@ document.addEventListener("touchstart", function(){}, {passive:true});
     document.body.appendChild(g);
     d.ghost = g;
 
+    var db = document.createElement("div");
+    db.className = "drop-slot";
+    db.style.display = "none";
+    db.innerHTML = '<span class="dst"></span>';
+    document.body.appendChild(db);
+    d.dropBox = db;
+
     d.src.classList.add("drag-src");
     document.body.classList.add("blk-dragging");
     positionGhost(d.lastX, d.lastY);
@@ -3576,16 +3628,19 @@ document.addEventListener("touchstart", function(){}, {passive:true});
       id: id,
       src: el,
       ghost: null,
+      dropBox: null,
       timer: null,
       active: false,
       mode: mode,
       x0: cx, y0: cy,
       offX: 0, offY: 0,
+      slotH: 24,
       lastX: cx, lastY: cy,
       targetCell: null, targetCol: null,
       memberId: null, startMin: null,
       origMemberId: evObj.memberId,
       origStart: Number(evObj.start),
+      origDur: Math.max(SLOT, Number(evObj.dur) || SLOT),
       scrollTimer: null
     };
     d.timer = setTimeout(activateDrag, HOLD_MS);
