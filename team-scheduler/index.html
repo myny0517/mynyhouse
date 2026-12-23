@@ -2308,7 +2308,13 @@ function parseText(txt){
     dmg[1].split("\n").map(function(x){ return x.trim(); }).filter(Boolean).forEach(function(L){
       var tm2 = L.match(/(\d{1,2}\s*:\s*\d{2}\s*[~∼–—-]\s*\d{1,2}\s*:\s*\d{2})/);
       var nmline = L.replace(/\s*\d{1,2}\s*:\s*\d{2}\s*[~∼–—-]\s*\d{1,2}\s*:\s*\d{2}\s*$/, "").trim();
-      var nmx = nmline.match(/^([가-힣]{2,4})\s*(?:주임|기사|팀장|사원|실장|대리|과장|부장|대표|이사|매니저)/);
+      var nmx = nmline.match(/^([가-힣]{2,4})\s*(?:부팀장|팀장|주임|기사|사원|실장|대리|과장|차장|부장|대표|이사|매니저|소장|점장)/);
+      if(!nmx && typeof state!=="undefined" && state && state.members){
+        for(var si=0; si<state.members.length; si++){
+          var mn = state.members[si].name;
+          if(mn && nmline.indexOf(mn)===0){ nmx = [nmline, mn]; break; }
+        }
+      }
       if(!nmx) return;
       if(mgrNames.indexOf(nmx[1])<0) mgrNames.push(nmx[1]);
       mgrLines.push(nmline + (tm2 ? " " + tm2[1].replace(/\s+/g,"") : ""));
