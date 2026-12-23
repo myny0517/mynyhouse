@@ -2295,18 +2295,54 @@ function exportPayload(){
     events.push(o);
   });
   return {
-    app: "hj-team-scheduler", version: 1,
+    app: "hj-team-scheduler", version: 2,
     exportedAt: new Date().toISOString(),
-    members: state.members.map(function(m){ return { id:m.id, name:m.name, color:m.color }; }),
+    members: state.members.map(function(m){
+      var mo = { id:m.id, name:m.name, color:m.color, ladders: normalizeLadders(m.ladders) };
+      if(m.addr) mo.addr = m.addr;
+      if(typeof m.lat==="number" && isFinite(m.lat) && typeof m.lng==="number" && isFinite(m.lng)){ mo.lat = m.lat; mo.lng = m.lng; }
+      return mo;
+    }),
     events: events,
     presets: state.presets,
     templates: state.templates.map(function(t){ return { id:t.id, name:t.name, body:t.body }; })
   };
 }
 
-function exportHref(){
+function downloadExportJson(){
   var data = JSON.stringify(exportPayload(), null, 2);
-  return "data:application/json;charset=utf-8,"+encodeURIComponent(data);
+  var fname = "team-scheduler-" + iso(todayDate()) + ".json";
+  try{
+    var blob = new Blob([data], { type: "application/json;charset=utf-8" });
+    if(window.File && navigator.share && navigator.canShare){
+      var file = new File([blob], fname, { type: "application/json" });
+      if(navigator.canShare({ files: [file] })){
+        navigator.share({ files: [file], title: fname }).catch(function(err){
+          if(err && err.name === "AbortError") return;
+          fallbackBlobDownload(blob, fname);
+        });
+        return;
+      }
+    }
+    fallbackBlobDownload(blob, fname);
+  }catch(e){
+    showExportCode();
+    toast("파일 저장이 막혀 코드 보기를 열었어요");
+  }
+}
+function fallbackBlobDownload(blob, fname){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = fname;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){
+    if(a.parentNode) a.parentNode.removeChild(a);
+    try{ URL.revokeObjectURL(url); }catch(e){}
+  }, 1500);
+  toast("백업 파일 다운로드를 시작했어요");
 }
 
 function openBackup(){
@@ -2320,7 +2356,7 @@ function openBackup(){
 
    + '<div class="section"><h4>내보내기</h4>'
    +   '<div class="btnrow" style="margin-top:0">'
-   +     '<a class="btn ghost" download="team-scheduler-'+iso(todayDate())+'.json" href="'+esc(exportHref())+'">JSON 파일로 저장</a>'
+   +     '<button class="btn ghost" data-act="exportfile">JSON 파일로 저장</button>'
    +     '<button class="btn ghost" data-act="exportcode">코드 보기</button>'
    +   '</div>'
    +   '<textarea class="inp mono hidden" id="exportBox" readonly style="min-height:80px;margin-top:8px;user-select:text;-webkit-user-select:text"></textarea>'
@@ -3472,6 +3508,7 @@ document.addEventListener("click", function(ev){
     case "pasteclear": clearPasteBox(); break;
     case "parse": runParse(); break;
     case "backup": openBackup(); break;
+    case "exportfile": downloadExportJson(); break;
     case "exportcode": showExportCode(); break;
     case "mode":
       window._importMode = el.getAttribute("data-v");
