@@ -2483,7 +2483,7 @@ function openBackup(){
    +   '<div class="field" style="margin-top:10px"><label>담당 팀원 (팀원 정보가 없는 일정에 적용)</label>'
    +     '<div class="chips" id="impMembers">'+memberChipsHTML(window._importMemberId, "impmember")+'</div></div>'
    +   '<button class="btn primary" style="margin-top:4px" data-act="import">불러오기</button>'
-   +   '<div class="note">우렁총각 스케줄러에서 내보낸 JSON도 불러올 수 있고, 이 앱에서 내보낸 JSON은 팀원·일정·템플릿을 그대로 다시 읽어요. 팀원 구분이 없는 일정은 위에서 고른 팀원에게 들어가요.</div>'
+   +   '<div class="note">우렁총각 스케줄러에서 내보낸 JSON도 불러올 수 있고, 이 앱에서 내보낸 JSON은 팀원·일정·템플릿을 그대로 다시 읽어요. 백업에 팀원 목록이 있으면 팀원은 백업과 똑같이 맞춰지고(일정이 남은 기존 팀원만 남아요), 팀원 구분이 없는 일정은 위에서 고른 팀원에게 들어가요.</div>'
    + '</div>';
   window._importMode = "merge";
   openSheet(html);
@@ -2610,27 +2610,43 @@ function doImport(){
       putMembers();
       addedM = state.members.length;
     }
-  } else {
-    var byId = {}, byName = {};
-    state.members.forEach(function(m){ byId[m.id]=m; byName[m.name]=m; });
-    var updatedM = 0;
-    imp.members.forEach(function(fm){
-      var fNorm = normalizeMember(fm, state.members.length);
-      if(!fNorm) return;
-      var sameName = byName[fNorm.name];
-      if(sameName){
-        if(!sameName.ladders.length && fNorm.ladders.length){ sameName.ladders = fNorm.ladders.slice(); updatedM++; }
-        if(!sameName.addr && fNorm.addr){ sameName.addr = fNorm.addr; sameName.lat = fNorm.lat; sameName.lng = fNorm.lng; updatedM++; }
-        idMap[fNorm.id] = sameName.id;
-        return;
-      }
-      var nid = fNorm.id;
-      if(byId[nid]) nid = uid("m");
-      var newM = { id:nid, name:fNorm.name, color:fNorm.color, ladders:fNorm.ladders.slice(), addr:fNorm.addr, lat:fNorm.lat, lng:fNorm.lng };
-      state.members.push(newM);
-      byId[nid]=newM; byName[newM.name]=newM; idMap[fNorm.id]=nid; addedM++;
+  } else if(imp.members.length){
+    /* 불러오기(기존 일정 유지 + 추가)에서도 백업에 팀원 목록이 있으면 팀원은 백업 목록과 똑같이 맞춘다.
+       이름이 같은 기존 팀원은 그대로 이어 쓰고(일정 연결 유지), 백업에 없는 기존 팀원은 일정이 없을 때만 정리한다. */
+    var oldByName = {}, usedIds = {};
+    state.members.forEach(function(m){ usedIds[m.id] = 1; if(!oldByName[m.name]) oldByName[m.name] = m; });
+    var impNorm = imp.members.map(function(fm, i){ return normalizeMember(fm, i); }).filter(Boolean);
+    var nameToId = {};
+    impNorm.forEach(function(nmm){
+      if(Object.prototype.hasOwnProperty.call(nameToId, nmm.name)) return;
+      var prev = oldByName[nmm.name];
+      if(prev){ nameToId[nmm.name] = prev.id; usedIds[prev.id] = 1; }
+      else nameToId[nmm.name] = "";
     });
-    if(addedM || updatedM) putMembers();
+    impNorm.forEach(function(nmm){
+      if(nameToId[nmm.name]) return;
+      var nid = nmm.id || uid("m");
+      if(usedIds[nid]) nid = uid("m");
+      usedIds[nid] = 1;
+      nameToId[nmm.name] = nid;
+    });
+    var nextMems = [], seenNm = {};
+    impNorm.forEach(function(nmm){
+      if(seenNm[nmm.name]) return;
+      seenNm[nmm.name] = 1;
+      var useId = nameToId[nmm.name];
+      nextMems.push({ id:useId, name:nmm.name, color:nmm.color, ladders:nmm.ladders.slice(), addr:nmm.addr, lat:nmm.lat, lng:nmm.lng });
+      if(nmm.id && nmm.id !== useId) idMap[nmm.id] = useId;
+    });
+    /* 백업에 없는 기존 팀원은 정리 — 일정이 남아 있는 팀원은 지우지 않는다 */
+    state.members.forEach(function(m){
+      if(seenNm[m.name]) return;
+      var has = state.events.some(function(e){ return e.memberId === m.id; });
+      if(has) nextMems.push(m);
+    });
+    state.members = nextMems;
+    putMembers();
+    addedM = state.members.length;
   }
   if(!state.members.length){ state.members = defaultMembers(); putMembers(); }
 
