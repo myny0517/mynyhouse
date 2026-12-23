@@ -4304,7 +4304,18 @@ function tsSyncBadge(){
 function tsSyncInit(){
   if(!TS_SYNC_URL) return;
   var m = tsSyncMeta();
-  if(!m.cfgSig){ m.cfgSig = JSON.stringify({ p: state.presets, r: state.routeOrder }); tsSyncSaveMeta(m); }
+  if(!m.init){
+    var now = Date.now();
+    var hasLocal = state.membersSeeded || state.events.length>0 || state.tplTouched || (state.presets && JSON.stringify(state.presets)!==JSON.stringify(DEFAULT_PRESETS));
+    if(hasLocal){
+      if(state.membersSeeded && !m.membersAt) m.membersAt = now;
+      if(state.tplTouched && !m.templatesAt) m.templatesAt = now;
+      if(!m.cfgAt) m.cfgAt = now;
+    }
+    m.init = 1;
+  }
+  if(!m.cfgSig){ m.cfgSig = JSON.stringify({ p: state.presets, r: state.routeOrder }); }
+  tsSyncSaveMeta(m);
   setInterval(function(){ if(!document.hidden) tsSyncNow(); }, 20000);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) tsSyncNow(); });
   window.addEventListener("online", function(){ tsSyncNow(); });
