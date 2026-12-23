@@ -1016,14 +1016,24 @@ function renderGrid(){
   if(state.view==="map"){ renderMap(); return; }
   var wrap = document.getElementById("gridwrap");
   if(!wrap) return;
-  if(isSplitOn()){ renderSplit(); return; }
+  var prevHS = wrap.querySelector(".hscroll");
+  var prevSL = prevHS ? prevHS.scrollLeft : null;
+  if(isSplitOn()){ renderSplit(prevSL); return; }
   wrap.innerHTML = gridHTML();
+  if(prevSL !== null){
+    var nextHS = wrap.querySelector(".hscroll");
+    if(nextHS) nextHS.scrollLeft = prevSL;
+  }
 }
 
 /* 아이패드 가로 등 넓은 화면(900px~): 왼쪽 1/3 팀원별 시간표 · 오른쪽 2/3 지도 */
-function renderSplit(){
+function renderSplit(prevSL){
   var wrap = document.getElementById("gridwrap");
   if(!wrap) return;
+  if(typeof prevSL !== "number"){
+    var _p = wrap.querySelector(".hscroll");
+    prevSL = _p ? _p.scrollLeft : null;
+  }
   var ds = iso(state.cursor);
   var hd = document.querySelector("header");
   if(hd){ try{ document.documentElement.style.setProperty("--hdrH", hd.offsetHeight + "px"); }catch(e){} }
@@ -1041,6 +1051,10 @@ function renderSplit(){
   h.push('<div class="routebox"><div class="rtopbar"><div><div class="rttl">방문 순서</div><div class="rsub" id="routeSub"></div></div></div><div id="routeList"></div></div>');
   h.push('</div></div>');
   wrap.innerHTML = h.join("");
+  if(prevSL !== null){
+    var nextHS = wrap.querySelector(".hscroll");
+    if(nextHS) nextHS.scrollLeft = prevSL;
+  }
   initMap();
   syncMapObjects();
   renderRouteList();
