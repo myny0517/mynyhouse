@@ -1417,7 +1417,7 @@ function askDeleteMember(id){
     onNo: function(){ renderMembersSheet(); },
     onYes: function(){
       var delIds = {};
-      state.events.filter(function(e){ return e.memberId===id; }).forEach(function(e){ delIds[e.id]=1; lsDel(K_EV+e.id); });
+      state.events.filter(function(e){ return e.memberId===id; }).forEach(function(e){ delIds[e.id]=1; lsDel(K_EV+e.id); if(typeof tsSyncTombstone === "function") tsSyncTombstone(e.id); });
       state.events = state.events.filter(function(e){ return e.memberId!==id; });
       state.members = state.members.filter(function(x){ return x.id!==id; });
       if(state.routeOrder && typeof state.routeOrder==="object"){
@@ -2609,9 +2609,14 @@ function doImport(){
 
   if(mode==="replace"){
     if(hasEventsField){
-      lsKeys(K_EV).forEach(lsDel);
+      lsKeys(K_EV).forEach(function(k){
+        var did = k.slice(K_EV.length);
+        lsDel(k);
+        if(typeof tsSyncTombstone === "function") tsSyncTombstone(did);
+      });
       state.events = [];
       state.routeOrder = {};
+      if(typeof tsSyncSchedule === "function") tsSyncSchedule();
     }
     if(imp.members.length){
       var seen = {};
@@ -2871,7 +2876,7 @@ function pumpGeo(){
       if(r){ ev.lat = Math.round(r.lat * 1e7) / 1e7; ev.lng = Math.round(r.lng * 1e7) / 1e7; ev.geoFail = false; }
       else { ev.lat = null; ev.lng = null; ev.geoFail = true; }
       ev.updatedAt = new Date().toISOString();
-      lsSet(K_EV + ev.id, JSON.stringify(ev));
+      putEvent(ev);
     }
     delete geoPending[next.id];
     geoBusy = false;
@@ -3506,7 +3511,7 @@ function retryGeo(){
   eventsOn(ds).forEach(function(e){
     if(!normAddr(e.address) || geoFresh(e)) return;
     e.geoFail = false; e.geoAddr = ""; e.lat = null; e.lng = null; e.updatedAt = new Date().toISOString();
-    lsSet(K_EV + e.id, JSON.stringify(e));
+    putEvent(e);
     n++;
   });
   if(!n){ toast("다시 확인할 주소가 없어요"); return; }
@@ -4086,14 +4091,25 @@ window.addEventListener("resize", function(){
 
 /* ================= Firebase 자동 동기화 (tsched_7k3m9x2) ================= */
 var TS_SYNC_BASE = "https://myny-service-default-rtdb.asia-southeast1.firebasedatabase.app/tsched_7k3m9x2";
+function tsSyncAllowedUrl(u){
+  try{
+    var x = new URL(u);
+    if(x.protocol !== "https:" && x.protocol !== "http:") return false;
+    if(/(^|\.)firebasedatabase\.app$/.test(x.hostname)) return true;
+    return x.hostname === "localhost" || x.hostname === "127.0.0.1";
+  }catch(e){ return false; }
+}
 var TS_SYNC_URL = (function(){
   var m = String(location.search||"").match(/[?&]sync=([^&]+)/);
   if(m && m[1] === "off") return "";
-  if(m && m[1]) return decodeURIComponent(m[1]).replace(/\/+$/,"");
+  if(m && m[1]){
+    var u = decodeURIComponent(m[1]).replace(/\/+$/,"");
+    return tsSyncAllowedUrl(u) ? u : "";
+  }
   if(location.hostname === "myny0517.github.io") return TS_SYNC_BASE;
   return "";
 })();
-var TSYNC = { busy:false, pending:false, applying:false, last:0, err:"", timer:null };
+var TSYNC = { busy:false, pending:false, pendingManual:false, applying:false, last:0, err:"", timer:null };
 var K_SYNC = "tsched_syncmeta";
 
 function tsSyncMeta(){
@@ -4129,8 +4145,26 @@ function tsSyncSchedule(){
   clearTimeout(TSYNC.timer);
   TSYNC.timer = setTimeout(function(){ tsSyncNow(); }, 1200);
 }
+function tsSyncFetch(url, opts){
+  opts = opts || {};
+  var ctl = null;
+  try{ ctl = new AbortController(); opts.signal = ctl.signal; }catch(e){}
+  return new Promise(function(res, rej){
+    var done = false;
+    var tm = setTimeout(function(){
+      if(done) return; done = true;
+      try{ if(ctl) ctl.abort(); }catch(e){}
+      rej(new Error("시간 초과"));
+    }, 12000);
+    fetch(url, opts).then(function(r){
+      if(done) return; done = true; clearTimeout(tm); res(r);
+    }, function(e){
+      if(done) return; done = true; clearTimeout(tm); rej(e);
+    });
+  });
+}
 function tsSyncPut(path, val){
-  return fetch(TS_SYNC_URL + path + ".json", { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(val) })
+  return tsSyncFetch(TS_SYNC_URL + path + ".json", { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(val) })
     .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); });
 }
 function tsSyncPush(plan){
@@ -4150,6 +4184,27 @@ function tsSyncPush(plan){
   if(plan.cfg) chain = chain.then(function(){ return tsSyncPut("/cfg", plan.cfg); });
   return chain;
 }
+function tsSyncParseRoute(ro){
+  var out = {};
+  if(!ro || typeof ro!=="object") return out;
+  Object.keys(ro).forEach(function(ds){
+    var day = ro[ds];
+    if(!isDateStr(ds) || !day || typeof day!=="object") return;
+    var d2 = {};
+    Object.keys(day).forEach(function(mid){
+      var arr = day[mid];
+      if(Array.isArray(arr)) d2[mid] = arr.map(String);
+    });
+    out[ds] = d2;
+  });
+  return out;
+}
+function tsSyncRenderLater(){
+  try{
+    if(document.body && document.body.classList.contains("blk-dragging")){ setTimeout(tsSyncRenderLater, 700); return; }
+    render();
+  }catch(e){}
+}
 function tsSyncMergeRemote(remote){
   var meta = tsSyncMeta();
   var plan = { evPut: {}, evDel: {}, delPush: {}, members: null, templates: null, cfg: null };
@@ -4167,108 +4222,114 @@ function tsSyncMergeRemote(remote){
   });
 
   TSYNC.applying = true;
-  var lEv = {};
-  state.events.forEach(function(e){ lEv[e.id] = e; });
-  var ids = {};
-  Object.keys(lEv).forEach(function(id){ ids[id]=1; });
-  Object.keys(rEv).forEach(function(id){ ids[id]=1; });
-  Object.keys(ids).forEach(function(id){
-    var l = lEv[id] || null;
-    var r = rEv[id] ? normalizeEvent(rEv[id], id) : null;
-    var lt = l ? (Date.parse(l.updatedAt)||0) : 0;
-    var rt = r ? (Date.parse(r.updatedAt)||0) : 0;
-    var dt = Number(dels[id])||0;
-    if(dt && dt >= lt && dt >= rt){
-      if(l){
-        lsDel(K_EV+id);
-        state.events = state.events.filter(function(x){ return x.id!==id; });
-        changedLocal = true;
+  try{
+    var lEv = {};
+    state.events.forEach(function(e){ lEv[e.id] = e; });
+    var ids = {};
+    Object.keys(lEv).forEach(function(id){ ids[id]=1; });
+    Object.keys(rEv).forEach(function(id){ ids[id]=1; });
+    Object.keys(ids).forEach(function(id){
+      var l = lEv[id] || null;
+      var r = rEv[id] ? normalizeEvent(rEv[id], id) : null;
+      var lt = l ? (Date.parse(l.updatedAt)||0) : 0;
+      var rt = r ? (Date.parse(r.updatedAt)||0) : 0;
+      var dt = Number(dels[id])||0;
+      if(dt && dt >= lt && dt >= rt){
+        if(l){
+          lsDel(K_EV+id);
+          state.events = state.events.filter(function(x){ return x.id!==id; });
+          changedLocal = true;
+        }
+        if(r) plan.evDel[id] = dt;
+        return;
       }
-      if(r) plan.evDel[id] = dt;
-      return;
-    }
-    if(r && rt > lt){
-      putEvent(r);
-      changedLocal = true;
-    } else if(l && (rt === 0 || lt > rt)){
-      if(!l.updatedAt) l.updatedAt = new Date().toISOString();
-      plan.evPut[id] = l;
-    }
-  });
-
-  /* 팀원 목록 */
-  var rMem = remote.members;
-  if(rMem && Array.isArray(rMem.list)){
-    var rmAt = Date.parse(rMem.updatedAt)||0;
-    var lmAt = meta.membersAt||0;
-    if(rmAt > lmAt){
-      var arr = [], seen = {};
-      rMem.list.forEach(function(x,i){ var mm = normalizeMember(x,i); if(!mm) return; if(seen[mm.id]) mm.id = uid("m"); seen[mm.id]=1; arr.push(mm); });
-      if(arr.length){
-        state.members = arr; state.membersSeeded = true;
-        lsSet(K_MEM, JSON.stringify(arr));
-        meta.membersAt = rmAt; tsSyncSaveMeta(meta);
+      if(r && rt > lt){
+        putEvent(r);
         changedLocal = true;
+      } else if(l && (rt === 0 || lt > rt)){
+        if(!l.updatedAt) l.updatedAt = new Date().toISOString();
+        plan.evPut[id] = l;
       }
-    } else if(state.membersSeeded && lmAt > rmAt && lmAt > 0){
-      plan.members = { list: state.members, updatedAt: new Date(lmAt).toISOString() };
+    });
+
+    /* 팀원 목록 */
+    var rMem = remote.members;
+    if(rMem && Array.isArray(rMem.list)){
+      var rmAt = Date.parse(rMem.updatedAt)||0;
+      var lmAt = meta.membersAt||0;
+      if(rmAt > lmAt){
+        var arr = [], seen = {};
+        rMem.list.forEach(function(x,i){ var mm = normalizeMember(x,i); if(!mm) return; if(seen[mm.id]) mm.id = uid("m"); seen[mm.id]=1; arr.push(mm); });
+        if(arr.length){
+          state.members = arr; state.membersSeeded = true;
+          lsSet(K_MEM, JSON.stringify(arr));
+          meta.membersAt = rmAt; tsSyncSaveMeta(meta);
+          changedLocal = true;
+        }
+      } else if(state.membersSeeded && lmAt > rmAt && lmAt > 0){
+        plan.members = { list: state.members, updatedAt: new Date(lmAt).toISOString() };
+      }
+    } else if(state.membersSeeded && meta.membersAt){
+      plan.members = { list: state.members, updatedAt: new Date(meta.membersAt).toISOString() };
     }
-  } else if(state.membersSeeded && meta.membersAt){
-    plan.members = { list: state.members, updatedAt: new Date(meta.membersAt).toISOString() };
+
+    /* 문자 템플릿 */
+    var rTpl = remote.templates;
+    if(rTpl && Array.isArray(rTpl.list)){
+      var rt2 = Date.parse(rTpl.updatedAt)||0;
+      var lt2 = meta.templatesAt||0;
+      if(rt2 > lt2){
+        lsKeys(K_TPL).forEach(lsDel);
+        state.templates = [];
+        rTpl.list.forEach(function(t){
+          if(!t || typeof t!=="object") return;
+          var id = String(t.id || uid("t")), nm = String(t.name||"").trim(), bd = String(t.body==null?"":t.body);
+          if(!nm && !bd.trim()) return;
+          var tt = { id:id, name:(nm||"템플릿"), body:bd };
+          lsSet(K_TPL+id, JSON.stringify(tt)); state.templates.push(tt);
+        });
+        state.tplTouched = true;
+        putCfg();
+        meta.templatesAt = rt2; tsSyncSaveMeta(meta);
+        changedLocal = true;
+      } else if(state.tplTouched && lt2 > rt2 && lt2 > 0){
+        plan.templates = { list: state.templates, updatedAt: new Date(lt2).toISOString() };
+      }
+    } else if(state.tplTouched && meta.templatesAt){
+      plan.templates = { list: state.templates, updatedAt: new Date(meta.templatesAt).toISOString() };
+    }
+
+    /* 프리셋·방문 순서(cfg) */
+    var rCfg = remote.cfg;
+    if(rCfg && typeof rCfg==="object"){
+      var rcAt = Date.parse(rCfg.updatedAt)||0;
+      var lcAt = meta.cfgAt||0;
+      if(rcAt > lcAt){
+        if(Array.isArray(rCfg.presets)){ var ps = normalizeItemList(rCfg.presets); if(ps.length) state.presets = ps; }
+        if(rCfg.routeOrder && typeof rCfg.routeOrder==="object") state.routeOrder = tsSyncParseRoute(rCfg.routeOrder);
+        putCfg();
+        meta.cfgAt = rcAt; meta.cfgSig = JSON.stringify({ p: state.presets, r: state.routeOrder });
+        tsSyncSaveMeta(meta);
+        changedLocal = true;
+      } else if(lcAt > rcAt && lcAt > 0 && meta.cfgSig){
+        plan.cfg = { presets: state.presets, routeOrder: state.routeOrder, updatedAt: new Date(lcAt).toISOString() };
+      }
+    } else if(meta.cfgAt && meta.cfgSig){
+      plan.cfg = { presets: state.presets, routeOrder: state.routeOrder, updatedAt: new Date(meta.cfgAt).toISOString() };
+    }
+  } finally {
+    TSYNC.applying = false;
   }
 
-  /* 문자 템플릿 */
-  var rTpl = remote.templates;
-  if(rTpl && Array.isArray(rTpl.list)){
-    var rt2 = Date.parse(rTpl.updatedAt)||0;
-    var lt2 = meta.templatesAt||0;
-    if(rt2 > lt2){
-      lsKeys(K_TPL).forEach(lsDel);
-      state.templates = [];
-      rTpl.list.forEach(function(t){
-        if(!t || typeof t!=="object") return;
-        var id = String(t.id || uid("t")), nm = String(t.name||"").trim(), bd = String(t.body==null?"":t.body);
-        if(!nm && !bd.trim()) return;
-        var tt = { id:id, name:(nm||"템플릿"), body:bd };
-        lsSet(K_TPL+id, JSON.stringify(tt)); state.templates.push(tt);
-      });
-      state.tplTouched = true;
-      meta.templatesAt = rt2; tsSyncSaveMeta(meta);
-      changedLocal = true;
-    } else if(state.tplTouched && lt2 > rt2 && lt2 > 0){
-      plan.templates = { list: state.templates, updatedAt: new Date(lt2).toISOString() };
-    }
-  } else if(state.tplTouched && meta.templatesAt){
-    plan.templates = { list: state.templates, updatedAt: new Date(meta.templatesAt).toISOString() };
-  }
-
-  /* 프리셋·방문 순서(cfg) */
-  var rCfg = remote.cfg;
-  if(rCfg && typeof rCfg==="object"){
-    var rcAt = Date.parse(rCfg.updatedAt)||0;
-    var lcAt = meta.cfgAt||0;
-    if(rcAt > lcAt){
-      if(Array.isArray(rCfg.presets)){ var ps = normalizeItemList(rCfg.presets); if(ps.length) state.presets = ps; }
-      if(rCfg.routeOrder && typeof rCfg.routeOrder==="object") state.routeOrder = rCfg.routeOrder;
-      meta.cfgAt = rcAt; meta.cfgSig = JSON.stringify({ p: state.presets, r: state.routeOrder });
-      tsSyncSaveMeta(meta);
-      changedLocal = true;
-    } else if(lcAt > rcAt && lcAt > 0 && meta.cfgSig){
-      plan.cfg = { presets: state.presets, routeOrder: state.routeOrder, updatedAt: new Date(lcAt).toISOString() };
-    }
-  } else if(meta.cfgAt && meta.cfgSig){
-    plan.cfg = { presets: state.presets, routeOrder: state.routeOrder, updatedAt: new Date(meta.cfgAt).toISOString() };
-  }
-  TSYNC.applying = false;
-
-  if(changedLocal){ try{ render(); }catch(e){} }
+  if(changedLocal) tsSyncRenderLater();
   return plan;
 }
 function tsSyncNow(manual){
-  if(!TS_SYNC_URL) return;
-  if(TSYNC.busy){ TSYNC.pending = true; return; }
+  if(!TS_SYNC_URL){ if(manual) toast("이 주소에서는 동기화가 꺼져 있어요"); return; }
+  if(TSYNC.busy){ TSYNC.pending = true; if(manual) TSYNC.pendingManual = true; return; }
   TSYNC.busy = true;
-  fetch(TS_SYNC_URL + ".json", { cache:"no-store" })
+  tsSyncBadge();
+  tsSyncFetch(TS_SYNC_URL + ".json", { cache:"no-store" })
     .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function(remote){
       var plan = tsSyncMergeRemote(remote || {});
@@ -4285,20 +4346,27 @@ function tsSyncNow(manual){
     .then(function(){
       TSYNC.busy = false;
       tsSyncBadge();
-      if(TSYNC.pending){ TSYNC.pending = false; tsSyncNow(); }
+      if(TSYNC.pending){
+        var pm = TSYNC.pendingManual;
+        TSYNC.pending = false; TSYNC.pendingManual = false;
+        tsSyncNow(pm);
+      }
     });
 }
 function tsSyncBadge(){
   var el = document.getElementById("syncNote");
   if(!el) return;
   if(!TS_SYNC_URL){ el.textContent = "동기화 꺼짐 (이 주소에서는 저장하지 않아요)"; return; }
-  if(TSYNC.err){ el.textContent = "☁ 동기화 연결 안 됨 (" + TSYNC.err + ") · 다시 시도할게요"; return; }
+  var p2 = function(n){ return (n<10?"0":"")+n; };
+  var tm = "";
   if(TSYNC.last){
-    var d = new Date(TSYNC.last);
-    var p = function(n){ return (n<10?"0":"")+n; };
-    el.textContent = "☁ 자동 동기화 켜짐 · 마지막 " + p(d.getHours()) + ":" + p(d.getMinutes()) + " · 폰·아이패드가 같은 자료를 써요";
-    return;
+    var d = new Date(TSYNC.last), n = new Date();
+    tm = p2(d.getHours()) + ":" + p2(d.getMinutes());
+    if(d.toDateString() !== n.toDateString()) tm = (d.getMonth()+1) + "/" + d.getDate() + " " + tm;
   }
+  if(TSYNC.err){ el.textContent = "☁ 동기화 연결 안 됨 (" + TSYNC.err + ") · 다시 시도할게요"; return; }
+  if(TSYNC.busy){ el.textContent = "☁ 동기화 중…" + (tm ? " · 이전 " + tm : ""); return; }
+  if(TSYNC.last){ el.textContent = "☁ 자동 동기화 켜짐 · 마지막 " + tm + " · 폰·아이패드가 같은 자료를 써요"; return; }
   el.textContent = "☁ 자동 동기화 켜짐 · 확인 중…";
 }
 function tsSyncInit(){
@@ -4306,7 +4374,9 @@ function tsSyncInit(){
   var m = tsSyncMeta();
   if(!m.init){
     var now = Date.now();
-    var hasLocal = state.membersSeeded || state.events.length>0 || state.tplTouched || (state.presets && JSON.stringify(state.presets)!==JSON.stringify(DEFAULT_PRESETS));
+    var hasLocal = state.membersSeeded || state.events.length>0 || state.tplTouched
+      || (state.routeOrder && Object.keys(state.routeOrder).length>0)
+      || (state.presets && JSON.stringify(state.presets)!==JSON.stringify(DEFAULT_PRESETS));
     if(hasLocal){
       if(state.membersSeeded && !m.membersAt) m.membersAt = now;
       if(state.tplTouched && !m.templatesAt) m.templatesAt = now;
@@ -4316,9 +4386,10 @@ function tsSyncInit(){
   }
   if(!m.cfgSig){ m.cfgSig = JSON.stringify({ p: state.presets, r: state.routeOrder }); }
   tsSyncSaveMeta(m);
-  setInterval(function(){ if(!document.hidden) tsSyncNow(); }, 20000);
+  setInterval(function(){ if(!document.hidden) tsSyncNow(); }, 30000);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) tsSyncNow(); });
   window.addEventListener("online", function(){ tsSyncNow(); });
+  window.addEventListener("pageshow", function(ev){ if(ev.persisted) tsSyncNow(); });
   setTimeout(function(){ tsSyncNow(); }, 700);
 }
 
