@@ -344,6 +344,11 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height
   display:flex;align-items:center;justify-content:center;
 }
 .mpin span{transform:rotate(45deg);color:#fff;font-size:13px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+.mpin.cluster{background:#1f2937;width:34px;height:34px;left:-2px;box-shadow:0 2px 8px rgba(15,23,42,.55);}
+.mpin.cluster span{font-size:14px;}
+.mcluster-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;font:inherit;cursor:pointer;}
+.mcluster-item .nm{font-weight:800;font-size:14.5px;color:#1a1f2b;}
+.mcluster-item .sub{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600;text-align:right;}
 .maptools{display:flex;gap:8px;margin-top:10px;}
 .maptools .btn{flex:1;min-width:0;padding:12px 8px;font-size:13.5px;white-space:nowrap;}
 .maptools .btn.primary{flex:1.45;}
@@ -3133,6 +3138,16 @@ function buildMapSpec(){
   });
   out.sig.sort();
   out.key = ds + "|" + state.mapFilter + "|" + out.sig.join(";");
+  /* 같은 좌표(같은 주소) 핀은 하나로 묶어 개수를 보여 준다 */
+  var gmap = {}, groups = [];
+  out.members.forEach(function(mm){
+    mm.pins.forEach(function(pp){
+      var gk = Number(pp.lat).toFixed(5) + "," + Number(pp.lng).toFixed(5);
+      if(!gmap[gk]){ gmap[gk] = { lat: pp.lat, lng: pp.lng, pins: [] }; groups.push(gmap[gk]); }
+      gmap[gk].pins.push(pp);
+    });
+  });
+  out.groups = groups;
   return out;
 }
 
@@ -3156,29 +3171,40 @@ function syncKakaoObjects(){
       line.__tschedKind = "line";
       kakaoObjs.push(line);
     }
-    mm.pins.forEach(function(p){
-      var wrap = document.createElement("div");
-      wrap.className = "mpin-cur";
+  });
+  spec.groups.forEach(function(g){
+    var wrap = document.createElement("div");
+    wrap.className = "mpin-cur";
+    var pin = document.createElement("div");
+    var sp = document.createElement("span");
+    pin.appendChild(sp);
+    wrap.appendChild(pin);
+    var ov = new kakao.maps.CustomOverlay({
+      position: new kakao.maps.LatLng(g.lat, g.lng),
+      content: wrap, xAnchor: 0.5, yAnchor: 1.0, zIndex: 3, clickable: true
+    });
+    if(g.pins.length === 1){
+      var p = g.pins[0];
       wrap.setAttribute("title", (p.ev.name || "") + " " + p.num + "번");
       wrap.setAttribute("role", "button");
       wrap.setAttribute("aria-label", (p.ev.name || "") + " " + p.num + "번 방문");
-      var pin = document.createElement("div");
-      pin.className = "mpin";
-      pin.style.background = p.color;
-      var sp = document.createElement("span");
+      pin.className = "mpin"; pin.style.background = p.color;
       sp.textContent = String(p.num);
-      pin.appendChild(sp);
-      wrap.appendChild(pin);
       wrap.addEventListener("click", function(ev){ if(ev && ev.stopPropagation) ev.stopPropagation(); openMapDetail(p.ev.id); });
-      var ov = new kakao.maps.CustomOverlay({
-        position: new kakao.maps.LatLng(p.lat, p.lng),
-        content: wrap, xAnchor: 0.5, yAnchor: 1.0, zIndex: 3, clickable: true
-      });
-      ov.setMap(kakaoMap);
-      ov.__tschedKind = "pin";
-      kakaoObjs.push(ov);
-      bounds.extend(new kakao.maps.LatLng(p.lat, p.lng));
-    });
+    } else {
+      var gids = g.pins.map(function(pp){ return pp.ev.id; });
+      var gnames = g.pins.map(function(pp){ return (pp.ev.name || ""); }).join(", ");
+      wrap.setAttribute("title", "같은 주소 " + g.pins.length + "건");
+      wrap.setAttribute("role", "button");
+      wrap.setAttribute("aria-label", "같은 주소 " + g.pins.length + "건 보기");
+      pin.className = "mpin cluster";
+      sp.textContent = String(g.pins.length);
+      wrap.addEventListener("click", function(ev){ if(ev && ev.stopPropagation) ev.stopPropagation(); openMapCluster(gids); });
+    }
+    ov.setMap(kakaoMap);
+    ov.__tschedKind = "pin";
+    kakaoObjs.push(ov);
+    bounds.extend(new kakao.maps.LatLng(g.lat, g.lng));
   });
   if(spec.key !== mapFitKey && spec.allPts.length){
     mapFitKey = spec.key;
@@ -3203,7 +3229,10 @@ function syncLeafletObjects(){
         color: mm.m.color, weight: 4, opacity: 0.8, lineJoin: "round", lineCap: "round"
       }).addTo(mapObjLayer);
     }
-    mm.pins.forEach(function(p){
+  });
+  spec.groups.forEach(function(g){
+    if(g.pins.length === 1){
+      var p = g.pins[0];
       var icon = L.divIcon({
         className: "mpin-wrap",
         html: '<div class="mpin" style="background:' + p.color + '"><span>' + p.num + '</span></div>',
@@ -3212,7 +3241,17 @@ function syncLeafletObjects(){
       var mk = L.marker([p.lat, p.lng], { icon: icon, keyboard: true, title: (p.ev.name || "") + " " + p.num + "번" });
       mk.on("click", function(){ openMapDetail(p.ev.id); });
       mk.addTo(mapObjLayer);
-    });
+    } else {
+      var gids = g.pins.map(function(pp){ return pp.ev.id; });
+      var icon2 = L.divIcon({
+        className: "mpin-wrap",
+        html: '<div class="mpin cluster"><span>' + g.pins.length + '</span></div>',
+        iconSize: [34, 34], iconAnchor: [17, 31]
+      });
+      var mk2 = L.marker([g.lat, g.lng], { icon: icon2, keyboard: true, title: "같은 주소 " + g.pins.length + "건" });
+      mk2.on("click", function(){ openMapCluster(gids); });
+      mk2.addTo(mapObjLayer);
+    }
   });
   if(spec.key !== mapFitKey && spec.allPts.length){
     mapFitKey = spec.key;
@@ -3539,6 +3578,23 @@ function naverDirUrl(e){
   }
   return naverUrl(e.address);
 }
+function openMapCluster(ids){
+  var evs = ids.map(findEvent).filter(Boolean);
+  if(!evs.length) return;
+  if(evs.length === 1){ openMapDetail(evs[0].id); return; }
+  var html = '<div class="sh-head"><div><div class="sh-title">📍 같은 주소 일정 ' + evs.length + '건</div>'
+    + '<div class="sh-sub">' + esc(evs[0].address || "") + '</div></div>'
+    + '<button class="xbtn" data-act="close" aria-label="닫기">✕</button></div>';
+  evs.sort(function(a,b){ return a.start - b.start; }).forEach(function(e){
+    var m = memberOf(e);
+    html += '<button class="mcluster-item" data-act="mapdetail" data-id="' + esc(e.id) + '">'
+      + '<i class="mdot" style="background:' + m.color + '"></i>'
+      + '<span class="nm">' + esc(e.name) + '</span>'
+      + '<span class="sub">' + esc(m.name) + ' · ' + hhmm(e.start) + '~' + hhmm(Math.min(e.start + e.dur, END_MIN)) + (e.done ? ' · 완료' : '') + '</span>'
+      + '</button>';
+  });
+  openSheet(html);
+}
 function openMapDetail(id){
   var e = findEvent(id); if(!e) return;
   var mem = memberOf(e);
@@ -3668,6 +3724,7 @@ document.addEventListener("click", function(ev){
     case "moveup": moveRouteEvent(el.getAttribute("data-id"), -1); break;
     case "movedown": moveRouteEvent(el.getAttribute("data-id"), 1); break;
     case "rowfocus": focusOnMap(el.getAttribute("data-id")); break;
+    case "mapdetail": openMapDetail(el.getAttribute("data-id")); break;
     case "mday":
       state.cursor = fromIso(el.getAttribute("data-date"));
       state.view = "team";
