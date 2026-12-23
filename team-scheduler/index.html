@@ -2492,16 +2492,25 @@ function doImport(){
     }
   } else {
     var byId = {}, byName = {};
-    state.members.forEach(function(m){ byId[m.id]=1; byName[m.name]=m.id; });
+    state.members.forEach(function(m){ byId[m.id]=m; byName[m.name]=m; });
+    var updatedM = 0;
     imp.members.forEach(function(fm){
-      if(byId[fm.id]){ idMap[fm.id] = fm.id; return; }
-      if(byName[fm.name]){ idMap[fm.id] = byName[fm.name]; return; }
-      var nid = fm.id;
+      var fNorm = normalizeMember(fm, state.members.length);
+      if(!fNorm) return;
+      var sameName = byName[fNorm.name];
+      if(sameName){
+        if(!sameName.ladders.length && fNorm.ladders.length){ sameName.ladders = fNorm.ladders.slice(); updatedM++; }
+        if(!sameName.addr && fNorm.addr){ sameName.addr = fNorm.addr; sameName.lat = fNorm.lat; sameName.lng = fNorm.lng; updatedM++; }
+        idMap[fNorm.id] = sameName.id;
+        return;
+      }
+      var nid = fNorm.id;
       if(byId[nid]) nid = uid("m");
-      state.members.push({ id:nid, name:fm.name, color:fm.color });
-      byId[nid]=1; byName[fm.name]=nid; idMap[fm.id]=nid; addedM++;
+      var newM = { id:nid, name:fNorm.name, color:fNorm.color, ladders:fNorm.ladders.slice(), addr:fNorm.addr, lat:fNorm.lat, lng:fNorm.lng };
+      state.members.push(newM);
+      byId[nid]=newM; byName[newM.name]=newM; idMap[fNorm.id]=nid; addedM++;
     });
-    if(addedM) putMembers();
+    if(addedM || updatedM) putMembers();
   }
   if(!state.members.length){ state.members = defaultMembers(); putMembers(); }
 
