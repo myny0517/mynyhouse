@@ -2310,39 +2310,39 @@ function exportPayload(){
 }
 
 function downloadExportJson(){
-  var data = JSON.stringify(exportPayload(), null, 2);
-  var fname = "team-scheduler-" + iso(todayDate()) + ".json";
   try{
-    var blob = new Blob([data], { type: "application/json;charset=utf-8" });
-    if(window.File && navigator.share && navigator.canShare){
-      var file = new File([blob], fname, { type: "application/json" });
-      if(navigator.canShare({ files: [file] })){
-        navigator.share({ files: [file], title: fname }).catch(function(err){
-          if(err && err.name === "AbortError") return;
-          fallbackBlobDownload(blob, fname);
-        });
-        return;
-      }
-    }
-    fallbackBlobDownload(blob, fname);
+    var data = JSON.stringify(exportPayload(), null, 2);
+    var fname = "team-scheduler-" + iso(todayDate()) + ".json";
+    var blob = new Blob([data], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    if(a.parentNode) a.parentNode.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 5000);
+    toast("백업 파일을 내보냈어요. (" + fname + ")");
   }catch(e){
     showExportCode();
-    toast("파일 저장이 막혀 코드 보기를 열었어요");
+    toast("내보내기 실패: " + (e && e.message ? e.message : "코드 보기를 열었어요"));
   }
 }
-function fallbackBlobDownload(blob, fname){
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.href = url;
-  a.download = fname;
-  a.rel = "noopener";
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(function(){
-    if(a.parentNode) a.parentNode.removeChild(a);
-    try{ URL.revokeObjectURL(url); }catch(e){}
-  }, 1500);
-  toast("백업 파일 다운로드를 시작했어요");
+function copyExportCode(){
+  var data = JSON.stringify(exportPayload(), null, 2);
+  var box = document.getElementById("exportBox");
+  var note = document.getElementById("exportNote");
+  if(box){ box.value = data; box.classList.remove("hidden"); }
+  if(note) note.classList.remove("hidden");
+  var done = function(){ toast("백업 코드를 복사했어요. 메모에 붙여넣어 보관하세요."); };
+  var manual = function(){
+    try{ if(box){ box.focus(); box.select(); document.execCommand("copy"); } }catch(e){}
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(data).then(done).catch(function(){ manual(); done(); });
+  }else{
+    manual(); done();
+  }
 }
 
 function openBackup(){
@@ -2356,8 +2356,8 @@ function openBackup(){
 
    + '<div class="section"><h4>내보내기</h4>'
    +   '<div class="btnrow" style="margin-top:0">'
-   +     '<button class="btn ghost" data-act="exportfile">JSON 파일로 저장</button>'
-   +     '<button class="btn ghost" data-act="exportcode">코드 보기</button>'
+   +     '<button class="btn ghost" data-act="exportfile">📥 내보내기</button>'
+   +     '<button class="btn ghost" data-act="exportcopy">📋 코드 복사</button>'
    +   '</div>'
    +   '<textarea class="inp mono hidden" id="exportBox" readonly style="min-height:80px;margin-top:8px;user-select:text;-webkit-user-select:text"></textarea>'
    +   '<div class="note hidden" id="exportNote">위 코드를 길게 눌러 전체 선택한 뒤 복사할 수 있어요.</div>'
@@ -3509,6 +3509,7 @@ document.addEventListener("click", function(ev){
     case "parse": runParse(); break;
     case "backup": openBackup(); break;
     case "exportfile": downloadExportJson(); break;
+    case "exportcopy": copyExportCode(); break;
     case "exportcode": showExportCode(); break;
     case "mode":
       window._importMode = el.getAttribute("data-v");
