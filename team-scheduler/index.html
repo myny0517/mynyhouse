@@ -1221,6 +1221,7 @@ function render(){
   if(state.mapFilter!=="all" && !memberById(state.mapFilter)) state.mapFilter = "all";
   renderHeader();
   renderGrid();
+  if(typeof roadEnsure === "function") roadEnsure();
 }
 
 /* ================= toast ================= */
@@ -1833,8 +1834,8 @@ function openDetail(id){
   var lwarn = needsLadderWarn(e.items, mem);
   var legAdj = adjacentLegInfo(e);
   var legHtml = "";
-  if(legAdj.prev) legHtml += '<div class="kv"><div class="k">이동</div><div class="v">'+(legAdj.prev.fromStart ? '출발지에서 — ' : '이전 '+esc(legAdj.prev.ev.name||"")+' — ')+(legAdj.prev.info ? "직선 "+legAdj.prev.info.distText+" · 차량 "+legAdj.prev.info.timeText : "위치 확인 필요")+'</div></div>';
-  if(legAdj.next) legHtml += '<div class="kv"><div class="k">이동</div><div class="v">다음 '+esc(legAdj.next.ev.name||"")+' — '+(legAdj.next.info ? "직선 "+legAdj.next.info.distText+" · 차량 "+legAdj.next.info.timeText : "위치 확인 필요")+'</div></div>';
+  if(legAdj.prev) legHtml += '<div class="kv"><div class="k">이동</div><div class="v">'+(legAdj.prev.fromStart ? '출발지에서 — ' : '이전 '+esc(legAdj.prev.ev.name||"")+' — ')+(legAdj.prev.info ? legWords(legAdj.prev.info) : "위치 확인 필요")+'</div></div>';
+  if(legAdj.next) legHtml += '<div class="kv"><div class="k">이동</div><div class="v">다음 '+esc(legAdj.next.ev.name||"")+' — '+(legAdj.next.info ? legWords(legAdj.next.info) : "위치 확인 필요")+'</div></div>';
   var html = ''
    + '<div class="sh-head"><div><div class="sh-title">'+esc(e.name)
    +   (seq ? ' <span class="pill seq">'+seq+'회차</span>' : '')
@@ -2965,9 +2966,109 @@ function fmtDist(m){
   if(m < 1000) return Math.round(m) + "m";
   return (Math.round(m/100)/10).toFixed(1) + "km";
 }
+/* ===== 실제 도로 거리·시간 (OSRM 무료 길찾기 API) =====
+   방문 순서(출발지 → 1번 → 2번 …) 좌표를 한 번에 보내 구간별 도로 거리(m)·시간(초)을 받아 캐시한다.
+   실패·오프라인·캐시 없음이면 기존 직선거리×1.3 추정치로 대신 표시한다. */
+var K_ROAD = "tsched_roads";
+var ROAD_TTL = 7 * 24 * 3600 * 1000;
+var roadEnabled = (function(){
+  var q = location.search || "";
+  if(/[?&]roads=off(&|$)/.test(q)) return false;
+  if(/[?&]roads=on(&|$)/.test(q)) return true;
+  return location.protocol === "https:";
+})();
+var roadCache = {};
+var roadBusy = {};
+var roadFail = {};
+var roadQueue = [], roadPumpTimer = null;
+function roadLoad(){
+  try{ var j = JSON.parse(lsGet(K_ROAD) || "{}"); roadCache = (j && typeof j === "object") ? j : {}; }catch(e){ roadCache = {}; }
+  var now = Date.now(), ch = false;
+  Object.keys(roadCache).forEach(function(k){ if(!roadCache[k] || !(now - roadCache[k].t < 30 * 24 * 3600 * 1000)){ delete roadCache[k]; ch = true; } });
+  if(ch) roadSave();
+}
+function roadSave(){ try{ localStorage.setItem(K_ROAD, JSON.stringify(roadCache)); }catch(e){} }
+function roadPointsFor(ds, m){
+  var ids = routeOrderFor(ds, m.id);
+  var evs = ids.map(findEvent).filter(function(e){ return e && e.memberId === m.id && hasGeo(e); });
+  var pts = [], sp = memberStartPt(m);
+  if(sp && evs.length) pts.push([sp.lat, sp.lng]);
+  evs.forEach(function(e){ pts.push([e.lat, e.lng]); });
+  return pts;
+}
+function roadKey(pts){ return pts.map(function(p){ return (+p[0]).toFixed(5) + "," + (+p[1]).toFixed(5); }).join(";"); }
+function roadFetch(key, pts){
+  roadBusy[key] = true;
+  roadQueue.push({ key: key, pts: pts });
+  roadPump();
+}
+/* 공개 데모 서버라 한 번에 쏘지 않고 0.5초 간격으로 하나씩 보낸다 */
+function roadPump(){
+  if(roadPumpTimer || !roadQueue.length) return;
+  var t = roadQueue.shift();
+  roadDoFetch(t.key, t.pts);
+  roadPumpTimer = setTimeout(function(){ roadPumpTimer = null; roadPump(); }, 500);
+}
+function roadDoFetch(key, pts){
+  var url = "https://router.project-osrm.org/route/v1/driving/" + pts.map(function(p){ return (+p[1]).toFixed(6) + "," + (+p[0]).toFixed(6); }).join(";") + "?overview=false&steps=false&alternatives=false";
+  var ctl = null, timer = null;
+  try{ ctl = new AbortController(); timer = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 12000); }catch(e){}
+  fetch(url, ctl ? { signal: ctl.signal } : {}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    if(timer) clearTimeout(timer);
+    roadBusy[key] = false;
+    var legs = (j && j.code === "Ok" && j.routes && j.routes[0] && j.routes[0].legs) ? j.routes[0].legs : null;
+    if(!legs || legs.length !== pts.length - 1){ roadFail[key] = Date.now(); return; }
+    roadCache[key] = { t: Date.now(), legs: legs.map(function(l){ return { d: l.distance, s: l.duration }; }) };
+    roadSave();
+    if(state.view === "map"){ syncMapObjects(); renderRouteList(); }
+  }).catch(function(){ if(timer) clearTimeout(timer); roadBusy[key] = false; roadFail[key] = Date.now(); });
+}
+function roadEnsure(){
+  if(!roadEnabled) return;
+  var ds = iso(state.cursor), now = Date.now();
+  filteredMembers().forEach(function(m){
+    var pts = roadPointsFor(ds, m);
+    if(pts.length < 2) return;
+    var key = roadKey(pts);
+    if(roadCache[key] && (now - roadCache[key].t < ROAD_TTL)) return;
+    if(roadBusy[key]) return;
+    if(roadFail[key] && (now - roadFail[key] < 60000)) return;
+    roadFetch(key, pts);
+  });
+}
+/* a → b 구간의 실제 도로 거리·시간 (방문 순서 캐시에서 찾는다). 없으면 null */
+function roadLegFind(a, b){
+  if(!roadEnabled || !hasGeo(a) || !hasGeo(b)) return null;
+  var ds = iso(state.cursor), mems = filteredMembers();
+  for(var i = 0; i < mems.length; i++){
+    var pts = roadPointsFor(ds, mems[i]);
+    if(pts.length < 2) continue;
+    var c = roadCache[roadKey(pts)];
+    if(!c || !c.legs) continue;
+    for(var j = 0; j < pts.length - 1; j++){
+      var p1 = pts[j], p2 = pts[j+1];
+      if(Math.abs(p1[0] - a.lat) > 1e-5 || Math.abs(p1[1] - a.lng) > 1e-5) continue;
+      if(Math.abs(p2[0] - b.lat) > 1e-5 || Math.abs(p2[1] - b.lng) > 1e-5) continue;
+      var lg = c.legs[j];
+      if(!lg || !(lg.d > 0)) return null;
+      var mins = Math.max(1, Math.round(lg.s / 60));
+      return { straightM: haversine(a, b), roadM: lg.d, roadSec: lg.s, distText: fmtDist(lg.d), mins: mins, timeText: fmtDriveMin(mins), road: true };
+    }
+  }
+  return null;
+}
+/* 이동 문구: 실제 도로면 "도로 1.2km · 차량 약 3분", 추정이면 "직선 1.2km · 차량 약 3분" */
+function legWords(info){
+  return (info.road ? "도로 " : "직선 ") + info.distText + " · 차량 " + info.timeText;
+}
+function roadInit(){ roadLoad(); roadEnsure(); }
+
 function routeDistance(list){
   var pts = list.filter(hasGeo), tot = 0;
-  for(var i=1;i<pts.length;i++) tot += haversine(pts[i-1], pts[i]);
+  for(var i = 1; i < pts.length; i++){
+    var ri = roadLegFind(pts[i-1], pts[i]);
+    tot += ri ? ri.roadM : haversine(pts[i-1], pts[i]);
+  }
   return tot;
 }
 
@@ -2987,10 +3088,12 @@ function fmtDriveMin(mins){
 }
 function estDriveInfo(a, b){
   if(!hasGeo(a) || !hasGeo(b)) return null;
+  var rd = roadLegFind(a, b);
+  if(rd) return rd;
   var straightM = haversine(a, b);
   var roadKm = (straightM * ROUTE_DETOUR_FACTOR) / 1000;
   var mins = Math.max(1, Math.round((roadKm / ROUTE_AVG_SPEED_KMH) * 60));
-  return { straightM: straightM, distText: fmtDist(straightM), mins: mins, timeText: fmtDriveMin(mins) };
+  return { straightM: straightM, distText: fmtDist(straightM), mins: mins, timeText: fmtDriveMin(mins), road: false };
 }
 /* 출발지 핀을 눌렀을 때: 출발지 → 1번 고객 이동 거리·시간 */
 function startLegToast(mm){
@@ -2999,7 +3102,7 @@ function startLegToast(mm){
   if(!first || !mm.start) return "";
   var leg = estDriveInfo(mm.start, first);
   if(!leg) return "";
-  return " → 1번 " + (first.name || "") + " 직선 " + leg.distText + " · 차량 " + leg.timeText;
+  return " → 1번 " + (first.name || "") + " " + legWords(leg);
 }
 function adjacentLegInfo(ev){
   var order = routeOrderFor(ev.date, ev.memberId);
@@ -3370,14 +3473,14 @@ function renderRouteList(){
       if(i > 0){
         var leg = estDriveInfo(list[i - 1], e);
         if(leg){
-          h.push('<div class="rleg">↓ 직선 ' + leg.distText + ' · 차량 ' + leg.timeText + '</div>');
+          h.push('<div class="rleg">↓ ' + legWords(leg) + '</div>');
         } else {
           h.push('<div class="rleg miss">↓ 위치 확인 후 거리·이동 시간 표시</div>');
         }
       } else if(start){
         var sleg = estDriveInfo(start, e);
         if(sleg){
-          h.push('<div class="rleg home">↓ 출발지에서 직선 ' + sleg.distText + ' · 차량 ' + sleg.timeText + '</div>');
+          h.push('<div class="rleg home">↓ 출발지에서 ' + legWords(sleg) + '</div>');
         } else {
           h.push('<div class="rleg home miss">↓ 출발지에서 거리·이동 시간은 위치 확인 후 표시</div>');
         }
@@ -3697,8 +3800,8 @@ function openMapDetail(id){
   var seq = visitSeqMap()[id];
   var mlAdj = adjacentLegInfo(e);
   var mlLeg = "";
-  if(mlAdj.prev) mlLeg += '<div class="kv"><div class="k">이동</div><div class="v">' + (mlAdj.prev.fromStart ? '출발지에서 — ' : '이전 ' + esc(mlAdj.prev.ev.name || "") + ' — ') + (mlAdj.prev.info ? "직선 " + mlAdj.prev.info.distText + " · 차량 " + mlAdj.prev.info.timeText : "위치 확인 필요") + '</div></div>';
-  if(mlAdj.next) mlLeg += '<div class="kv"><div class="k">이동</div><div class="v">다음 ' + esc(mlAdj.next.ev.name || "") + ' — ' + (mlAdj.next.info ? "직선 " + mlAdj.next.info.distText + " · 차량 " + mlAdj.next.info.timeText : "위치 확인 필요") + '</div></div>';
+  if(mlAdj.prev) mlLeg += '<div class="kv"><div class="k">이동</div><div class="v">' + (mlAdj.prev.fromStart ? '출발지에서 — ' : '이전 ' + esc(mlAdj.prev.ev.name || "") + ' — ') + (mlAdj.prev.info ? legWords(mlAdj.prev.info) : "위치 확인 필요") + '</div></div>';
+  if(mlAdj.next) mlLeg += '<div class="kv"><div class="k">이동</div><div class="v">다음 ' + esc(mlAdj.next.ev.name || "") + ' — ' + (mlAdj.next.info ? legWords(mlAdj.next.info) : "위치 확인 필요") + '</div></div>';
   var html = ''
    + '<div class="sh-head"><div><div class="sh-title">' + esc(e.name)
    +   (ord > 0 ? ' <span class="pill seq">' + ord + '번째 방문</span>' : '')
@@ -4596,6 +4699,7 @@ function tsSyncInit(){
 
 /* ================= boot ================= */
 load();
+roadInit();
 render();
 tsSyncInit();
 
@@ -4613,6 +4717,7 @@ window.__tsched = {
   routeOrderFor: routeOrderFor, filteredMembers: filteredMembers, haversine: haversine,
   getMap: function(){ return mapEngine === "kakao" ? kakaoMap : leafletMap; },
   getMapEngine: function(){ return mapEngine; }, getKakaoMap: function(){ return kakaoMap; },
+  roadState: function(){ return { enabled: roadEnabled, cache: roadCache, busy: roadBusy, fail: roadFail }; }, roadEnsure: roadEnsure, legWords: legWords,
   getKakaoObjs: function(){ return kakaoObjs; },
   getMapLayer: function(){ return mapObjLayer; },
   tsSyncNow: tsSyncNow, tsSyncMeta: tsSyncMeta, getSyncUrl: function(){ return TS_SYNC_URL; }
