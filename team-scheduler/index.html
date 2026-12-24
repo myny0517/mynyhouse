@@ -1289,6 +1289,20 @@ function askConfirm(o){
    + '</div>';
   openSheet(html);
 }
+function askNotice(o){
+  window._askYes = null;
+  window._askNo  = o.onClose || null;
+  var html = ''
+   + '<div class="sh-head"><div><div class="sh-title">'+esc(o.title||"안내")+'</div>'
+   + (o.msg ? '<div class="sh-sub">'+esc(o.msg)+'</div>' : '')
+   + '</div><button class="xbtn" data-act="askno" aria-label="닫기">✕</button></div>'
+   + (o.warn ? '<div class="lwarn-box">'+esc(o.warn)+'</div>' : '')
+   + (o.html ? o.html : '')
+   + '<div class="btnrow" style="margin-top:14px">'
+   +   '<button class="btn primary" data-act="askno">'+esc(o.ok||"확인")+'</button>'
+   + '</div>';
+  openSheet(html);
+}
 function eventDiffRows(prev, next){
   var rows = [];
   if(!prev || !next) return rows;
@@ -1785,6 +1799,16 @@ function saveForm(){
   var warnNames = [];
   targetIds.forEach(function(mid){ var mm = memberById(mid); if(mm && needsLadderWarn(d.items, mm)) warnNames.push(mm.name); });
   if(d.id && prev){
+    if((prev.start !== start || prev.date !== d.date) && collabPeers(prev).length){
+      var cpNames = [prev].concat(collabPeers(prev)).map(function(x){ var mm = memberById(x.memberId); return mm ? mm.name : ""; }).filter(Boolean);
+      askNotice({
+        title: "협업 일정 시간 이동 불가",
+        msg: (prev.name||"일정") + " · 함께 작업: " + cpNames.join(", "),
+        warn: "협업 일정은 시간대를 이동할 수 없어요. 구성원(담당자) 변경은 가능합니다.",
+        onClose: function(){ renderForm("일정 수정"); }
+      });
+      return;
+    }
     var nextPreview = {
       memberId: d.memberId, date: d.date, start: start, dur: Number(d.dur)||60,
       name: d.name.trim(), phone: (d.phone||"").trim(), address: addrNew,
@@ -1884,6 +1908,22 @@ function moveEventWithConfirm(id, targetMemberId, targetStartMin, sourceLabel, o
   if(newStart < START_MIN) newStart = START_MIN;
   if(newStart > END_MIN - SLOT) newStart = END_MIN - SLOT;
   if(newMid === e.memberId && newStart === e.start) return;
+  if(newStart !== e.start && collabPeers(e).length){
+    var _w0 = document.getElementById("gridwrap");
+    var _h0 = _w0 ? _w0.querySelector(".hscroll") : null;
+    var _sSL = _h0 ? _h0.scrollLeft : null;
+    var cNames = [e].concat(collabPeers(e)).map(function(x){ var mm = memberById(x.memberId); return mm ? mm.name : ""; }).filter(Boolean);
+    askNotice({
+      title: "협업 일정 시간 이동 불가",
+      msg: (e.name||"일정") + " · 함께 작업: " + cNames.join(", "),
+      warn: "협업 일정은 시간대를 이동할 수 없어요. 구성원(담당자) 변경은 가능합니다.",
+      onClose: function(){
+        if(opts.reopenDetail) openDetail(id); else closeSheet();
+        if(_sSL !== null) restoreScrollX(document.getElementById("gridwrap"), _sSL);
+      }
+    });
+    return;
+  }
   var next = JSON.parse(JSON.stringify(e));
   next.items = (e.items||[]).slice();
   if(e.memberId !== newMid) next.memberLocked = true;
@@ -3538,6 +3578,14 @@ function collabEventIds(ds){
     if(g.length > 1 && Object.keys(mids).length > 1) g.forEach(function(e){ ids[e.id] = 1; });
   });
   return ids;
+}
+function collabPeers(ev){
+  if(!ev) return [];
+  var k = ev.start + "|" + normCollabKeyPart(ev.name) + "|" + normCollabKeyPart(ev.address);
+  return state.events.filter(function(x){
+    return x.id !== ev.id && x.date === ev.date && x.memberId !== ev.memberId
+      && (x.start + "|" + normCollabKeyPart(x.name) + "|" + normCollabKeyPart(x.address)) === k;
+  });
 }
 function timeOverlap(a, b){ return a.start < b.start + b.dur && b.start < a.start + a.dur; }
 function sortedRouteEvents(evs, startPt){
